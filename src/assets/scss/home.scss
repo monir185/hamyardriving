@@ -1,0 +1,744 @@
+
+@use "./variables" as *;
+@use "./media" as *;
+@use "./global" as *;
+/* ==================================================
+   Home Page
+================================================== */
+
+.home-page {
+  width: 100%;
+
+  height: 100vh;
+  height: 100dvh;
+
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 15px;
+
+  padding: 15px;
+
+  overflow: hidden;
+}
+
+/* ==================================================
+   Welcome Card
+================================================== */
+
+.welcome-card {
+  width: min(800px, 100%);
+
+display: flex;
+justify-content: space-between;
+  margin: 0 auto;
+
+  padding: 15px;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 20px;
+
+  flex-wrap: wrap;
+
+  border-radius: 22px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.12),
+      rgba(255, 255, 255, 0.05)
+    );
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+
+  backdrop-filter: blur(20px);
+
+  box-shadow:
+    0 10px 35px rgba(0, 0, 0, 0.12);
+}
+
+/* ==================================================
+   User Info
+================================================== */
+
+.user-info {
+  flex: 1;
+
+  min-width: 180px;
+
+  text-align: center;
+}
+
+.user-info h2 {
+  margin: 0;
+
+  color: #fff;
+
+  font-size: 1.6rem;
+
+  line-height: 1.7;
+
+  font-weight: 700;
+}
+
+/* ==================================================
+   Plan Box
+================================================== */
+
+.plan-box {
+  min-width: 200px;
+
+  color: #fff;
+
+  font-size: 0.95rem;
+
+  line-height: 2;
+
+  text-align: center;
+}
+
+.plan-box strong {
+  color: #fff;
+
+  font-weight: 700;
+}
+
+/* ==================================================
+   Wallet Box
+================================================== */
+
+.wallet-box {
+  min-width: 200px;
+
+  color: #fff;
+
+  font-size: 0.95rem;
+
+  line-height: 2;
+
+  text-align: center;
+}
+
+.wallet-box strong {
+  color: #fff;
+
+  font-weight: 700;
+}
+
+/* ==================================================
+   Buttons Inside Welcome
+================================================== */
+
+.welcome-card .primary-btn {
+  margin: 6px 0 0;
+
+  white-space: nowrap;
+}
+
+/* ==================================================
+   Main Glass Card
+================================================== */
+
+.home-page > .glass-card {
+  width: min(800px, 100%);
+
+  flex: 1 1 auto;
+
+align-items: center;
+justify-content: center;
+  margin: 0 auto;
+
+  padding: 10px;
+
+  overflow-x: hidden;
+
+  overflow-y: auto;
+   height:min(fit-content, calc(100dvh - 20px))!important;
+}
+
+/* ==================================================
+   Home Grid
+================================================== */
+
+.home-section {
+  width: 100%;
+
+  display:flex;
+
+  
+  gap: 18px;
+
+  margin: 0;
+
+  padding: 15px;
+}
+
+/* ==================================================
+   Home Card
+================================================== */
+
+.home-card {
+  width: 100%;
+
+  min-height: 200px;
+
+  padding:15px 25px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 5px;
+
+  position: relative;
+
+  overflow: hidden;
+
+  cursor: pointer;
+
+  border-radius: 22px;
+
+  color: #fff;
+
+  background:
+    linear-gradient(
+      135deg,
+      #2563eb,
+      #0ea5e9
+    );
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* ==================================================
+   Card Hover
+================================================== */
+
+.home-card:hover {
+  transform: translateY(-5px);
+
+  box-shadow:
+    0 20px 45px rgba(0, 0, 0, 0.18);
+}
+
+/* ==================================================
+   Card Overlay
+================================================== */
+
+.home-card::before {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.08),
+      transparent
+    );
+
+  pointer-events: none;
+}
+
+/* ==================================================
+   Card Icon
+================================================== */
+
+.card-icon {
+  width: 52px;
+  height: 52px;
+
+  border-radius: 20px;
+
+  display: flex;
+
+  justify-content: center;
+  align-items: center;
+
+  color: #fff;
+
+  font-size: 1.8rem;
+
+  flex-shrink: 0;
+
+  box-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* ==================================================
+   Card Body
+================================================== */
+
+.card-body {
+  width: 100%;
+
+  text-align: center;
+}
+
+.card-body h2 {
+  margin: 0;
+
+  color: #fff;
+
+  font-size: 1.2rem;
+
+  font-weight: 700;
+
+  line-height: 1.7;
+}
+
+.card-body p {
+  margin-top: 8px;
+
+  color: rgba(255, 255, 255, 0.9);
+
+  line-height: 1.9;
+
+  font-size: 0.9rem;
+
+  text-align: center;
+}
+
+/* ==================================================
+   Card Arrow
+================================================== */
+
+.card-arrow {
+  width: 42px;
+  height: 42px;
+
+  border-radius: 14px;
+
+  display: flex;
+
+  justify-content: center;
+  align-items: center;
+
+  background:
+    rgba(151, 2, 156, 0.3);
+
+  color: #fff;
+
+  font-size: 1.3rem;
+
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease;
+}
+
+.home-card:hover .card-arrow {
+  transform: translateX(-6px);
+
+  background:
+    rgba(151, 2, 156, 0.5);
+}
+
+/* ==================================================
+   Card Colors
+================================================== */
+
+.home-card:nth-child(1) {
+  border-right: 5px solid #00b4d8;
+}
+
+.home-card:nth-child(2) {
+  border-right: 5px solid #ef476f;
+}
+
+.home-card:nth-child(3) {
+  border-right: 5px solid #ffb703;
+}
+
+.home-card:nth-child(4) {
+  border-right: 5px solid #06d6a0;
+}
+
+/* ==================================================
+   Disable Hover On Touch
+================================================== */
+
+@media (hover: none) {
+
+  .home-card:hover {
+    transform: none;
+
+    box-shadow: none;
+  }
+
+  .home-card:hover .card-arrow {
+    transform: none;
+  }
+}
+
+/* ==================================================
+   TABLET
+   991px و کمتر
+================================================== */
+
+@include tablet {
+
+  .home-page {
+    height: 100vh;
+    height: 100dvh;
+
+    padding: 12px;
+
+    gap: 12px;
+  }
+
+  /* Welcome */
+
+  .welcome-card {
+    padding: 10px;
+
+    gap: 12px;
+
+   
+  }
+
+  .user-info h2 {
+    font-size: 1.4rem;
+  }
+
+  .plan-box,
+  .wallet-box {
+    min-width: 160px;
+
+    font-size: 0.85rem;
+  }
+
+  /* Glass */
+
+  .home-page > .glass-card {
+    min-height: 0;
+
+  }
+
+  /* Grid */
+
+  .home-section {
+    
+
+    gap: 10px;
+
+    padding: 10px;
+  }
+
+  /* Cards */
+
+  .home-card {
+    min-height: 200px;
+
+    padding: 18px;
+
+    gap: 6px;
+
+    border-radius: 18px;
+  }
+
+  .card-icon {
+    width: 60px;
+    height: 60px;
+
+    border-radius: 16px;
+
+    font-size: 1.7rem;
+  }
+
+  .card-body h2 {
+    font-size: 1rem;
+  }
+
+  .card-body p {
+    font-size: 0.8rem;
+
+    line-height: 1.8;
+  }
+
+  .card-arrow {
+    width: 40px;
+    height: 40px;
+
+    border-radius: 12px;
+
+    font-size: 1.15rem;
+  }
+}
+
+/* ==================================================
+   MOBILE
+   768px و کمتر
+================================================== */
+
+@include mobile {
+
+  .home-page {
+    width: 100%;
+
+    height: 100vh;
+    height: 100dvh;
+
+    min-height: 0;
+
+    padding: 8px;
+
+    gap: 5px;
+
+    overflow: hidden;
+  }
+
+  /* ==================================================
+     Welcome Mobile
+  ================================================== */
+
+  .welcome-card {
+    width: 100%;
+
+    padding: 14px 10px;
+
+    display: grid;
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 8px;
+
+    border-radius: 14px;
+  }
+
+  .user-info {
+    grid-column: 1 / -1;
+
+    order: -1;
+
+    min-width: 0;
+
+    padding-bottom: 4px;
+  }
+
+  .user-info h2 {
+    font-size: 1.15rem;
+
+    line-height: 1.6;
+  }
+
+  .plan-box,
+  .wallet-box {
+    width: 100%;
+
+    min-width: 0;
+
+    padding: 8px 5px;
+
+    font-size: 0.75rem;
+
+    line-height: 1.8;
+
+    border-radius: 10px;
+
+    background:
+      rgba(255, 255, 255, 0.07);
+  }
+
+  .welcome-card .primary-btn {
+    width: 100%;
+
+    padding: 6px 8px;
+
+    margin-top: 4px;
+
+    font-size: 0.72rem;
+
+    border-radius: 8px;
+  }
+
+  /* ==================================================
+     Glass Card Mobile
+  ================================================== */
+
+  .home-page > .glass-card {
+    width: 100%;
+
+    flex: 1 1 auto;
+
+    min-height: 0;
+
+    padding: 5px;
+
+    border-radius: 14px;
+
+    overflow-x: hidden;
+
+    overflow-y: auto;
+  }
+
+  /* ==================================================
+     Grid Mobile
+  ================================================== */
+
+  .home-section {
+    width: 100%;
+
+flex-direction: column;
+    gap: 10px;
+
+    padding: 6px;
+  }
+
+  /* ==================================================
+     Card Mobile
+  ================================================== */
+
+  .home-card {
+    width: 100%;
+
+    min-height: 150px;
+
+    padding: 15px 12px;
+
+    gap: 8px;
+
+    border-radius: 14px;
+  }
+
+  .card-icon {
+    width: 52px;
+    height: 52px;
+
+    border-radius: 14px;
+
+    font-size: 1.45rem;
+  }
+
+  .card-body h2 {
+    font-size: 0.95rem;
+
+    line-height: 1.6;
+  }
+
+  .card-body p {
+    margin-top: 5px;
+
+    font-size: 0.76rem;
+
+    line-height: 1.7;
+  }
+
+  .card-arrow {
+    width: 36px;
+    height: 36px;
+
+    border-radius: 10px;
+
+    font-size: 1rem;
+  }
+}
+
+/* ==================================================
+   SMALL MOBILE
+   576px و کمتر
+================================================== */
+
+@include small-mobile {
+
+  .home-page {
+    padding: 5px;
+
+    gap: 6px;
+  }
+
+  .welcome-card {
+    padding: 10px 7px;
+
+    gap: 5px;
+
+    border-radius: 12px;
+  }
+
+  .user-info h2 {
+    font-size: 1rem;
+  }
+
+  .plan-box,
+  .wallet-box {
+    padding: 6px 3px;
+
+    font-size: 0.68rem;
+
+    line-height: 1.7;
+  }
+
+  .welcome-card .primary-btn {
+    padding: 5px 6px;
+
+    font-size: 0.65rem;
+
+    border-radius: 7px;
+  }
+
+  .home-page > .glass-card {
+    padding: 3px;
+
+    border-radius: 12px;
+  }
+
+  .home-section {
+    gap: 7px;
+flex-direction:column;
+    padding: 4px;
+  }
+
+  .home-card {
+    min-height: 135px;
+
+    padding: 12px 8px;
+
+    gap: 6px;
+
+    border-radius: 12px;
+  }
+
+  .card-icon {
+    width: 45px;
+    height: 45px;
+
+    border-radius: 12px;
+
+    font-size: 1.25rem;
+  }
+
+  .card-body h2 {
+    font-size: 0.85rem;
+  }
+
+  .card-body p {
+    font-size: 0.68rem;
+
+    line-height: 1.6;
+  }
+
+  .card-arrow {
+    width: 32px;
+    height: 32px;
+
+    border-radius: 9px;
+
+    font-size: 0.9rem;
+  }
+}
+

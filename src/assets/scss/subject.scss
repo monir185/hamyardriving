@@ -1,0 +1,382 @@
+
+@use "./variables" as *;
+@use "./media" as *;
+@use "./global" as *;
+/* ==================================================
+   Chapter Grid
+================================================== */
+
+.chapter-grid {
+    width: 100%;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fill, minmax(180px, 1fr));
+
+    gap: 18px;
+
+    direction: rtl;
+}
+
+
+/* ==================================================
+   Chapter Button - Book Style
+================================================== */
+
+.chapter-btn {
+    position: relative;
+
+    width: 100%;
+
+    /* شبیه جلد کتاب */
+    aspect-ratio: 0.72 / 1;
+
+    min-height: 230px;
+
+    padding: 0;
+
+    border: none;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    cursor: pointer;
+
+    color: #fff;
+
+    font-family: inherit;
+
+    background-color: #1d3557;
+
+    background-position: center;
+
+    background-repeat: no-repeat;
+
+    background-size: cover;
+
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.25);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+
+/* ==================================================
+   Overlay
+================================================== */
+
+.chapter-overlay {
+    position: absolute;
+
+    inset: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    padding: 18px 12px;
+
+    text-align: center;
+
+    /*
+       گرادیان باعث می‌شود
+       متن روی عکس خوانا باشد
+    */
+
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.05) 20%,
+            rgba(0, 0, 0, 0.25) 40%,
+            rgba(0, 0, 0, 0.88) 100%
+        );
+
+    transition:
+        background 0.3s ease;
+}
+
+
+/* ==================================================
+   Hover
+================================================== */
+
+.chapter-btn:hover {
+    transform:
+        translateY(-7px);
+
+    box-shadow:
+        0 18px 35px rgba(0, 0, 0, 0.35);
+}
+
+.chapter-btn:hover .chapter-overlay {
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.12) 15%,
+            rgba(0, 0, 0, 0.35) 45%,
+            rgba(0, 0, 0, 0.92) 100%
+        );
+}
+
+
+/* ==================================================
+   Locked
+================================================== */
+
+.chapter-btn.locked {
+    cursor: pointer;
+
+    filter: saturate(0.65);
+}
+
+
+/* لایه روی کارت قفل‌شده */
+
+.chapter-btn.locked .chapter-overlay {
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.30),
+            rgba(0, 0, 0, 0.82)
+        );
+}
+
+
+/* ==================================================
+   Icon
+================================================== */
+
+.chapter-icon {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 48px;
+
+    height: 48px;
+
+    margin-bottom: 10px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(255, 255, 255, 0.18);
+
+    backdrop-filter:
+        blur(8px);
+
+    -webkit-backdrop-filter:
+        blur(8px);
+
+    font-size: 1.7rem;
+
+    line-height: 1;
+}
+
+
+/* ==================================================
+   Chapter Title
+================================================== */
+
+.chapter-title {
+    display: block;
+
+    width: 100%;
+
+    color: #fff;
+
+    font-size: 1rem;
+
+    font-weight: 800;
+
+    line-height: 1.7;
+
+    text-align: center;
+
+    text-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.8);
+
+    word-break: break-word;
+}
+
+
+/* ==================================================
+   Small Text
+================================================== */
+
+.chapter-btn small {
+    display: block;
+
+    margin-top: 6px;
+
+    color:
+        rgba(255, 255, 255, 0.9);
+
+    font-size: 0.75rem;
+
+    line-height: 1.6;
+
+    text-align: center;
+
+    text-shadow:
+        0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+
+/* ==================================================
+   Tablet
+================================================== */
+
+@include tablet {
+
+    .chapter-grid {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+
+        gap: 14px;
+    }
+
+    .chapter-btn {
+        min-height: 210px;
+    }
+
+    .chapter-overlay {
+        padding: 15px 10px;
+    }
+
+    .chapter-icon {
+        width: 42px;
+        height: 42px;
+
+        font-size: 1.5rem;
+    }
+
+    .chapter-title {
+        font-size: 0.9rem;
+    }
+
+    .chapter-btn small {
+        font-size: 0.7rem;
+    }
+}
+
+
+/* ==================================================
+   Mobile
+================================================== */
+
+@include mobile {
+
+    .chapter-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 10px;
+    }
+
+    .chapter-btn {
+        /*
+          همچنان فرم کتاب حفظ می‌شود
+        */
+
+        aspect-ratio: 0.68 / 1;
+
+        min-height: 185px;
+
+        border-radius: 11px;
+    }
+
+    .chapter-overlay {
+        padding: 12px 7px;
+    }
+
+    .chapter-icon {
+        width: 36px;
+        height: 36px;
+
+        margin-bottom: 7px;
+
+        font-size: 1.25rem;
+    }
+
+    .chapter-title {
+        font-size: 0.78rem;
+
+        line-height: 1.6;
+    }
+
+    .chapter-btn small {
+        font-size: 0.61rem;
+
+        line-height: 1.5;
+    }
+}
+
+
+/* ==================================================
+   Small Mobile
+================================================== */
+
+@include small-mobile {
+
+    .chapter-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 8px;
+    }
+
+    .chapter-btn {
+        aspect-ratio: 0.66 / 1;
+
+        min-height: 160px;
+
+        border-radius: 9px;
+    }
+
+    .chapter-overlay {
+        padding: 9px 5px;
+    }
+
+    .chapter-icon {
+        width: 32px;
+        height: 32px;
+
+        font-size: 1.05rem;
+    }
+
+    .chapter-title {
+        font-size: 0.7rem;
+    }
+
+    .chapter-btn small {
+        font-size: 0.55rem;
+    }
+}
+
+
+/* ==================================================
+   Mobile - Disable Hover
+================================================== */
+
+@media (hover: none) {
+
+    .chapter-btn:hover {
+        transform: none;
+
+        box-shadow:
+            0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+}
+

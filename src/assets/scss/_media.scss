@@ -1,0 +1,52 @@
+
+/* ==================================================
+   Responsive Breakpoints
+================================================== */
+
+/*
+  Desktop
+  992px و بیشتر
+*/
+
+@mixin desktop {
+  @media (min-width: 992px) {
+    @content;
+  }
+}
+
+
+/*
+  Tablet
+  991px و کمتر
+*/
+
+@mixin tablet {
+  @media (max-width: 991px) {
+    @content;
+  }
+}
+
+
+/*
+  Mobile
+  768px و کمتر
+*/
+
+@mixin mobile {
+  @media (max-width: 768px) {
+    @content;
+  }
+}
+
+
+/*
+  Small Mobile
+  576px و کمتر
+*/
+
+@mixin small-mobile {
+  @media (max-width: 576px) {
+    @content;
+  }
+}
+

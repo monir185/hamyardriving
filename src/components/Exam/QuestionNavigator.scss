@@ -1,0 +1,426 @@
+
+/* ==================================================
+   Question Pagination
+================================================== */
+
+.question-pagination {
+
+    width:min(1000,100%);
+
+    display: flex;
+
+    align-items: center!important;
+
+    justify-content: center;
+
+    gap: 6px;
+
+    direction: ltr;
+
+    padding: 8px;
+
+    user-select: none;
+
+}
+
+
+/* ==================================================
+   Page Number
+================================================== */
+
+.page-number {
+
+    width: 36px;
+
+    height: 36px;
+
+    min-width: 36px;
+
+    padding: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 10px;
+
+    border: 1px solid rgba(0, 114, 255, .15);
+
+    background: rgba(255, 255, 255, .8);
+
+    color: #475569;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        .2s ease;
+
+}
+
+
+/* ==================================================
+   Hover
+================================================== */
+
+.page-number:hover {
+
+
+    background: #eef7ff;
+
+    border-color: #0083ff;
+      transform:
+        scale(1.05);
+
+}
+
+
+/* ==================================================
+   Active
+================================================== */
+
+.page-number.active {
+
+    color: #fff;
+
+    border-color:  #0072ff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #00c6ff,
+            #0072ff
+        );
+
+    box-shadow:
+        0 5px 14px
+        rgba(0, 114, 255, .3);
+
+    transform:
+        scale(1.08);
+
+}
+
+
+/* ==================================================
+   Unanswered
+================================================== */
+
+.page-number.unanswered {
+
+    background:
+        rgba(255, 255, 255, .8);
+
+    color: #64748b;
+
+}
+
+
+/* ==================================================
+   Correct
+================================================== */
+
+.page-number.correct {
+
+    background:
+        linear-gradient(
+            135deg,
+            #22c55e,
+            #16a34a
+        );
+
+    color: #fff;
+
+    border-color: transparent;
+
+}
+
+
+/* ==================================================
+   Wrong
+================================================== */
+
+.page-number.wrong {
+
+    background:
+        linear-gradient(
+            135deg,
+            #ef4444,
+            #dc2626
+        );
+
+    color: #fff;
+
+    border-color: transparent;
+
+}
+
+
+/* ==================================================
+   Dots
+================================================== */
+
+.pagination-dots {
+
+    width: 22px;
+
+    height: 36px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    color: #64748b;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+}
+
+
+/* ==================================================
+   Previous / Next
+================================================== */
+
+.pagination-btn {
+
+    width: 38px;
+
+    height: 38px;
+
+    min-width: 38px;
+
+    padding: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border: none;
+
+    border-radius: 11px;
+
+    color: #fff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #00c6ff,
+            #0072ff
+        );
+
+    font-family: inherit;
+
+    font-size: 16px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 5px 14px
+        rgba(0, 114, 255, .25);
+
+    transition:
+        .2s ease;
+
+}
+
+
+/* ==================================================
+   Button Hover
+================================================== */
+
+.pagination-btn:hover:not(:disabled) {
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 8px 18px
+        rgba(0, 114, 255, .35);
+
+}
+
+
+/* ==================================================
+   Disabled
+================================================== */
+
+.pagination-btn:disabled {
+
+    opacity: .35;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+
+}
+
+
+/* ==================================================
+   Mobile
+================================================== */
+
+@media (max-width: 768px) {
+
+    .question-pagination {
+
+        gap: 4px;
+
+        padding: 6px 2px;
+
+    }
+
+    .page-number {
+
+        width: 32px;
+
+        height: 32px;
+
+        min-width: 32px;
+
+        border-radius: 9px;
+
+        font-size: 11px;
+
+    }
+
+    .pagination-btn {
+
+        width: 34px;
+
+        height: 34px;
+
+        min-width: 34px;
+
+        border-radius: 9px;
+
+        font-size: 14px;
+
+    }
+
+    .pagination-dots {
+
+        width: 16px;
+
+        height: 32px;
+
+        font-size: 12px;
+
+    }
+
+}
+
+
+/* ==================================================
+   Small Mobile
+================================================== */
+
+@media (max-width: 480px) {
+
+    .question-pagination {
+
+        gap: 3px;
+
+    }
+
+    .page-number {
+
+        width: 29px;
+
+        height: 29px;
+
+        min-width: 29px;
+
+        border-radius: 8px;
+
+        font-size: 10px;
+
+    }
+
+    .pagination-btn {
+
+        width: 31px;
+
+        height: 31px;
+
+        min-width: 31px;
+
+        border-radius: 8px;
+
+        font-size: 12px;
+
+    }
+
+    .pagination-dots {
+
+        width: 13px;
+
+        height: 29px;
+
+        font-size: 10px;
+
+    }
+
+}
+
+
+/* ==================================================
+   Very Small Screens
+================================================== */
+
+@media (max-width: 360px) {
+
+    .question-pagination {
+
+        gap: 2px;
+
+    }
+
+    .page-number {
+
+        width: 27px;
+
+        height: 27px;
+
+        min-width: 27px;
+
+        font-size: 9px;
+
+    }
+
+    .pagination-btn {
+
+        width: 29px;
+
+        height: 29px;
+
+        min-width: 29px;
+
+        font-size: 11px;
+
+    }
+
+    .pagination-dots {
+
+        width: 10px;
+
+        font-size: 9px;
+
+    }
+
+}
+

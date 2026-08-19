@@ -1,0 +1,448 @@
+/* ==================================================
+   Jalali Date Picker
+================================================== */
+
+.jd-wrapper {
+
+    position: relative;
+
+    z-index: 99999;
+
+    display: inline-flex;
+
+    align-items: center;
+
+}
+
+
+/* ==================================================
+   Input
+================================================== */
+
+.jd-input {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-width: 130px;
+
+    height: 44px;
+
+    padding: 10px 16px;
+
+    border:
+        1px solid #ddd;
+
+    border-radius: 14px;
+
+    background: #fff;
+
+    color: #444;
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+
+}
+
+
+.jd-input:hover {
+
+    border-color: #6366f1;
+
+    box-shadow:
+        0 4px 12px
+        rgba(99,102,241,.12);
+
+}
+
+
+/* ==================================================
+   Popup
+================================================== */
+
+.jd-popup {
+
+    position: absolute;
+
+    top: calc(100% + 10px);
+
+    right: 0;
+
+    width: 340px;
+
+    max-width: calc(100vw - 20px);
+
+    padding: 16px;
+
+    background: #fff;
+
+    border:
+        1px solid #eee;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 20px 50px
+        rgba(0,0,0,.22);
+
+    z-index: 999999;
+
+    text-align: center;
+
+    direction: rtl;
+
+}
+
+
+/* ==================================================
+   Header
+================================================== */
+
+.jd-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: 15px;
+
+}
+
+
+.jd-header h5 {
+
+    margin: 0;
+
+    color: #333;
+
+    font-size: 15px;
+
+}
+
+
+.jd-header button {
+
+    width: 36px;
+
+    height: 36px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 0 !important;
+
+    margin: 0 !important;
+
+    border: none;
+
+    border-radius: 50%;
+
+    background: #f3f4f6;
+
+    color: #333;
+
+    font-family: inherit;
+
+    font-size: 18px;
+
+    cursor: pointer;
+
+    transition: .2s;
+
+}
+
+
+.jd-header button:hover {
+
+    background:
+        #6366f1;
+
+    color: #fff;
+
+}
+
+
+/* ==================================================
+   Weekdays
+================================================== */
+
+.jd-weekdays {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(7, 1fr);
+
+    gap: 6px;
+
+    margin-bottom: 6px;
+
+}
+
+
+.jd-weekdays div {
+
+    text-align: center;
+
+    color: #666;
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+}
+
+
+/* ==================================================
+   Days
+================================================== */
+
+.jd-days {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(7, 1fr);
+
+    gap: 6px;
+
+}
+
+
+.jd-day {
+
+    height: 40px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 10px;
+
+    color: #444;
+
+    font-size: 13px;
+
+    cursor: pointer;
+
+    transition: .2s;
+
+}
+
+
+.jd-day:hover:not(.empty) {
+
+    background:
+        #eef2ff;
+
+    color:
+        #4f46e5;
+
+}
+
+
+/* ==================================================
+   Selected
+================================================== */
+
+.jd-day.selected {
+
+    background:
+        linear-gradient(
+            135deg,
+            #6366f1,
+            #4f46e5
+        );
+
+    color: #fff;
+
+    font-weight: 700;
+
+}
+
+
+/* ==================================================
+   Range
+================================================== */
+
+.jd-day.in-range {
+
+    background:
+        #e0e7ff;
+
+    color:
+        #4338ca;
+
+}
+
+
+/* ==================================================
+   Empty
+================================================== */
+
+.jd-day.empty {
+
+    pointer-events: none;
+
+}
+
+
+/* ==================================================
+   Footer
+================================================== */
+
+.jd-footer {
+
+    margin-top: 16px;
+
+}
+
+
+.jd-footer button {
+
+    width: 100%;
+
+    height: 40px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ef394e,
+            #dc263c
+        );
+
+    color: #fff;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    cursor: pointer;
+
+    transition: .2s;
+
+}
+
+
+.jd-footer button:hover {
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 6px 15px
+        rgba(239,57,78,.25);
+
+}
+
+
+/* ==================================================
+   Mobile
+================================================== */
+
+@media (max-width: 768px) {
+
+    .jd-wrapper {
+
+        width: 100%;
+
+        justify-content: center;
+
+    }
+
+    .jd-input {
+
+        min-width: 110px;
+
+        height: 40px;
+
+        padding: 8px 11px;
+
+        font-size: 12px;
+
+    }
+
+    .jd-popup {
+
+        width: 320px;
+
+        right: 50%;
+
+        transform:
+            translateX(50%);
+
+    }
+
+    .jd-day {
+
+        height: 36px;
+
+        font-size: 12px;
+
+    }
+
+}
+
+
+/* ==================================================
+   Small Mobile
+================================================== */
+
+@media (max-width: 400px) {
+
+    .jd-input {
+
+        min-width: 100px;
+
+        padding:
+            7px 8px;
+
+        font-size: 11px;
+
+    }
+
+    .jd-popup {
+
+        width:
+            calc(100vw - 20px);
+
+        padding: 12px;
+
+    }
+
+    .jd-days,
+    .jd-weekdays {
+
+        gap: 4px;
+
+    }
+
+    .jd-day {
+
+        height: 34px;
+
+    }
+
+}
+

@@ -1,0 +1,24 @@
+.dars{
+
+    width:180px;
+    height:180px;
+    padding: 0px 15px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+
+    border-radius:12px;
+    border:2px solid transparent;
+
+    background:
+        linear-gradient( 145deg,
+        #8b5cf6,
+        #4f46e5) padding-box,
+        linear-gradient(145deg,#655ede,#4f46e5,#022494,#8803f5) border-box;
+
+    box-shadow:
+        0 12px 30px rgba(79,70,229,.35);
+
+    transition:.3s;
+}

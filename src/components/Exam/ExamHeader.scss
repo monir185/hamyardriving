@@ -1,0 +1,116 @@
+
+.exam-header {
+  margin: 0 auto;
+  width: fit-content !important;
+}
+
+.exam-header-top {
+  display: flex;
+  justify-content:center;
+  align-items: center;
+  gap: 4px;
+}
+
+.exam-progress {
+  margin-top: 8px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+}
+
+/* =========================
+   Progress Bar
+========================= */
+
+.progress-bar {
+  width: 250px;
+  height: 8px;
+
+  margin: 0;
+
+  border-radius: 20px;
+
+  background: #ddd;
+
+  overflow: hidden;
+
+  flex-shrink: 0;
+}
+
+.progress-fill {
+  height: 100%;
+
+  background: #38b000;
+
+  border-radius: 20px;
+
+  transition: width 0.3s ease;
+}
+
+/* =========================
+   Tablet
+========================= */
+
+@media (max-width: 991px) {
+
+  .progress-bar {
+    width: 220px;
+  }
+
+}
+
+/* =========================
+   Mobile
+========================= */
+
+@media (max-width: 768px) {
+
+  .exam-header {
+    width: 95% !important;
+  }
+
+  .exam-header-top {
+    font-size: 14px;
+  }
+
+  .exam-progress {
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .progress-bar {
+    width: 180px;
+    height: 7px;
+  }
+
+}
+
+/* =========================
+   Small Mobile
+========================= */
+
+@media (max-width: 576px) {
+
+  .exam-header {
+    width: 98% !important;
+  }
+
+  .exam-header-top {
+    font-size: 13px;
+  }
+
+  .exam-progress {
+    font-size: 13px;
+    gap: 5px;
+  }
+
+  .progress-bar {
+    width: 140px;
+    height: 7px;
+  }
+
+}
+

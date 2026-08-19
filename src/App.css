@@ -1,0 +1,36 @@
+
+#root {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+
+.star {
+  position: fixed;
+  top: -20px;
+  font-size: 22px;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  from {
+    top: -20px;
+  }
+
+  to {
+    top: 100vh;
+  }
+}
+.swal2-icon {
+  font-size: 10px;
+  margin: 30px auto 0px auto;
+}
+.swal2-title {
+  font-size: 20px;
+   margin: 0px auto;
+}
+.swal2-confirm{
+  width: 80px;
+  margin-top: 10px;
+}
+
