@@ -12,7 +12,7 @@ import { getDeviceInfo } from '../utils/deviceFingerprint';
 import logo from '../assets/images/logo.png';
 import DeviceModal from '../components/DeviceModal';
 
-import '../assets/scss/login.scss';
+import '../assets/scss/pages/login.scss';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -80,10 +80,7 @@ export default function Login() {
 
     try {
       const info = await getDeviceInfo();
-localStorage.setItem(
-    "device_hash",
-    info.fingerprint
-);
+      localStorage.setItem('device_hash', info.fingerprint);
       const res = await loginUser({
         phone,
 
@@ -125,7 +122,7 @@ localStorage.setItem(
       <div className="auth-card glassGard">
         <div className="auth-header">
           <img src={logo} alt="همیار درس" className="auth-logo-image" />
- <h5 className="mt-2 text-center">به همیار آموزش خوش آمدید!</h5>
+          <h5 className="mt-2 text-center">به همیار رانندگی خوش آمدید!</h5>
           <p className="auth-subtitle text-end">
             برای ورود شماره همراه یا نام کاربری خود را وارد کنید.
           </p>

@@ -1,0 +1,523 @@
+@use '../layout/media' as *;
+@use '../base/global' as *;
+/* ==================================================
+   Chapter Grid
+================================================== */
+
+.chapter-grid {
+  width: 100%;
+
+  display: grid;
+
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+
+  gap: 18px;
+
+  direction: rtl;
+}
+
+/* ==================================================
+   Chapter Button - Book Style
+================================================== */
+
+.chapter-btn {
+  position: relative;
+
+  width: 100%;
+
+  /* شبیه جلد کتاب */
+  aspect-ratio: 0.72 / 1;
+
+  min-height: 230px;
+
+  padding: 0;
+
+  border: none;
+
+  border-radius: $radius;
+
+  overflow: hidden;
+
+  cursor: pointer;
+
+  color: #fff;
+
+  font-family: inherit;
+
+  background-color: #1d3557;
+
+  background-position: center;
+
+  background-repeat: no-repeat;
+
+  background-size: cover;
+
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* ==================================================
+   Overlay
+================================================== */
+
+.chapter-overlay {
+  position: absolute;
+
+  inset: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: flex-end;
+
+  padding: 18px 12px;
+
+  text-align: center;
+
+  /*
+       گرادیان باعث می‌شود
+       متن روی عکس خوانا باشد
+    */
+
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.05) 20%,
+    rgba(0, 0, 0, 0.25) 40%,
+    rgba(0, 0, 0, 0.88) 100%
+  );
+
+  transition: background 0.3s ease;
+}
+
+/* ==================================================
+   Hover
+================================================== */
+
+.chapter-btn:hover {
+  transform: translateY(-7px);
+
+  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.35);
+}
+
+.chapter-btn:hover .chapter-overlay {
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.12) 15%,
+    rgba(0, 0, 0, 0.35) 45%,
+    rgba(0, 0, 0, 0.92) 100%
+  );
+}
+
+/* ==================================================
+   Locked
+================================================== */
+
+.chapter-btn.locked {
+  cursor: pointer;
+
+  filter: saturate(0.65);
+}
+
+/* لایه روی کارت قفل‌شده */
+
+.chapter-btn.locked .chapter-overlay {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.82));
+}
+
+/* ==================================================
+   Icon
+================================================== */
+
+.chapter-icon {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 48px;
+
+  height: 48px;
+
+  margin-bottom: 10px;
+
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.18);
+
+  backdrop-filter: blur(8px);
+
+  -webkit-backdrop-filter: blur(8px);
+
+  font-size: 1.7rem;
+
+  line-height: 1;
+}
+
+/* ==================================================
+   Chapter Title
+================================================== */
+
+.chapter-title {
+  display: block;
+
+  width: 100%;
+
+  color: #fff;
+
+  font-size: 1rem;
+
+  font-weight: 800;
+
+  line-height: 1.7;
+
+  text-align: center;
+
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+
+  word-break: break-word;
+}
+
+/* ==================================================
+   Small Text
+================================================== */
+
+.chapter-btn small {
+  display: block;
+
+  margin-top: 6px;
+
+  color: rgba(255, 255, 255, 0.9);
+
+  font-size: 0.75rem;
+
+  line-height: 1.6;
+
+  text-align: center;
+
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* ==================================================
+   Tablet
+================================================== */
+
+@include tablet {
+  .chapter-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 14px;
+  }
+
+  .chapter-btn {
+    min-height: 210px;
+  }
+
+  .chapter-overlay {
+    padding: 15px 10px;
+  }
+
+  .chapter-icon {
+    width: 42px;
+    height: 42px;
+
+    font-size: 1.5rem;
+  }
+
+  .chapter-title {
+    font-size: 0.9rem;
+  }
+
+  .chapter-btn small {
+    font-size: 0.7rem;
+  }
+}
+
+/* ==================================================
+   Mobile
+================================================== */
+
+@include mobile {
+  .chapter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+  }
+
+  .chapter-btn {
+    /*
+          همچنان فرم کتاب حفظ می‌شود
+        */
+
+    aspect-ratio: 0.68 / 1;
+
+    min-height: 185px;
+
+    border-radius: $radius;
+  }
+
+  .chapter-overlay {
+    padding: 12px 7px;
+  }
+
+  .chapter-icon {
+    width: 36px;
+    height: 36px;
+
+    margin-bottom: 7px;
+
+    font-size: 1.25rem;
+  }
+
+  .chapter-title {
+    font-size: 0.78rem;
+
+    line-height: 1.6;
+  }
+
+  .chapter-btn small {
+    font-size: 0.61rem;
+
+    line-height: 1.5;
+  }
+}
+
+/* ==================================================
+   Small Mobile
+================================================== */
+
+@include small-mobile {
+  .chapter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 8px;
+  }
+
+  .chapter-btn {
+    aspect-ratio: 0.66 / 1;
+
+    min-height: 160px;
+
+    border-radius: $radius;
+  }
+
+  .chapter-overlay {
+    padding: 9px 5px;
+  }
+
+  .chapter-icon {
+    width: 32px;
+    height: 32px;
+
+    font-size: 1.05rem;
+  }
+
+  .chapter-title {
+    font-size: 0.7rem;
+  }
+
+  .chapter-btn small {
+    font-size: 0.55rem;
+  }
+}
+
+/* ==================================================
+   Mobile - Disable Hover
+================================================== */
+
+@media (hover: none) {
+  .chapter-btn:hover {
+    transform: none;
+
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* ==================================================
+   فصل‌ها (آکاردئون) و درس‌ها
+   - ظاهر دکمه‌ها از global.scss می‌آید:
+     درس‌ها = .secondary-btn ، دکمه‌های آزمون = .primary-btn
+   - (استایل‌های قدیمی .chapter-* بالاتر دیگر استفاده نمی‌شوند)
+================================================== */
+
+.unit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  direction: rtl;
+}
+
+/* بک‌گراند فصل */
+.unit-block {
+  border-radius: $radius;
+  border: 1px solid $glass-border;
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.55), rgba(67, 56, 202, 0.45));
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+}
+
+.unit-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-family: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.unit-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.unit-label {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.unit-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.unit-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  font-size: 0.8rem;
+}
+
+.unit-free {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #22c55e;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* دکمه‌ی باز و بسته شدن فصل */
+.unit-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00c6ff, #0072ff);
+  color: #fff;
+  font-size: large;
+  font-weight: 600;
+  box-shadow:
+    0 4px 12px rgba(15, 23, 12, 0.25),
+    inset 0 -2px 0 rgba(79, 70, 229, 0.12);
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.unit-arrow svg {
+  display: block;
+}
+
+.unit-header:hover .unit-arrow {
+  box-shadow:
+    0 6px 16px rgba(15, 23, 42, 0.45),
+    inset 0 -2px 0 rgba(79, 70, 229, 0.12);
+}
+
+/* حالت باز: بنفش با فلش سفید، و فلش به سمت بالا می‌چرخد */
+.unit-arrow.open {
+  transform: rotate(180deg);
+  background: linear-gradient(135deg, #8b5cf6, #4f46e5);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.55);
+}
+
+.unit-header:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+
+.lesson-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  padding: 12px 14px 14px;
+}
+
+/* ظاهر اصلی از .secondary-btn می‌آید؛ اینجا فقط چیدمان داخلی و
+   خنثی کردن margin/width پیش‌فرض آن (برای قرارگیری در گرید) */
+.lesson-list .lesson-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  text-align: right;
+}
+
+.lesson-btn.locked {
+  opacity: 0.65;
+}
+
+.lesson-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.lesson-status {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  opacity: 0.9;
+}
+
+.exam-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* .primary-btn عرض ثابت ۱۸۰px دارد؛ متن «آزمون نهایی» جا نمی‌شد */
+.exam-actions .primary-btn {
+  width: auto;
+  min-width: 180px;
+  margin: 5px 0;
+}
+
+@media (max-width: 640px) {
+  .lesson-list {
+    grid-template-columns: 1fr;
+  }
+
+  .unit-title {
+    font-size: 0.95rem;
+  }
+
+  .unit-header {
+    padding: 12px;
+  }
+}

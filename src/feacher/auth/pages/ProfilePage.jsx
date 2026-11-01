@@ -4,13 +4,15 @@ import {
     useState,
     useContext,
 } from "react";
-import { useNavigate} from 'react-router-dom';
 
 import Swal from "sweetalert2";
 
 import { AuthContext } from "../../../context/AuthContext";
 
 import Loading from "../../../components/common/Loading";
+import {
+    useNavigate,
+} from "react-router-dom";
 
 import {
     getProfile,
@@ -18,15 +20,14 @@ import {
 } from "../../../api/authApi";
 
 import DeviceManager from "../components/DeviceManager";
-import "../../../assets/scss/ProfilePage.scss"
+import "../../../assets/scss/pages/ProfilePage.scss"
 
 export default function ProfilePage() {
-    const navigate = useNavigate();
 
     const { logout } =
         useContext(AuthContext);
 
-
+const navigate = useNavigate();
     const [loading, setLoading] =
         useState(true);
 
@@ -382,7 +383,11 @@ return (
 
     <div className="profile-page">
 
-        <div className="glass-card profile-card">
+        <div className="glass-card">
+
+            <h2>
+                پروفایل کاربری
+            </h2>
 
 
             {/* ================================= */}
@@ -527,9 +532,7 @@ return (
                 )}
 
             </div>
-
-
-            {/* ================================= */}
+ {/* ================================= */}
             {/* موبایل */}
             {/* ================================= */}
 
@@ -539,64 +542,18 @@ return (
                     شماره موبایل:
                 </span>
 
-                {editingField === "phone" ? (
+                {/* تغییر شماره موبایل از این مسیر امکان‌پذیر نیست: بک‌اند
+                    برای جلوگیری از سوءاستفاده، شماره را بدون تایید مجدد با
+                    کد تایید عوض نمی‌کند. اگر بعداً خواستید این قابلیت اضافه
+                    شود، باید یک فرایند جدا با OTP برایش ساخته شود. */}
 
-                    <div className="edit-box">
+                <div className="profile-value">
 
-                        <input
-                            type="tel"
-                            value={editValue}
-                            onChange={(e) =>
-                                setEditValue(e.target.value)
-                            }
-                            autoFocus
-                        />
+                    <strong>
+                        {profile?.phone || "-"}
+                    </strong>
 
-                        <button
-                            type="button"
-                            onClick={() =>
-                                saveField("phone")
-                            }
-                            disabled={saving}
-                        >
-                            ✓
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={cancelEdit}
-                            disabled={saving}
-                        >
-                            ✕
-                        </button>
-
-                    </div>
-
-                ) : (
-
-                    <div className="profile-value">
-
-                        <strong>
-                            {profile?.phone || "-"}
-                        </strong>
-
-                        <button
-                            type="button"
-                            className="edit-icon"
-                            onClick={() =>
-                                startEdit(
-                                    "phone",
-                                    profile?.phone
-                                )
-                            }
-                            title="ویرایش شماره موبایل"
-                        >
-                            ✏️
-                        </button>
-
-                    </div>
-
-                )}
+                </div>
 
             </div>
 
@@ -613,67 +570,17 @@ return (
                     ایمیل:
                 </span>
 
-                {editingField === "email" ? (
+                {/* تغییر ایمیل هم مثل شماره موبایل از این مسیر بسته شده است. */}
 
-                    <div className="edit-box">
+                <div className="profile-value">
 
-                        <input
-                            type="email"
-                            value={editValue}
-                            onChange={(e) =>
-                                setEditValue(e.target.value)
-                            }
-                            autoFocus
-                        />
+                    <strong>
+                        {profile?.email || "-"}
+                    </strong>
 
-                        <button
-                            type="button"
-                            onClick={() =>
-                                saveField("email")
-                            }
-                            disabled={saving}
-                        >
-                            ✓
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={cancelEdit}
-                            disabled={saving}
-                        >
-                            ✕
-                        </button>
-
-                    </div>
-
-                ) : (
-
-                    <div className="profile-value">
-
-                        <strong>
-                            {profile?.email || "-"}
-                        </strong>
-
-                        <button
-                            type="button"
-                            className="edit-icon"
-                            onClick={() =>
-                                startEdit(
-                                    "email",
-                                    profile?.email
-                                )
-                            }
-                            title="ویرایش ایمیل"
-                        >
-                            ✏️
-                        </button>
-
-                    </div>
-
-                )}
+                </div>
 
             </div>
-
 
             {/* ================================= */}
             {/* رمز عبور */}

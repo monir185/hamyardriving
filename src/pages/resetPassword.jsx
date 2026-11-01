@@ -2,21 +2,32 @@ import { useState } from 'react';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import useNotification from '../hooks/useNotification';
+import { getPasswordWarning } from '../utils/passwordStrength';
 import { resetPassword } from '../api/authApi';
 import back from '../assets/images/back.png';
 import logo from '../assets/images/logo.png';
-import '../assets/scss/login.scss';
+import '../assets/scss/pages/login.scss';
 export default function ResetPassword() {
   const navigate = useNavigate();
+  const notification = useNotification();
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const identifier = localStorage.getItem('otp_phone');
+  // کلید درست همان "identifier" است که در RequestOtp ذخیره شده؛
+  // قبلاً اینجا "otp_phone" خوانده می‌شد که هیچ‌وقت مقداردهی نمی‌شد.
+  const identifier = localStorage.getItem('identifier');
+
+  // کدی که در VerifyOtp تایید شد؛ بک‌اند برای تغییر رمز دوباره همین کد را می‌خواهد.
+  const otpCode = localStorage.getItem('otp_code');
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // هشدار قدرت رمز (زنده، هنگام تایپ)؛ فقط اطلاع‌رسانی است و مانع تغییر رمز نیست
+  const passwordWarning = getPasswordWarning(password, { identifier });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,14 +36,6 @@ export default function ResetPassword() {
       Swal.fire({
         icon: 'warning',
         title: 'رمز عبور را وارد کنید',
-      });
-      return;
-    }
-
-    if (password.length < 6) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'رمز عبور حداقل 6 کاراکتر باشد',
       });
       return;
     }
@@ -50,17 +53,17 @@ export default function ResetPassword() {
 
       await resetPassword({
         identifier,
+        code: otpCode,
         password,
       });
 
-      Swal.fire({
-        icon: 'success',
-        title: 'رمز عبور با موفقیت تغییر کرد',
-        confirmButtonText: 'ورود',
-      }).then(() => {
-        localStorage.removeItem('reset_phone');
-        navigate('/login');
-      });
+      notification?.success('رمز عبور با موفقیت تغییر کرد');
+
+      localStorage.removeItem('identifier');
+      localStorage.removeItem('otp_code');
+      localStorage.removeItem('otp_action');
+
+      navigate('/login');
     } catch (error) {
       Swal.fire({
         icon: 'error',
@@ -98,6 +101,13 @@ export default function ResetPassword() {
               {showPassword ? <FaEye /> : <FaEyeSlash />}
             </span>
           </div>
+
+          {/* هشدار قدرت رمز: زیر فیلد و در جریان صفحه (فقط اطلاع‌رسانی) */}
+          {passwordWarning && (
+            <div className="password-hint password-hint--inline" role="status">
+              ⚠ {passwordWarning}
+            </div>
+          )}
 
           <div className="password-group">
             <input

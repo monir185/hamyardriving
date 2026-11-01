@@ -1,38 +1,18 @@
-import { useLocation } from "react-router-dom";
+import { useLocation } from 'react-router-dom';
 
-import ExamRunner from "../components/Exam/ExamRunner";
+import { getBookmarkExam } from '../api/examApi';
+import ExamRunner from '../components/Exam/ExamRunner';
+import { GRADE_SLUG } from '../config/site';
 
-import {
-    getBookmarkExam,
-} from "../api/examApi";
-
+// آزمون از سوال‌های نشان‌شده‌ی پایه‌ی آیین نامه (همه‌ی درس‌ها)
+// state.chapter: شناسه‌ی فصل یا "all" (همه‌ی مباحث)
 export default function BookmarkGame() {
+  const { chapter = 'all' } = useLocation().state || {};
 
-    const location = useLocation();
-
-    const {
-
-        subject = "all",
-
-        chapter = "all",
-
-    } = location.state || {};
-
-    return (
-
-        <ExamRunner
-
-            
-
-            loadQuestions={() =>
-
-                getBookmarkExam(chapter)
-
-            }
-            examType="bookmark"
-
-        />
-
-    );
-
+  return (
+    <ExamRunner
+      loadQuestions={() => getBookmarkExam(chapter, GRADE_SLUG)}
+      examType="bookmark"
+    />
+  );
 }

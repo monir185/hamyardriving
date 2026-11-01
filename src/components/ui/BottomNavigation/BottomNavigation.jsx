@@ -25,7 +25,7 @@ export default function BottomNavigation() {
         },
 
         {
-            title: "حساب",
+            title: "پروفایل",
             icon: <FiUser />,
             to: "/profile",
         },

@@ -1,789 +1,314 @@
-import { useState } from "react";
+import { useState } from 'react';
+
+import {
+  POINTS_PER_QUESTION,
+  PRACTICE_PASS_PERCENT,
+  REAL_EXAM_PASS_SCORE,
+  REAL_EXAM_QUESTIONS,
+} from '../../config/exam';
+
+import './ExamResult.scss';
+
+const STATUS_LABEL = {
+  correct: '✅ صحیح',
+  wrong: '❌ نادرست',
+  unanswered: '❓ بدون پاسخ',
+};
+
+// پاسخ ثبت‌شده؟ (placeholder سؤال‌های بی‌پاسخ isAnswered:false دارند)
+const isAnswered = (answer) => Boolean(answer) && answer.isAnswered !== false;
+
+const getStatus = (answer) => {
+  if (!isAnswered(answer)) return 'unanswered';
+
+  return answer.isCorrect ? 'correct' : 'wrong';
+};
+
+// یک گزینه (متن و/یا عکس) با برچسب مشخص؛ هر عکس فقط یک بار نمایش داده می‌شود
+function AnswerBlock({ variant, label, text, image }) {
+  if (!text && !image) return null;
+
+  return (
+    <div className={`result-answer result-answer--${variant}`}>
+      <span className="result-answer__label">{label}</span>
+
+      {text && <p className="result-answer__text">{text}</p>}
+
+      {image && (
+        <img src={image} alt={text || label} className="result-answer__img" loading="lazy" />
+      )}
+    </div>
+  );
+}
 
 export default function ExamResult({
-    user,
-    score,
-    answers,
-    activeQuestions,
-    saveResult,
-    restart,
-    retryWrongQuestions,
-    retryExam,
-    examType,
+  user,
+  score,
+  answers,
+  activeQuestions,
+  saveResult,
+  saveState = 'idle',
+  savedResult = null,
+  restart,
+  retryWrongQuestions,
+  retryExam,
+  examType,
+  onLogin,
 }) {
+  const [filter, setFilter] = useState('all');
 
-    const [showAnswerSheet, setShowAnswerSheet] = useState(false);
+  const statuses = activeQuestions.map((_, index) => getStatus(answers[index]));
 
-    // ---------------------------------------------
-    // امتیاز
-    // ---------------------------------------------
+  const correctCount = statuses.filter((s) => s === 'correct').length;
+  const wrongCount = statuses.filter((s) => s === 'wrong').length;
+  const unansweredCount = statuses.filter((s) => s === 'unanswered').length;
 
-    const totalScore =
-        activeQuestions.length * 10;
+  const totalQuestions = activeQuestions.length;
 
-    const questions =
-        JSON.parse(
-            sessionStorage.getItem(
-                "retryWrongQuestions"
-            ) || "[]"
-        );
+  // ---------- نمره، درصد و قبولی ----------
+  // بعد از ذخیره: همه‌چیز از پاسخ سرور (منبع حقیقت واحد).
+  // قبل از ذخیره: محاسبه‌ی محلی با همان قاعده‌ی سرور (تقسیم صحیح، بدون گرد کردن).
+  const isRealExam = examType === 'real';
 
-    const percent =
-        activeQuestions.length
-            ? Math.round(
-                (score / totalScore) * 100
-            )
-            : 0;
+  const localTotalScore = totalQuestions * POINTS_PER_QUESTION;
 
-    const correctCount =
-        answers.filter(
-            (a) => a?.isCorrect
-        ).length;
+  const localPercent = totalQuestions
+    ? Math.floor((correctCount * 100) / totalQuestions)
+    : 0;
 
-    const wrongCount =
-        answers.filter(
-            (a) =>
-                a &&
-                !a.isCorrect
-        ).length;
+  const localPassed = (() => {
+    if (!totalQuestions) return false;
 
+    if (isRealExam) {
+      const required = Math.ceil(
+        (totalQuestions * REAL_EXAM_PASS_SCORE) / REAL_EXAM_QUESTIONS,
+      );
 
-    // ---------------------------------------------
-    // پیدا کردن گزینه انتخاب شده
-    // ---------------------------------------------
+      return correctCount * POINTS_PER_QUESTION >= required;
+    }
 
-    const getSelectedOptionId = (answer) => {
+    return correctCount * 100 >= totalQuestions * PRACTICE_PASS_PERCENT;
+  })();
 
-        if (!answer) {
-            return null;
-        }
+  const shownScore = savedResult ? savedResult.score : score;
+  const totalScore = savedResult?.max_score ?? localTotalScore;
+  const percent = savedResult ? savedResult.percent : localPercent;
+  const passed = savedResult ? savedResult.passed : localPassed;
 
-        return (
-            answer.selectedOptionId ||
-            answer.selectedOption ||
-            answer.optionId ||
-            answer.selected
-        );
+  // آزمون «مجدد از پاسخ‌های نادرست» طبق طراحی محصول ذخیره نمی‌شود، پس هم
+  // دکمه‌ی «آزمون از پاسخ‌های نادرست» و هم دکمه‌ی «ذخیره نتیجه» برایش نمایش
+  // داده نمی‌شوند (وگرنه کاربر انتظار ذخیره شدن نتیجه را دارد که اتفاق نمی‌افتد).
+  const isRetryLive = examType === 'retry-live';
 
-    };
+  const canRetryWrong = !isRetryLive && wrongCount > 0;
 
+  const filters = [
+    { key: 'all', label: 'همه', count: activeQuestions.length },
+    { key: 'wrong', label: 'نادرست', count: wrongCount },
+    { key: 'unanswered', label: 'بدون پاسخ', count: unansweredCount },
+  ].filter((item) => item.key === 'all' || item.count > 0);
 
-    // ---------------------------------------------
-    // بررسی انتخاب گزینه
-    // ---------------------------------------------
+  return (
+   
+    <div id="resultPage" className="exam-result h-100">
+       <div className='glass-result-card'>
+      <div className="result-header">
+       
+        {user && <h4>{user.name} عزیز</h4>}
+      </div>
 
-    const isSelectedOption = (
-        option,
-        answer
-    ) => {
+      {/* ---------- خلاصه‌ی نتیجه ---------- */}
+      <div className="result-summary">
+        <div className="result-score">
+          <div className="result-score__value">
+            {shownScore}
 
-        const selected =
-            getSelectedOptionId(
-                answer
-            );
+            <small> از {totalScore}</small>
+          </div>
 
-        if (!selected) {
-            return false;
-        }
+          <div
+            className="result-progress"
+            role="progressbar"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div style={{ width: `${percent}%` }} />
+          </div>
 
-        // اگر id ذخیره شده باشد
-        if (
-            option.id &&
-            String(option.id) ===
-            String(selected)
-        ) {
-            return true;
-        }
+          <span className="result-score__percent">{percent}% موفقیت</span>
 
-        // اگر text ذخیره شده باشد
-        if (
-            option.text &&
-            option.text === selected
-        ) {
-            return true;
-        }
-
-        return false;
-    };
-
-
-    // ---------------------------------------------
-    // آیا گزینه صحیح است؟
-    // ---------------------------------------------
-
-    const isCorrectOption = (
-        option
-    ) => {
-
-        return (
-            option.is_correct === true
-        );
-
-    };
-
-
-    // ---------------------------------------------
-    // کلاس گزینه در پاسخنامه آزمون واقعی
-    // ---------------------------------------------
-
-    const getOptionClass = (
-        option,
-        answer
-    ) => {
-
-        const selected =
-            isSelectedOption(
-                option,
-                answer
-            );
-
-        const correct =
-            isCorrectOption(
-                option
-            );
-
-
-        // گزینه صحیح همیشه سبز
-        if (correct) {
-
-            return "answer-option correct-option";
-
-        }
-
-
-        // گزینه انتخاب شده ولی غلط
-        if (selected && !correct) {
-
-            return "answer-option wrong-option";
-
-        }
-
-
-        return "answer-option";
-
-    };
-
-
-    // ---------------------------------------------
-    // Render
-    // ---------------------------------------------
-
-    return (
-
-        <div
-            id="resultPage"
-            className="glass-card exam-result"
-        >
-
-            {/* ===================================== */}
-            {/* Header */}
-            {/* ===================================== */}
-
-            <div className="result-header">
-
-                <h2>
-                    🎉 پایان آزمون
-                </h2>
-
-                <h4>
-                    {user?.name} عزیز
-                </h4>
-
+          {!isRetryLive && (
+            <div
+              className={`result-verdict result-verdict--${passed ? 'pass' : 'fail'}`}
+              style={{
+                marginTop: 8,
+                fontWeight: 700,
+                color: passed ? '#06d6a0' : '#ef476f',
+              }}
+            >
+              {passed ? '✅ قبول' : '❌ مردود'}
             </div>
-
-
-            {/* ===================================== */}
-            {/* جدول نتیجه */}
-            {/* ===================================== */}
-
-            <div className="result-summary-table-wrapper">
-
-                <table className="result-summary-table">
-
-                    <tbody>
-
-                        <tr>
-
-                            <td>
-                                امتیاز
-                            </td>
-
-                            <td>
-
-                                <strong>
-                                    {score}
-                                    {" "}
-                                    از
-                                    {" "}
-                                    {totalScore}
-                                </strong>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>
-                                درصد موفقیت
-                            </td>
-
-                            <td>
-
-                                <strong>
-                                    {percent}%
-                                </strong>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>
-                                پاسخ صحیح
-                            </td>
-
-                            <td>
-
-                                <strong>
-                                    {correctCount}
-                                </strong>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>
-                                پاسخ غلط
-                            </td>
-
-                            <td>
-
-                                <strong>
-                                    {wrongCount}
-                                </strong>
-
-                            </td>
-
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-
-            {/* ===================================== */}
-            {/* پاسخنامه آزمون واقعی */}
-            {/* ===================================== */}
-
-            {examType === "real" && (
-
-                <div className="real-answer-sheet">
-
-                    {!showAnswerSheet ? (
-
-                        <div className="answer-sheet-button-wrapper">
-
-                            <button
-                                type="button"
-                                className="primary-btn"
-                                onClick={() =>
-                                    setShowAnswerSheet(true)
-                                }
-                            >
-                                📋 نمایش پاسخنامه
-                            </button>
-
-                        </div>
-
-                    ) : (
-
-                        <>
-
-                            <hr />
-
-                            <h3 className="text-center mb-4">
-
-                                📋 پاسخنامه آزمون
-
-                            </h3>
-
-
-                            <div className="answer-list">
-
-                                {activeQuestions.map(
-                                    (
-                                        question,
-                                        index
-                                    ) => {
-
-                                        const answer =
-                                            answers[index];
-
-                                        const correctOption =
-                                            question.options?.find(
-                                                (option) =>
-                                                    option.is_correct
-                                            );
-
-
-                                        return (
-
-                                            <div
-                                                key={
-                                                    question.id
-                                                }
-                                                className="answer-card"
-                                            >
-
-                                                {/* سؤال */}
-
-                                                <p>
-
-                                                    <strong>
-                                                        سؤال{" "}
-                                                        {index + 1}
-                                                    </strong>
-
-                                                    {" - "}
-
-                                                    {
-                                                        question.title
-                                                    }
-
-                                                </p>
-
-
-                                                {/* تصویر سؤال */}
-
-                                                {question.image && (
-
-                                                    <img
-                                                        src={
-                                                            question.image
-                                                        }
-                                                        alt=""
-                                                        className="question-image"
-                                                    />
-
-                                                )}
-
-
-                                                {/* ================================= */}
-                                                {/* گزینه ها */}
-                                                {/* ================================= */}
-
-                                                <div className="real-answer-options">
-
-                                                    {question.options?.map(
-                                                        (
-                                                            option
-                                                        ) => {
-
-                                                            const selected =
-                                                                isSelectedOption(
-                                                                    option,
-                                                                    answer
-                                                                );
-
-                                                            const correct =
-                                                                isCorrectOption(
-                                                                    option
-                                                                );
-
-
-                                                            return (
-
-                                                                <div
-                                                                    key={
-                                                                        option.id
-                                                                    }
-                                                                    className={
-                                                                        getOptionClass(
-                                                                            option,
-                                                                            answer
-                                                                        )
-                                                                    }
-                                                                >
-<div className="d-flex">
-                                                                    <span className="option-text">
-
-                                                                        {
-                                                                            option.text
-                                                                        }
-
-                                                                    </span>
-
-
-                                                                    {/* تصویر گزینه */}
-
-                                                                    {option.image && (
-
-                                                                        <img
-                                                                            src={
-                                                                                option.image
-                                                                            }
-                                                                            alt=""
-                                                                            className="option-image"
-                                                                        />
-
-                                                                    )}
-
-</div>
-                                                                    {/* علامت */}
-
-                                                                    {correct && (
-
-                                                                        <span className="answer-status correct-status">
-
-                                                                            ✓
-
-                                                                        </span>
-
-                                                                    )}
-
-
-                                                                    {selected &&
-                                                                        !correct && (
-
-                                                                            <span className="answer-status wrong-status">
-
-                                                                                ✕
-
-                                                                            </span>
-
-                                                                        )}
-
-                                                                </div>
-
-                                                            );
-
-                                                        }
-                                                    )}
-
-                                                </div>
-
-
-                                                {/* ================================= */}
-                                                {/* توضیح */}
-                                                {/* ================================= */}
-
-                                                {question.explanation && (
-
-                                                    <div className="question-explanation">
-
-                                                        <h5>
-                                                            توضیح سؤال
-                                                        </h5>
-
-                                                        <p>
-                                                            {
-                                                                question.explanation
-                                                            }
-                                                        </p>
-
-                                                    </div>
-
-                                                )}
-
-
-                                                <hr />
-
-                                            </div>
-
-                                        );
-
-                                    }
-                                )}
-
-                            </div>
-
-                        </>
-
-                    )}
-
-                </div>
-
-            )}
-
-
-            {/* ===================================== */}
-            {/* آزمون‌های غیر واقعی */}
-            {/* ===================================== */}
-
-            {examType !== "real" && (
-
-                <>
-
-                    <hr />
-
-                    <div className="answer-list">
-
-                        {activeQuestions.map(
-                            (
-                                question,
-                                index
-                            ) => {
-
-                                const answer =
-                                    answers[index];
-
-                                const correctOption =
-                                    question.options?.find(
-                                        (o) =>
-                                            o.is_correct
-                                    );
-
-
-                                if (!answer) {
-
-                                    return (
-
-                                        <div
-                                            key={
-                                                question.id
-                                            }
-                                            className="answer-card"
-                                        >
-
-                                            <p>
-
-                                                <strong>
-                                                    سؤال{" "}
-                                                    {index + 1}
-                                                </strong>
-
-                                                {" - "}
-
-                                                {
-                                                    question.title
-                                                }
-
-                                            </p>
-
-                                            <p className="unanswered">
-
-                                                ❓ پاسخی ثبت نشده است
-
-                                            </p>
-
-                                            <hr />
-
-                                        </div>
-
-                                    );
-
-                                }
-
-
-                                return (
-
-                                    <div
-                                        key={
-                                            question.id
-                                        }
-                                        className="answer-card"
-                                    >
-
-                                        <p>
-
-                                            {answer.isCorrect ? (
-
-                                                <span className="correct-answer">
-                                                    ✅
-                                                </span>
-
-                                            ) : (
-
-                                                <span className="wrong-answer">
-                                                    ❌
-                                                </span>
-
-                                            )}
-
-
-                                            <span>
-
-                                                <strong>
-                                                    {index + 1}
-                                                </strong>
-
-                                            </span>
-
-                                            {" - "}
-
-                                            {
-                                                question.title
-                                            }
-
-                                        </p>
-
-
-                                        {/* تصویر سؤال */}
-
-                                        {question.image && (
-
-                                            <img
-                                                src={
-                                                    question.image
-                                                }
-                                                alt=""
-                                                className="question-image"
-                                            />
-
-                                        )}
-
-
-                                        {/* انتخاب کاربر */}
-
-                                        {answer.selectedImage && (
-
-                                            <img
-                                                src={
-                                                    answer.selectedImage
-                                                }
-                                                alt=""
-                                                className="option-image"
-                                            />
-
-                                        )}
-
-
-                                        <p>
-
-                                            <strong>
-                                                پاسخ صحیح :
-                                            </strong>
-
-                                            {" "}
-
-                                            {
-                                                answer.correct ||
-                                                correctOption?.text
-                                            }
-
-                                        </p>
-
-
-                                        {/* تصویر پاسخ صحیح */}
-
-                                        {(
-                                            answer.correctImage ||
-                                            correctOption?.image
-                                        ) && (
-
-                                            <img
-                                                src={
-                                                    answer.correctImage ||
-                                                    correctOption?.image
-                                                }
-                                                alt=""
-                                                className="option-image"
-                                            />
-
-                                        )}
-
-
-                                        {/* توضیح */}
-
-                                        {question.explanation && (
-
-                                            <div className="question-explanation">
-
-                                                <h5>
-                                                    توضیح سؤال
-                                                </h5>
-
-                                                <p>
-                                                    {
-                                                        question.explanation
-                                                    }
-                                                </p>
-
-                                            </div>
-
-                                        )}
-
-
-                                        <hr />
-
-                                    </div>
-
-                                );
-
-                            }
-                        )}
-
-                    </div>
-
-                </>
-
-            )}
-
-
-            {/* ===================================== */}
-            {/* دکمه‌ها */}
-            {/* ===================================== */}
-
-            <div className="result-buttons mb-5">
-
-
-                {/* ذخیره نتیجه */}
-
-                {user && (
-
-                    <button
-                        className="primary-btn"
-                        onClick={
-                            saveResult
-                        }
-                    >
-                        💾 ذخیره نتیجه
-                    </button>
-
-                )}
-
-
-                {/* آزمون مجدد */}
-
-                <button
-                    className="secondary-btn"
-                    onClick={
-                        retryExam
-                    }
-                >
-                    🔄 آزمون مجدد
-                </button>
-
-
-                {/* آزمون سوالات غلط */}
-
-                {examType !== "retry-live" &&
-                    questions.length > 0 && (
-
-                        <button
-                            className="danger-btn"
-                            onClick={
-                                retryWrongQuestions
-                            }
-                        >
-                            آزمون از پاسخ‌های نادرست
-                        </button>
-
-                    )}
-
-            </div>
-
+          )}
         </div>
 
-    );
+        <div className="result-stats">
+          <div className="result-stat result-stat--correct">
+            <strong>{correctCount}</strong>
+            <span>پاسخ صحیح</span>
+          </div>
 
+          <div className="result-stat result-stat--wrong">
+            <strong>{wrongCount}</strong>
+            <span>پاسخ نادرست</span>
+          </div>
+
+          {unansweredCount > 0 && (
+            <div className="result-stat result-stat--unanswered">
+              <strong>{unansweredCount}</strong>
+              <span>بدون پاسخ</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <hr />
+
+      {/* ---------- فیلتر سؤال‌ها ---------- */}
+      {filters.length > 1 && (
+        <div className="result-filters" role="tablist">
+          {filters.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={filter === item.key}
+              className={`result-filter ${filter === item.key ? 'is-active' : ''}`}
+              onClick={() => setFilter(item.key)}
+            >
+              {item.label} ({item.count})
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* ---------- مرور سؤال‌ها ---------- */}
+      <div className="answer-list">
+        {activeQuestions.map((question, index) => {
+          const status = statuses[index];
+
+          if (filter !== 'all' && status !== filter) return null;
+
+          const answer = answers[index];
+
+          const correctOption = question.options?.find((o) => o.is_correct);
+
+          const correctText = answer?.correct || correctOption?.text;
+
+          const correctImage = answer?.correctImage || correctOption?.image;
+
+          return (
+            <article key={question.id} className={`result-card result-card--${status}`}>
+              <header className="result-card__head">
+                <span className="result-card__num">{index + 1}</span>
+
+                <h5 className="result-card__title">{question.title}</h5>
+
+                <span className={`result-badge result-badge--${status}`}>
+                  {STATUS_LABEL[status]}
+                </span>
+              </header>
+
+              {question.image && (
+                <img src={question.image} alt="" className="result-card__img" loading="lazy" />
+              )}
+
+              <div className="result-card__answers">
+                {status === 'correct' && (
+                  <AnswerBlock
+                    variant="correct"
+                    label="پاسخ شما (صحیح)"
+                    text={answer.selected || correctText}
+                    image={answer.selectedImage || correctImage}
+                  />
+                )}
+
+                {status === 'wrong' && (
+                  <>
+                    <AnswerBlock
+                      variant="wrong"
+                      label="پاسخ شما"
+                      text={answer.selected}
+                      image={answer.selectedImage}
+                    />
+
+                    <AnswerBlock
+                      variant="correct"
+                      label="پاسخ صحیح"
+                      text={correctText}
+                      image={correctImage}
+                    />
+                  </>
+                )}
+
+                {status === 'unanswered' && (
+                  <AnswerBlock
+                    variant="correct"
+                    label="پاسخ صحیح"
+                    text={correctText}
+                    image={correctImage}
+                  />
+                )}
+              </div>
+
+              {question.explanation && (
+                <details className="result-explanation" open={status === 'wrong'}>
+                  <summary>توضیح سؤال</summary>
+
+                  <p>{question.explanation}</p>
+                </details>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
+      {!user && onLogin && (
+        <div className="text-center mb-3">
+          <p>برای ذخیره‌ی نتیجه و دسترسی به بقیه‌ی آزمون‌ها وارد حساب کاربری خود شوید.</p>
+
+          <button className="primary-btn" onClick={onLogin}>
+            ورود / ثبت‌نام
+          </button>
+        </div>
+      )}
+
+      <div className="result-buttons mb-5">
+        {user && !isRetryLive && (
+          <button
+            className="primary-btn"
+            onClick={saveResult}
+            disabled={saveState !== 'idle'}
+          >
+            {saveState === 'saved'
+              ? '✓ ذخیره شد'
+              : saveState === 'saving'
+                ? 'در حال ذخیره...'
+                : '💾 ذخیره نتیجه'}
+          </button>
+        )}
+
+        <button className="secondary-btn" onClick={retryExam}>
+          🔄 آزمون مجدد
+        </button>
+
+        {canRetryWrong && (
+          <button className="danger-btn" onClick={retryWrongQuestions}>
+            آزمون از پاسخ های نادرست
+          </button>
+        )}
+      </div>
+    </div>
+    </div>
+  );
 }

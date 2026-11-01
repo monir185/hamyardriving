@@ -101,7 +101,7 @@ const maxPageLinks = getMaxPageLinks();
 
     return (
 
-        <div className="question-pagination mb-4">
+        <div className="question-pagination mb-3">
 
             {/* Previous */}
 

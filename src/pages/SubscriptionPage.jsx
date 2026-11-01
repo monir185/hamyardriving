@@ -1,224 +1,130 @@
-import { useState } from "react";
-import Swal from "sweetalert2";
+import { useState } from 'react';
+import Swal from 'sweetalert2';
 
-import api from "../api/axios";
+import api from '../api/axios';
 
-import "../assets/scss/SubscriptionPage.scss";
+import '../assets/scss/pages/SubscriptionPage.scss';
 
-
+import useAuth from '../hooks/useAuth';
 export default function SubscriptionPage() {
+  const { user, loading: authLoading } = useAuth();
 
-    const user =
-        JSON.parse(
-            localStorage.getItem("user")
-        );
+  const [loading, setLoading] = useState(false);
 
-    const [loading, setLoading] =
-        useState(false);
+  // =========================================
+  // خرید اشتراک آیین نامه
+  // =========================================
 
+  const buySubscription = async () => {
+    // بررسی ورود کاربر
 
-    // =========================================
-    // خرید اشتراک آیین نامه
-    // =========================================
+    if (!user?.id) {
+      Swal.fire({
+        icon: 'warning',
 
-    const buySubscription = async () => {
+        title: 'ابتدا وارد حساب کاربری شوید',
 
-        // بررسی ورود کاربر
+        confirmButtonText: 'باشه',
+      });
 
-        if (!user?.id) {
+      return;
+    }
 
-            Swal.fire({
+    try {
+      setLoading(true);
 
-                icon: "warning",
+      const res = await api.post('auth/buy-subscription/', {
+        user_id: user.id,
 
-                title:
-                    "ابتدا وارد حساب کاربری شوید",
+        // اشتراک دائمی آیین نامه
+        plan_id: 4,
+      });
 
-                confirmButtonText:
-                    "باشه",
+      Swal.fire({
+        icon: 'success',
 
-            });
+        title: res.data.message || 'اشتراک آیین نامه با موفقیت فعال شد',
 
-            return;
+        text: 'از این پس به تمام امکانات آیین نامه دسترسی دارید.',
 
-        }
+        confirmButtonText: 'باشه',
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
 
+        title: error?.response?.data?.message || 'خطا در خرید اشتراک',
 
-        try {
+        confirmButtonText: 'باشه',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
-            setLoading(true);
+  if (authLoading) {
+    return <div>در حال بارگذاری...</div>;
+  }
 
-
-            const res =
-                await api.post(
-                    "auth/buy-subscription/",
-                    {
-                        user_id: user.id,
-
-                        // اشتراک دائمی آیین نامه
-                        plan_id: 4,
-                    }
-                );
-
-
-            Swal.fire({
-
-                icon: "success",
-
-                title:
-                    res.data.message ||
-                    "اشتراک آیین نامه با موفقیت فعال شد",
-
-                text:
-                    "از این پس به تمام امکانات آیین نامه دسترسی دارید.",
-
-                confirmButtonText:
-                    "باشه",
-
-            });
-
-
-        }
-
-        catch (error) {
-
-            Swal.fire({
-
-                icon: "error",
-
-                title:
-                    error?.response?.data?.message ||
-                    "خطا در خرید اشتراک",
-
-                confirmButtonText:
-                    "باشه",
-
-            });
-
-        }
-
-        finally {
-
-            setLoading(false);
-
-        }
-
-    };
-
-
-    return (
-
-        <div className="subscription-page">
-
-            {/* =====================================
+  return (
+    <div className="subscription-page">
+      {/* =====================================
                 Header
             ====================================== */}
 
-            <div className="subscription-header">
+      <div className="subscription-header">
+        <h1>🚗 اشتراک آیین نامه رانندگی</h1>
 
-                <h2 className="text-center">
-                     اشتراک آیین نامه رانندگی
-                </h2>
+        <p>با خرید اشتراک، به تمام امکانات سامانه آیین نامه دسترسی داشته باشید.</p>
+      </div>
 
-                <p>
-                    با خرید اشتراک، به تمام امکانات
-                    سامانه آیین نامه دسترسی داشته باشید.
-                </p>
-
-            </div>
-
-
-            {/* =====================================
+      {/* =====================================
                 Plan
             ====================================== */}
 
-            <div className="plans-container">
+      <div className="plans-container">
+        <div className="glassGard driving-plan">
+          {/* Badge */}
 
-                <div className="glassGard driving-plan">
+          <div className="plan-badge">ویژه آیین نامه رانندگی</div>
 
+          {/* Title */}
 
-                    {/* Badge */}
+          <h2>اشتراک دائمی آیین نامه</h2>
 
-                 
+          {/* Price */}
 
-                    {/* Title */}
+          <h3>۱۲۰,۰۰۰ تومان</h3>
 
-                 
+          {/* Permanent */}
 
+          <div className="permanent-label">♾️ بدون تاریخ انقضا</div>
 
-                    {/* Price */}
+          {/* Features */}
 
-                    <h3>
+          <ul>
+            <li>📚 دسترسی به تمام سوالات آیین نامه</li>
 
-                        ۱۲۰,۰۰۰ تومان
+            <li>📝 آزمون‌های آموزشی فصل به فصل</li>
 
-                    </h3>
+            <li>🚦 آزمون شبیه‌ساز آزمون اصلی</li>
 
+            <li>⭐ آزمون سوالات نشان‌شده</li>
 
-                    {/* Permanent */}
+            <li>📊 مشاهده نتایج آزمون‌ها</li>
 
-                 
+            <li>🔄 امکان مرور و تکرار آزمون‌ها</li>
 
+            <li>♾️ دسترسی دائمی</li>
+          </ul>
 
-                    {/* Features */}
+          {/* Buy Button */}
 
-                    <ul>
-
-                        <li>
-                            📚 دسترسی به تمام سوالات آیین نامه
-                        </li>
-
-                      
-
-                        <li>
-                            🚦 آزمون شبیه‌ساز آزمون اصلی
-                        </li>
-
-                        <li>
-                            ⭐ آزمون سوالات نشان‌شده
-                        </li>
-
-                        <li>
-                            📊 مشاهده نتایج آزمون‌ها
-                        </li>
-
-                        <li>
-                            🔄 امکان مرور و تکرار آزمون‌ها
-                        </li>
-
-                      
-
-                    </ul>
-
-
-                    {/* Buy Button */}
-
-                    <button
-
-                        disabled={loading}
-
-                        onClick={buySubscription}
-
-                    >
-
-                        {loading
-
-                            ? "در حال پردازش..."
-
-                            : "خرید اشتراک دائمی"
-
-                        }
-
-                    </button>
-
-
-                </div>
-
-            </div>
-
+          <button disabled={loading} onClick={buySubscription}>
+            {loading ? 'در حال پردازش...' : 'خرید اشتراک دائمی'}
+          </button>
         </div>
-
-    );
-
+      </div>
+    </div>
+  );
 }
-

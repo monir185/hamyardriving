@@ -2,14 +2,16 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { forgotPassword, requestOtp } from '../api/authApi';
+import useNotification from '../hooks/useNotification';
 import back from '../assets/images/back.png';
 import logo from '../assets/images/logo.png';
-import '../assets/scss/login.scss';
+import '../assets/scss/pages/login.scss';
 export default function RequestOtp() {
   const [value, setValue] = useState('');
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+  const notification = useNotification();
   const action = localStorage.getItem('otp_action');
   const sendCode = async () => {
     if (!value.trim()) {
@@ -47,12 +49,7 @@ export default function RequestOtp() {
 
       localStorage.setItem('identifier', value);
 
-      Swal.fire({
-        icon: 'success',
-        title: 'کد تایید ارسال شد',
-        timer: 1500,
-        showConfirmButton: false,
-      });
+      notification?.success('کد تایید ارسال شد');
 
       navigate('/verify');
     } catch (e) {

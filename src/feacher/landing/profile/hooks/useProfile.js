@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 
-import { getProfile } from "../api/profileApi";
 
 export default function useProfile() {
 

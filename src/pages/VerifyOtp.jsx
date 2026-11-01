@@ -4,8 +4,10 @@ import Swal from 'sweetalert2';
 import { verifyOtp } from '../api/authApi';
 import back from '../assets/images/back.png';
 import logo from '../assets/images/logo.png';
+import useNotification from '../hooks/useNotification';
 export default function VerifyOtp() {
   const navigate = useNavigate();
+  const notification = useNotification();
   const action = localStorage.getItem('otp_action');
 
   const [code, setCode] = useState('');
@@ -19,13 +21,14 @@ export default function VerifyOtp() {
       await verifyOtp({
         identifier,
         code,
+        purpose: action === 'reset' ? 'reset' : 'register',
       });
 
-      Swal.fire({
-        icon: 'success',
-        title: 'کد تایید شد',
-        confirmButtonText: 'ادامه',
-      });
+      // این کد در همان درخواست بعدی (ثبت‌نام یا تغییر رمز) دوباره لازم
+      // است؛ بک‌اند این کد را فقط همان‌جا واقعاً مصرف می‌کند.
+      localStorage.setItem('otp_code', code);
+
+      notification?.success('کد تایید شد');
 
       if (action === 'reset') {
         navigate('/reset-password');

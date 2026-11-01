@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import moment from "jalali-moment";
-import "../assets/scss/jalaliDatePicker.scss";
+import "../assets/scss/vendor/jalaliDatePicker.scss";
 
 const months = [
   "فروردین",

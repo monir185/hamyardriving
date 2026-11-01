@@ -1,5 +1,5 @@
 import { getMediaUrl } from "../../utils/media";
-import "../../assets/scss/exam.scss"
+import "../../assets/scss/pages/exam.scss"
 export default function ExamGame({
     current,
     q,
@@ -13,12 +13,12 @@ export default function ExamGame({
 
         <div className="question-box">
 <div className="question-image-box">
-            <p className="question-title">
+            <div className="question-title">
                &nbsp;
                 {current + 1}
                 {" - "}
                 {q.title}
-            </p>
+            </div>
              {
 
                 q.image && (

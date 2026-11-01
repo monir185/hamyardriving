@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import ExamRunner from "../components/Exam/ExamRunner";
 import { getQuestion } from "../api/examApi";
 
-import "../assets/scss/exam.scss";
+import "../assets/scss/pages/exam.scss";
 
 export default function ExamQuestion() {
     const { questionId } = useParams();

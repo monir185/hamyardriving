@@ -30,24 +30,16 @@ export default function AuthProvider({ children }) {
 
         const access =
             localStorage.getItem("access");
-    const refresh = localStorage.getItem("refresh");
 
 
-       if (savedUser && access && refresh) {
+        if(savedUser && access){
 
-        try {
-
-            setUser(JSON.parse(savedUser));
-
-        } catch (error) {
-
-            localStorage.removeItem("user");
-            localStorage.removeItem("access");
-            localStorage.removeItem("refresh");
+            setUser(
+                JSON.parse(savedUser)
+            );
 
         }
 
-    }
 
         setLoading(false);
 
@@ -106,7 +98,7 @@ export default function AuthProvider({ children }) {
 
     } catch (err) {
 
-        console.log(err);
+      
 
     } finally {
 

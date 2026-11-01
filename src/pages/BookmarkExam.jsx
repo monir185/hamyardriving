@@ -1,273 +1,130 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
+import { FiPlay } from 'react-icons/fi';
+import { Link, useNavigate } from 'react-router-dom';
 
-import { useNavigate } from "react-router-dom";
-import  CustomSelect from "../components/CustomSelect"; 
-import Swal from "sweetalert2";
+import { getBookmarkChapters } from '../api/examApi';
+import Loading from '../components/common/Loading';
+import { CLASSIFIED_PATH } from '../config/examSubjects';
+import { GRADE_SLUG } from '../config/site';
 
-import {
+import '../assets/scss/pages/RealExamList.scss';
 
-    getSubjects,
-
-    getChapters,
-
-} from "../api/examApi";
-import "../assets/scss/exam.scss"
-
+/**
+ * آزمون از سوال‌های نشان‌شده (بوکمارک):
+ * مباحث همه‌ی درس‌های پایه‌ی آیین نامه با تعداد سوال نشان‌شده‌ی هر مبحث نمایش داده می‌شود.
+ * کاربر یک فصل یا «همه مباحث» را انتخاب می‌کند.
+ */
 export default function BookmarkExam() {
-
-    const navigate = useNavigate();
-
-    const user = JSON.parse(
-
-        localStorage.getItem("user")
-
-    );
-
-    const [subjects, setSubjects] = useState([]);
-
-    const [chapters, setChapters] = useState([]);
-
-    const [subject, setSubject] = useState("all");
-
-    const [chapter, setChapter] = useState("all");
-
-    const [loading, setLoading] = useState(true);
-localStorage.setItem("RealExamId","");
-
-    useEffect(() => {
-
-        loadSubjects();
-
-    }, []);
-
-    async function loadSubjects() {
-
-        try {
-
-            const res = await getSubjects(
-
-                user.grade
-
-            );
-
-            setSubjects(res.data);
-
-        }
-
-        catch {
-
-            Swal.fire({
-
-                icon: "error",
-
-                title: "خطا در دریافت درس‌ها",
-
-            });
-
-        }
-
-        finally {
-
-            setLoading(false);
-
-        }
-
-    }
-        //----------------------------------------
-    // تغییر درس
-    //----------------------------------------
-
-    useEffect(() => {
-
-        if (
-
-            subject === "all"
-
-        ) {
-
-            setChapters([]);
-
-            setChapter("all");
-
-            return;
-
-        }
-
-        loadChapters();
-
-    }, [subject]);
-
-    //----------------------------------------
-
-    async function loadChapters() {
-
-        try {
-
-            const res = await getChapters(
-
-                
-
-                subject
-
-            );
-
-            setChapters(
-
-                res.data
-
-            );
-
-            setChapter("all");
-
-        }
-
-        catch {
-
-            Swal.fire({
-
-                icon: "error",
-
-                title: "خطا در دریافت فصل‌ها",
-
-            });
-
-        }
-
-    }
-
-    //----------------------------------------
-    // شروع آزمون
-    //----------------------------------------
-
-    function startExam() {
-
-        navigate(
-
-            "/bookmark-game",
-
-            {
-
-                state: {
-
-                    subject,
-
-                    chapter,
-
-                },
-
-            }
-
-        );
-
-    }
-
-    //----------------------------------------
-
-    if (loading) {
-
-        return (
-
-            <h2>
-
-                در حال بارگذاری...
-
-            </h2>
-
-        );
-
-    }
-        return (
-
-        <div className="bookmark-exam-page">
-
-            <div className="question-box p-3">
-
-                <h3 className="mt-3">
-
-                    ⭐ آزمون از سوالات نشان‌شده
-
-                </h3>
-
-                <p className="mt-3">
-
-                    ابتدا درس و فصل موردنظر را انتخاب کنید.
-
-                </p>
-
-                {/* انتخاب درس */}
-<div className="px-2">
-                <div className="text-end">
-
-                    <label className="text-end">
-
-                        درس:
-
-                    </label>
-
-                    <CustomSelect
-    value={subject}
-    onChange={(e) =>
-        setSubject(e.target.value)
-    }
-    options={[
-        {
-            value: "all",
-            label: "همه درس‌ها",
-        },
-
-        ...subjects.map(item => ({
-            value: item.slug,
-            label: item.title,
-        })),
-    ]}
-/>
-
-                </div>
-
-                {/* انتخاب فصل */}
-
-                <div className="form-group text-end mt-3">
-
-                    <label className="text-end">
-
-                        فصل:
-                    </label>
-
-                   <CustomSelect
-    value={chapter}
-    onChange={setChapter}
-    placeholder="انتخاب وضعیت"
-    options={[
-        {
-            value: "all",
-            label: "همه فصل‌ها",
-        },
-
-        ...chapters.map(item => ({
-            value: item.id,
-            label: item.title,
-        })),
-    ]}
-/>
-
-                </div>
-</div>
-                <button
-
-                    className="primary-btn mt-4"
-
-                    onClick={startExam}
-
-                >
-
-                    🚀 شروع آزمون
-
-                </button>
-
-            </div>
-
+  const navigate = useNavigate();
+
+  const [chapters, setChapters] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  // شناسه‌ی آزمون واقعی قبلی پاک می‌شود
+  useEffect(() => {
+    localStorage.setItem('RealExamId', '');
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getBookmarkChapters(GRADE_SLUG)
+      .then((res) => {
+        if (!cancelled) setChapters(res.data);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
+
+  const retry = () => {
+    setLoading(true);
+    setFailed(false);
+    setReloadKey((value) => value + 1);
+  };
+
+  const total = chapters.reduce((sum, item) => sum + item.bookmark_count, 0);
+
+  // chapter: شناسه‌ی فصل یا "all"
+  const startExam = (chapter) => navigate('/bookmark-game', { state: { chapter } });
+
+  if (loading) {
+    return <Loading fullScreen text="در حال دریافت مباحث..." />;
+  }
+
+  const renderCard = (key, title, count, chapter) => (
+    <div key={key} className="exam-card">
+      <div className="card-top">
+        <h3>{title}</h3>
+
+        {count > 0 ? (
+          <button className="start-btn" onClick={() => startExam(chapter)}>
+            <FiPlay />
+            شروع آزمون
+          </button>
+        ) : (
+          <button className="start-btn" disabled>
+            سوالی نشان نشده
+          </button>
+        )}
+      </div>
+
+      <div className="card-info">
+        <div className="info-item">
+          <span>{count.toLocaleString('fa-IR')} سوال نشان‌شده</span>
         </div>
+      </div>
+    </div>
+  );
 
-    );
+  return (
+    <div className="exam-list-page">
+      <div className="glass-header-card">
+        <h1 className="text-center">⭐ آزمون از سوالات نشان‌شده</h1>
 
+        <p className="text-center">
+          مبحث مورد نظر را انتخاب کنید تا از سوال‌هایی که در آن مبحث نشان کرده‌اید آزمون بدهید.
+              </p>
+      </div>
+
+      <div className="exam-grid glass-card">
+        {failed && (
+          <div className="text-center">
+            <p>دریافت اطلاعات انجام نشد.</p>
+
+            <button type="button" className="start-btn" onClick={retry}>
+              تلاش دوباره
+            </button>
+          </div>
+        )}
+
+        {!failed && total === 0 && (
+          <div className="text-center">
+            <p>هنوز سوالی را نشان نکرده‌اید. در آزمون تمرینی با دکمه‌ی ⭐ سوال‌ها را نشان‌دار کنید.</p>
+
+            <Link to={CLASSIFIED_PATH} className="start-btn">
+              رفتن به آزمون‌های تمرینی
+            </Link>
+          </div>
+        )}
+
+        {!failed && total > 0 && (
+          <>
+            {renderCard('all', 'همه مباحث', total, 'all')}
+
+            {chapters.map((item) => renderCard(item.id, item.title, item.bookmark_count, item.id))}
+          </>
+        )}
+      </div>
+    </div>
+  );
 }

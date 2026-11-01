@@ -134,13 +134,13 @@ export function NotificationProvider({
 
     const success = useCallback(
 
-        (message, title = "موفق") =>
+        (message,) =>
 
             notify({
 
                 type: "success",
 
-                title,
+               
 
                 message,
 
@@ -153,13 +153,12 @@ export function NotificationProvider({
 
     const error = useCallback(
 
-        (message, title = "خطا") =>
+        (message,) =>
 
             notify({
 
                 type: "error",
 
-                title,
 
                 message,
 
@@ -172,13 +171,12 @@ export function NotificationProvider({
 
     const warning = useCallback(
 
-        (message, title = "هشدار") =>
+        (message,) =>
 
             notify({
 
                 type: "warning",
 
-                title,
 
                 message,
 
@@ -191,13 +189,13 @@ export function NotificationProvider({
 
     const info = useCallback(
 
-        (message, title = "اطلاعیه") =>
+        (message, ) =>
 
             notify({
 
                 type: "info",
 
-                title,
+                
 
                 message,
 

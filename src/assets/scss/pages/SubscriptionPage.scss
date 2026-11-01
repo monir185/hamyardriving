@@ -1,0 +1,511 @@
+/* ==================================================
+   Subscription Page
+================================================== */
+
+.subscription-page {
+  width: 100%;
+  min-height: 100%;
+
+  padding: 30px 20px 50px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  overflow-y: auto;
+
+  color: var(--text-color, #fff);
+}
+
+/* ==================================================
+   Page Title
+================================================== */
+
+.subscription-page > h1 {
+  margin: 0 0 35px;
+
+  text-align: center;
+
+  font-size: 2rem;
+
+  font-weight: 800;
+
+  line-height: 1.6;
+
+  color: #fff;
+
+  text-shadow: 0 5px 20px rgba(0, 0, 0, 0.18);
+}
+
+/* ==================================================
+   Plans Container
+================================================== */
+
+.plans-container {
+  width: min(1150px, 100%);
+
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 25px;
+
+  align-items: stretch;
+}
+
+/* ==================================================
+   Subscription Card
+================================================== */
+
+/*
+   برای اینکه هم glass-card و هم
+   p-5glassGard روی کارت‌ها کار کند
+*/
+
+.plans-container > div {
+  position: relative;
+
+  min-height: 390px;
+
+  padding: 30px 25px !important;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  text-align: center;
+
+  border-radius: $radius;
+
+  border: 1px solid rgba(255, 255, 255, 0.22);
+
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
+
+  backdrop-filter: blur(18px);
+
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+
+  overflow: hidden;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+/* نور بالای کارت */
+
+.plans-container > div::before {
+  content: '';
+
+  position: absolute;
+
+  top: -80px;
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  width: 180px;
+
+  height: 150px;
+
+  border-radius: 50%;
+
+  background: rgba(99, 102, 241, 0.22);
+
+  filter: blur(35px);
+
+  pointer-events: none;
+}
+
+/* Hover */
+
+.plans-container > div:hover {
+  transform: translateY(-8px);
+
+  border-color: rgba(255, 255, 255, 0.4);
+
+  box-shadow: 0 25px 55px rgba(0, 0, 0, 0.2);
+}
+
+/* ==================================================
+   Plan Title
+================================================== */
+
+.plans-container h2 {
+  position: relative;
+
+  z-index: 1;
+
+  margin: 0 0 18px;
+
+  font-size: 1.4rem;
+
+  font-weight: 800;
+
+  color: #fff;
+}
+
+/* ==================================================
+   Price
+================================================== */
+
+.plans-container h3 {
+  position: relative;
+
+  z-index: 1;
+
+  margin: 0 0 25px;
+
+  padding: 10px 20px;
+
+  border-radius: $radius;
+
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+
+  color: #fff;
+
+  font-size: 1.25rem;
+
+  font-weight: 800;
+
+  box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+}
+
+/* ==================================================
+   Features
+================================================== */
+
+.plans-container ul {
+  position: relative;
+
+  z-index: 1;
+
+  width: 100%;
+
+  margin: 0;
+
+  padding: 0;
+
+  list-style: none;
+
+  text-align: right;
+
+  flex: 1;
+}
+
+.plans-container li {
+  position: relative;
+
+  margin-bottom: 13px;
+
+  padding: 10px 35px 10px 10px;
+
+  border-radius: $radius;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  color: rgba(255, 255, 255, 0.9);
+
+  font-size: 0.9rem;
+
+  line-height: 1.8;
+}
+
+.plans-container li::before {
+  content: '✓';
+
+  position: absolute;
+
+  right: 10px;
+
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  width: 22px;
+
+  height: 22px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: rgba(34, 197, 94, 0.2);
+
+  color: #4ade80;
+
+  font-size: 0.75rem;
+
+  font-weight: 900;
+}
+
+/* ==================================================
+   Buy Button
+================================================== */
+
+.plans-container button {
+  position: relative;
+
+  z-index: 2;
+
+  width: 100%;
+
+  min-height: 48px;
+
+  margin-top: 20px;
+
+  padding: 10px 18px;
+
+  border: none;
+
+  border-radius: $radius;
+
+  background: linear-gradient(135deg, #00c6ff, #0072ff);
+
+  color: #fff;
+
+  font-family: inherit;
+
+  font-size: 0.95rem;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow: 0 10px 25px rgba(0, 114, 255, 0.25);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.plans-container button:hover:not(:disabled) {
+  transform: translateY(-3px);
+
+  box-shadow: 0 15px 30px rgba(0, 114, 255, 0.4);
+}
+
+.plans-container button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.plans-container button:disabled {
+  opacity: 0.55;
+
+  cursor: not-allowed;
+}
+
+/* ==================================================
+   Highlight Plans
+================================================== */
+
+/* چهار ماهه */
+
+.plans-container > div:nth-child(2) {
+  transform: translateY(-10px);
+
+  border: 1px solid rgba(99, 102, 241, 0.5);
+
+  box-shadow: 0 20px 50px rgba(79, 70, 229, 0.2);
+}
+
+.plans-container > div:nth-child(2)::after {
+  content: 'پیشنهاد ویژه';
+
+  position: absolute;
+
+  top: 15px;
+
+  left: 15px;
+
+  padding: 5px 10px;
+
+  border-radius: $radius;
+
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+
+  color: #fff;
+
+  font-size: 0.7rem;
+
+  font-weight: 700;
+}
+
+.plans-container > div:nth-child(2):hover {
+  transform: translateY(-18px);
+}
+
+/* سالانه */
+
+.plans-container > div:nth-child(3) h3 {
+  background: linear-gradient(135deg, #10b981, #059669);
+
+  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.25);
+}
+
+/* ==================================================
+   TABLET
+================================================== */
+
+@media (max-width: 992px) {
+  .subscription-page {
+    padding: 25px 16px 40px;
+  }
+
+  .subscription-page > h1 {
+    font-size: 1.7rem;
+
+    margin-bottom: 30px;
+  }
+
+  .plans-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+  }
+
+  .plans-container > div {
+    min-height: 360px;
+
+    padding: 25px 20px !important;
+  }
+
+  /* کارت دوم دیگر بالاتر نباشد */
+
+  .plans-container > div:nth-child(2) {
+    transform: none;
+  }
+
+  .plans-container > div:nth-child(2):hover {
+    transform: translateY(-7px);
+  }
+}
+
+/* ==================================================
+   MOBILE
+================================================== */
+
+@media (max-width: 768px) {
+  .subscription-page {
+    padding: 20px 12px 35px;
+  }
+
+  .subscription-page > h1 {
+    font-size: 1.45rem;
+
+    margin-bottom: 25px;
+  }
+
+  .plans-container {
+    width: 100%;
+
+    grid-template-columns: 1fr;
+
+    gap: 18px;
+  }
+
+  .plans-container > div {
+    width: 100%;
+
+    min-height: auto;
+
+    padding: 25px 20px !important;
+
+    border-radius: $radius;
+  }
+
+  .plans-container > div:hover {
+    transform: translateY(-4px);
+  }
+
+  .plans-container h2 {
+    font-size: 1.25rem;
+  }
+
+  .plans-container h3 {
+    font-size: 1.1rem;
+
+    margin-bottom: 20px;
+  }
+
+  .plans-container li {
+    font-size: 0.85rem;
+  }
+
+  .plans-container button {
+    min-height: 46px;
+
+    font-size: 0.9rem;
+  }
+}
+
+/* ==================================================
+   SMALL MOBILE
+================================================== */
+
+@media (max-width: 480px) {
+  .subscription-page {
+    padding: 15px 10px 30px;
+  }
+
+  .subscription-page > h1 {
+    font-size: 1.25rem;
+
+    margin-bottom: 20px;
+  }
+
+  .plans-container {
+    gap: 14px;
+  }
+
+  .plans-container > div {
+    padding: 22px 16px !important;
+
+    border-radius: $radius;
+  }
+
+  .plans-container h2 {
+    font-size: 1.15rem;
+  }
+
+  .plans-container h3 {
+    padding: 8px 15px;
+
+    font-size: 1rem;
+  }
+
+  .plans-container li {
+    padding: 8px 32px 8px 8px;
+
+    margin-bottom: 8px;
+
+    font-size: 0.8rem;
+  }
+
+  .plans-container li::before {
+    width: 20px;
+
+    height: 20px;
+
+    right: 7px;
+  }
+
+  .plans-container button {
+    min-height: 44px;
+
+    margin-top: 15px;
+
+    font-size: 0.85rem;
+  }
+}

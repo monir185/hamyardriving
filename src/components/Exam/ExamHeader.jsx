@@ -1,299 +1,114 @@
 import './ExamHeader.scss';
-import { useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { POINTS_PER_QUESTION } from "../../config/exam";
+
+// برچسب بالای عنوان برای هر نوع آزمون (آزمون معمولی برچسب ندارد)
+const TYPE_BADGE = {
+  retry: 'آزمون از پاسخ‌های اشتباه',
+  'retry-live': 'آزمون از پاسخ‌های اشتباه',
+  search: 'نتایج جستجو',
+};
+
+const faNumber = (value) => Number(value).toLocaleString('fa-IR');
+
+/**
+ * بخش‌های عنوان آزمون، مثل:
+ *   آزمون طبقه بندی شده | بخش اول: علایم راهنمایی و رانندگی
+ *   آزمون طبقه بندی شده | ترکیبی از ۸ بخش          (آزمون چندفصلی / نشان‌شده‌ها)
+ *   آزمون شماره ۵                                    (آزمون شبیه‌ساز)
+ *   آزمون از سوالات نشان‌شده | ترکیبی از ۵ بخش      (آزمون نشان‌شده‌ها)
+ */
+function getTitleParts({ type, examInfo, examId }) {
+  if (type === 'real') {
+    return [`آزمون شماره ${examId || examInfo.chapter || ''}`.trim()];
+  }
+
+  if (type === 'search') return [];
+
+  // آزمون سوالات نشان‌شده: به‌جای نام درس («آزمون طبقه بندی شده») همین عنوان نشان داده می‌شود
+  if (type === 'bookmark') {
+    const bookmarkParts = ['آزمون از سوالات نشان‌شده'];
+
+    if (examInfo.chapterCount > 1) {
+      bookmarkParts.push(`ترکیبی از ${faNumber(examInfo.chapterCount)} بخش`);
+    } else if (examInfo.chapter) {
+      bookmarkParts.push(examInfo.chapter);
+    }
+
+    return bookmarkParts;
+  }
+
+  const parts = [];
+
+  // اگر سوال‌ها از چند درس باشند، درس مشخصی نشان داده نمی‌شود
+  if (examInfo.subjectCount > 1) {
+    parts.push('ترکیبی از چند درس');
+  } else if (examInfo.subject) {
+    parts.push(examInfo.subject);
+  }
+
+  // عنوان فصل/بخش فقط وقتی همه‌ی سوال‌ها از یک بخش باشند؛ وگرنه فقط تعداد بخش‌ها
+  if (examInfo.chapterCount > 1) {
+    parts.push(`ترکیبی از ${faNumber(examInfo.chapterCount)} بخش`);
+  } else if (examInfo.chapter) {
+    parts.push(examInfo.chapter);
+  }
+
+  return parts;
+}
 
 export default function ExamHeader({
-    type,
-    examInfo,
-    current,
-    total,
-    score,
-    correctCount,
+  type,
+  examInfo,
+  examId,
+  total,
+  score,
+
+  correctCount,
 }) {
-
-    const { examId } = useParams();
-
-    const RealExamId =
-        localStorage.getItem("RealExamId");
-
-    // ==========================================
-    // Timer - فقط برای آزمون real
-    // ==========================================
-
-    const [timeLeft, setTimeLeft] = useState(20 * 60);
-
-    useEffect(() => {
-
-        // اگر آزمون real نیست، تایمر اجرا نشود
-        if (type !== "real") {
-            return;
-        }
-
-        // زمان پایان آزمون
-        const endTime =
-            Date.now() + (20 * 60 * 1000);
-
-        const timer = setInterval(() => {
-
-            const remaining =
-                Math.max(
-                    0,
-                    Math.ceil(
-                        (endTime - Date.now()) / 1000
-                    )
-                );
-
-            setTimeLeft(remaining);
-
-            // پایان آزمون
-            if (remaining <= 0) {
-                clearInterval(timer);
-            }
-
-        }, 1000);
-
-        return () => {
-            clearInterval(timer);
-        };
-
-    }, [type]);
-
-
-    // ==========================================
-    // تبدیل ثانیه به دقیقه و ثانیه
-    // ==========================================
-
-    const minutes =
-        Math.floor(timeLeft / 60);
-
-    const seconds =
-        timeLeft % 60;
-
-
-    const formattedTime =
-        `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-
-
-    // ==========================================
-
-    console.log("exam type:", type);
-
-
-    return (
-
-        <div className="exam-header">
-
-            <div className="exam-header-top">
-
-                {/* =================================
-                    LEARNING
-                ================================= */}
-
-                {type === 'learning' && (
-                    <>
-                        <span>فصل: </span>
-
-                        <span className='mx-1'>
-                            {examInfo.subject}
-                        </span>
-
-                        <span className="divider">
-                            |
-                        </span>
-
-                        <span className='mx-1'>
-                            بخش:
-                        </span>
-
-                        <span>
-                            {examInfo.chapter}
-                        </span>
-                    </>
-                )}
-
-
-                {/* =================================
-                    BOOKMARK
-                ================================= */}
-
-                {type === 'bookmark' && (
-                    <>
-                        <span className="exam-type">
-                            آزمون از سوالات نشان شده
-                        </span>
-
-                        <span className='mx-1'>
-                            فصل:
-                        </span>
-
-                        <span>
-                            {examInfo.subject}
-                        </span>
-
-                        <span className="divider">
-                            |
-                        </span>
-
-                        <span className='mx-1'>
-                            بخش:
-                        </span>
-
-                        <span>
-                            {examInfo.chapter}
-                        </span>
-                    </>
-                )}
-
-
-                {/* =================================
-                    RETRY
-                ================================= */}
-
-                {type === 'retry' && (
-                    <>
-                        <span>
-                            آزمون از سوالات پاسخ اشتباه
-                        </span>
-
-                        <span className='mx-1'>
-                            فصل:
-                        </span>
-
-                        <span>
-                            {examInfo.subject}
-                        </span>
-
-                        <span className="divider">
-                            |
-                        </span>
-
-                        <span className='mx-1'>
-                            بخش:
-                        </span>
-
-                        <span>
-                            {examInfo.chapter}
-                        </span>
-                    </>
-                )}
-
-
-                {/* =================================
-                    RETRY LIVE
-                ================================= */}
-
-                {type === 'retry-live' && (
-                    <>
-                        <span>
-                            آزمون از سوالات پاسخ اشتباه
-                        </span>
-
-                        {RealExamId ? (
-
-                            <strong className='mx-1'>
-                                آزمون شماره {RealExamId}
-                            </strong>
-
-                        ) : (
-
-                            <>
-                                <span className='mx-1'>
-                                    فصل:
-                                </span>
-
-                                <span>
-                                    {examInfo.subject}
-                                </span>
-
-                                <span className="divider">
-                                    |
-                                </span>
-
-                                <span className='mx-1'>
-                                    بخش:
-                                </span>
-
-                                <span>
-                                    {examInfo.chapter}
-                                </span>
-                            </>
-
-                        )}
-
-                    </>
-                )}
-
-
-                {/* =================================
-                    REAL EXAM
-                ================================= */}
-
-                {type === 'real' && (
-                    <>
-                        <strong>
-                            آزمون شماره {examId}
-                        </strong>
-                    </>
-                )}
-
-            </div>
-
-
-            {/* ==========================================
-                بخش پایین Header
-            ========================================== */}
-
-            <div className="exam-progress">
-
-                {/* تایمر فقط برای آزمون واقعی */}
-
-                {type === "real" ? (
-
-                    <div className="exam-timer">
-
-                        ⏱️
-
-                        <span className="mx-1">
-                            زمان باقی‌مانده:
-                        </span>
-
-                        <strong>
-                            {formattedTime}
-                        </strong>
-
-                    </div>
-
-                ) : (
-
-                    <>
-
-                        امتیاز:
-
-                        <div className="progress-bar">
-
-                            <div
-                                className="progress-fill"
-                                style={{
-                                    width:
-                                        total > 0
-                                            ? `${(correctCount / total) * 100}%`
-                                            : "0%",
-                                }}
-                            />
-
-                        </div>
-
-                        <span>
-                            {score}
-                        </span>
-
-                    </>
-
-                )}
-
-            </div>
-
+  // نوار امتیاز: نسبت پاسخ‌های درست به کل سوال‌ها (بین ۰ تا ۱۰۰ و بدون NaN)
+  const percent =
+    total > 0 ? Math.min(100, Math.max(0, Math.round((correctCount / total) * 100))) : 0;
+
+  const badge = TYPE_BADGE[type];
+
+  const parts = getTitleParts({ type, examInfo: examInfo || {}, examId });
+
+  return (
+    <div className="exam-header">
+      <div className="exam-header-top text-center">
+        {badge && <span className="exam-header-badge">{badge}</span>}
+
+        {parts.length > 0 && (
+          <strong className="exam-header-title">
+            {parts.map((part, index) => (
+              <span key={part}>
+                {index > 0 && <span className="divider"> | </span>}
+
+                {part}
+              </span>
+            ))}
+          </strong>
+        )}
+      </div>
+
+      <div className="exam-progress">
+        امتیاز: {'  '}
+        <div
+          className="progress-bar"
+          role="progressbar"
+          aria-label="امتیاز آزمون"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+        >
+          <div className="progress-fill" style={{ width: `${percent}%` }} />
         </div>
+        <span>
+          {'  '}
 
-    );
+          {score} از {total * POINTS_PER_QUESTION}
+        </span>
+      </div>
+    </div>
+  );
 }

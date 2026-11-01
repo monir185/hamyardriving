@@ -11,7 +11,7 @@ import {
   FaVolumeUp,
 } from 'react-icons/fa';
 
-import '../assets/scss/about.scss';
+import '../assets/scss/pages/about.scss';
 
 export default function AboutPage() {
   const [soundEnabled, setSoundEnabled] = useState(() => {

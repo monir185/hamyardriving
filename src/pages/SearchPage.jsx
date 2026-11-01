@@ -1,24 +1,68 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { searchExam } from "../api/examApi";
 
-import "../assets/scss/SearchPage.scss";
+import "../assets/scss/pages/SearchPage.scss";
+
+
+// ==========================================
+// ذخیره‌ی وضعیت جستجو (برای برگشت از صفحه‌ی آزمون)
+// ==========================================
+
+const STORAGE_KEY = "hamyar:search-state";
+
+const EMPTY_RESULTS = { questions: [], chapters: [] };
+
+const loadSavedState = () => {
+
+    try {
+
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+
+        return raw ? JSON.parse(raw) : null;
+
+    } catch {
+
+        return null;
+
+    }
+
+};
+
+const saveState = (state) => {
+
+    try {
+
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    } catch {
+        // حافظه پر یا غیرفعال است؛ جستجو بدون ذخیره هم کار می‌کند
+    }
+
+};
 
 
 const SearchPage = () => {
 
     const navigate = useNavigate();
 
-    const [query, setQuery] = useState("");
+    // آخرین وضعیت جستجو؛ فقط یک بار موقع ساخت صفحه خوانده می‌شود
+    const [saved] = useState(loadSavedState);
 
-    const [results, setResults] = useState({
-        questions: [],
-        chapters: [],
-    });
+    const [query, setQuery] = useState(saved?.query || "");
 
-    const [activeTab, setActiveTab] = useState("questions");
+    const [results, setResults] = useState(saved?.results || EMPTY_RESULTS);
+
+    const [activeTab, setActiveTab] = useState(saved?.activeTab || "questions");
+
+    // عبارتی که results الان مال آن است (برای اینکه بعد از برگشت دوباره درخواست نزنیم)
+    const resultsQueryRef = useRef((saved?.query || "").trim());
+
+    const cardRef = useRef(null);
+
+    const scrollTopRef = useRef(saved?.scrollTop || 0);
 
     const [loading, setLoading] = useState(false);
 
@@ -35,10 +79,9 @@ const SearchPage = () => {
 
         if (!searchText) {
 
-            setResults({
-                questions: [],
-                chapters: [],
-            });
+            resultsQueryRef.current = "";
+
+            setResults(EMPTY_RESULTS);
 
             setLoading(false);
             setError("");
@@ -46,6 +89,15 @@ const SearchPage = () => {
             return;
         }
 
+        // نتیجه‌ی همین عبارت از قبل (بعد از برگشت از صفحه‌ی آزمون) موجود است
+        if (searchText === resultsQueryRef.current) {
+
+            return;
+
+        }
+
+
+        let cancelled = false;
 
         const timer = setTimeout(async () => {
 
@@ -56,12 +108,18 @@ const SearchPage = () => {
 
                 const response = await searchExam(searchText);
 
+                if (cancelled) return;
+
+                resultsQueryRef.current = searchText;
+
                 setResults({
                     questions: response.data?.questions || [],
                     chapters: response.data?.chapters || [],
                 });
 
             } catch (err) {
+
+                if (cancelled) return;
 
                 console.error(
                     "Search error:",
@@ -86,9 +144,61 @@ const SearchPage = () => {
         }, 700);
 
 
-        return () => clearTimeout(timer);
+        return () => {
+
+            cancelled = true;
+
+            clearTimeout(timer);
+
+        };
 
     }, [query]);
+
+
+    // ==========================================
+    // ذخیره‌ی عبارت، تب و نتیجه‌ها
+    // ==========================================
+
+    useEffect(() => {
+
+        saveState({
+            query,
+            activeTab,
+            results,
+            scrollTop: scrollTopRef.current,
+        });
+
+    }, [query, activeTab, results]);
+
+
+    // موقع خروج از صفحه موقعیت اسکرول هم ذخیره می‌شود
+    useEffect(() => {
+
+        return () => {
+
+            const current = loadSavedState();
+
+            if (current) {
+
+                saveState({ ...current, scrollTop: scrollTopRef.current });
+
+            }
+
+        };
+
+    }, []);
+
+
+    // بعد از برگشت، اسکرول را به همان جای قبلی ببر
+    useLayoutEffect(() => {
+
+        if (cardRef.current && scrollTopRef.current) {
+
+            cardRef.current.scrollTop = scrollTopRef.current;
+
+        }
+
+    }, []);
 
 
     const questions = results.questions || [];
@@ -110,7 +220,9 @@ const SearchPage = () => {
 
         if (!questionId) return;
 
-        navigate(`/exam-question/${questionId}`);
+        navigate(`/exam-question/${questionId}`, {
+            state: { from: "search" },
+        });
 
     };
 
@@ -119,11 +231,15 @@ const SearchPage = () => {
     // رفتن به صفحه Chapter
     // ==========================================
 
-    const handleChapterClick = (chapterId) => {
+    const handleChapterClick = (chapter) => {
 
-        if (!chapterId) return;
+        if (!chapter?.id) return;
 
-       navigate(`/exam/${chapterId}`);
+        // لیست «آزمون شماره ۱، ۲، ...» همان فصل
+        navigate(
+            `/classified-exam/${chapter.subject_slug || "x"}/${chapter.id}`,
+            { state: { from: "search" } }
+        );
 
     };
 
@@ -131,15 +247,21 @@ const SearchPage = () => {
     return (
 
         <div className="search-page">
-
-            <div className="search-container">
+<div
+            className="glass-search-card"
+            ref={cardRef}
+            onScroll={(e) => {
+                scrollTopRef.current = e.currentTarget.scrollTop;
+            }}
+        >
+            <div className="w-100">
 
 
                 {/* ================================= */}
                 {/* Header */}
                 {/* ================================= */}
 
-                <div className="search-header">
+                <div className="search-header mt-3">
 
                     <h1>
                         جستجو
@@ -167,7 +289,6 @@ const SearchPage = () => {
                         onChange={(e) =>
                             setQuery(e.target.value)
                         }
-                        placeholder="مثلاً معادله، مشتق، فصل اول..."
                         autoComplete="off"
                     />
 
@@ -442,7 +563,7 @@ const SearchPage = () => {
                                             key={`chapter-${item.id}`}
                                             onClick={() =>
                                                 handleChapterClick(
-                                                    item.id
+                                                    item
                                                 )
                                             }
                                         >
@@ -508,7 +629,7 @@ const SearchPage = () => {
                 )}
 
             </div>
-
+</div>
         </div>
 
     );

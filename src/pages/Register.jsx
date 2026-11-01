@@ -5,13 +5,16 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as Yup from 'yup';
 import { registerUser } from '../api/authApi';
+import useNotification from '../hooks/useNotification';
+import { getPasswordWarning } from '../utils/passwordStrength';
 import { getGrades } from '../api/examApi';
 import back from '../assets/images/back.png';
 import CustomSelect from "../components/CustomSelect";
-import '../assets/scss/login.scss';
-
+import '../assets/scss/pages/login.scss';
+import { SHOW_GRADE } from '../config/site';
 export default function Register() {
   const navigate = useNavigate();
+  const notification = useNotification();
 
   const [grades, setGrades] = useState([]);
 
@@ -23,6 +26,9 @@ export default function Register() {
   const identifier = localStorage.getItem('identifier');
 
   const isEmail = identifier?.includes('@');
+
+  // کدی که در مرحله‌ی قبل (VerifyOtp) ذخیره شده
+  const otpCode = localStorage.getItem('otp_code');
 
   useEffect(() => {
     // اگر کاربر مستقیم وارد صفحه شد
@@ -37,12 +43,18 @@ export default function Register() {
       return;
     }
 
-    getGrades()
-      .then((res) => setGrades(res.data))
-      .catch(() => {});
+     if (SHOW_GRADE) {
+      getGrades()
+        .then((res) => setGrades(res.data))
+        .catch(() => {});
+    }
   }, []);
 
   const formik = useFormik({
+    // اعتبارسنجی فقط هنگام زدن دکمه‌ی «ثبت نام» انجام می‌شود
+    validateOnChange: false,
+    validateOnBlur: false,
+
     initialValues: {
       name: '',
       username: '',
@@ -74,66 +86,126 @@ export default function Register() {
         },
       ),
 
-      phone: Yup.string().matches(/^09\d{9}$/, 'شماره موبایل معتبر نیست'),
+      phone: Yup.string().matches(/^09\d{9}$/, {
+        message: 'شماره موبایل معتبر نیست',
+        excludeEmptyString: true,
+      }),
 
-      password: Yup.string()
-        .min(6, 'رمز عبور حداقل ۶ کاراکتر باشد')
-        .required('رمز عبور الزامی است'),
+      // قدرت رمز فقط به‌صورت هشدار نمایش داده می‌شود و مانع ثبت‌نام نیست
+      password: Yup.string().required('رمز عبور الزامی است'),
 
       confirmPassword: Yup.string()
         .oneOf([Yup.ref('password')], 'تکرار رمز عبور مطابقت ندارد')
         .required('تکرار رمز عبور الزامی است'),
 
-      grade: Yup.string().required('انتخاب پایه الزامی است'),
+           grade: SHOW_GRADE
+        ? Yup.string().required('انتخاب پایه الزامی است')
+        : Yup.string().notRequired(),
     }),
 
     onSubmit: async (values) => {
+      if (!otpCode) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'ابتدا کد تایید را وارد کنید',
+        });
+
+        navigate('/requestOtp');
+
+        return;
+      }
+
       try {
         await registerUser({
           name: values.name,
           username: values.username,
 
-          email: values.email,
-          phone: values.phone,
+          // شناسه‌ای که کد تایید برایش ارسال شده (الزامی)
+          identifier,
+
+          // مورد تاییدشده همان identifier است؛ مورد دیگر اختیاری است
+          email: isEmail ? identifier : values.email.trim(),
+          phone: isEmail ? values.phone.trim() : identifier,
 
           password: values.password,
-          grade: values.grade,
+          ...(SHOW_GRADE && { grade: values.grade }),
+
+          // بدون این فیلد بک‌اند ثبت‌نام را رد می‌کند
+          code: otpCode,
         });
 
-        Swal.fire({
-          icon: 'success',
-          title: 'ثبت نام با موفقیت انجام شد',
-          confirmButtonText: 'ورود',
-        }).then(() => {
-          localStorage.removeItem('identifier');
+        notification?.success('ثبت نام با موفقیت انجام شد');
 
-          navigate('/');
-        });
+        localStorage.removeItem('identifier');
+        localStorage.removeItem('otp_code');
+        localStorage.removeItem('otp_action');
+
+        navigate('/');
       } catch (error) {
-        const errors = error.response?.data;
+console.error('Register failed:', error);
 
-        let message = 'خطا در ثبت نام';
+const errors = error.response?.data;
 
-        if (errors?.username) {
-          message = errors.username[0];
-        } else if (errors?.phone) {
-          message = errors.phone[0];
-        } else if (errors?.email) {
-          message = errors.email[0];
-        } else if (errors?.password) {
-          message = errors.password[0];
-        } else if (errors?.non_field_errors) {
-          message = errors.non_field_errors[0];
-        }
+let message = 'خطا در ثبت نام';
 
-        Swal.fire({
-          icon: 'error',
-          title: message,
-          confirmButtonText: 'باشه',
-        });
-      }
+if (errors?.username) {
+  const usernameError = errors.username[0];
+
+  if (usernameError === 'user with this username already exists.') {
+    message = 'این نام کاربری قبلاً ثبت شده است';
+  } else {
+    message = usernameError;
+  }
+} else if (errors?.phone) {
+  const phoneError = errors.phone[0];
+
+  if (phoneError === 'user with this phone already exists.') {
+    message = 'این شماره موبایل قبلاً ثبت شده است';
+  } else {
+    message = phoneError;
+  }
+} else if (errors?.email) {
+  const emailError = errors.email[0];
+
+  if (emailError === 'user with this email already exists.') {
+    message = 'این ایمیل قبلاً ثبت شده است';
+  } else {
+    message = emailError;
+  }
+} else if (errors?.password) {
+  message = errors.password[0];
+} else if (errors?.non_field_errors) {
+  message = errors.non_field_errors[0];
+} else if (errors?.message) {
+  // پیام‌های عمومی بک‌اند (مثلاً «کد تایید نامعتبر یا منقضی است.»)
+  message = errors.message;
+}
+
+Swal.fire({
+  icon: 'error',
+  title: message,
+  confirmButtonText: 'باشه',
+});
+
+}
+
     },
   });
+
+  // هشدار قدرت رمز (زنده، هنگام تایپ)؛ فقط اطلاع‌رسانی است
+  const passwordWarning = getPasswordWarning(formik.values.password, {
+    username: formik.values.username,
+    identifier,
+  });
+
+  // وقتی کاربر شروع به اصلاح یک فیلد می‌کند، خطای همان فیلد پاک می‌شود
+  const handleChange = (e) => {
+    formik.handleChange(e);
+
+    if (formik.errors[e.target.name]) {
+      formik.setFieldError(e.target.name, undefined);
+    }
+  };
 
   return (
     <div className="auth-page">
@@ -143,7 +215,7 @@ export default function Register() {
         </div>
         <h2 className="mb-3">تکمیل ثبت نام</h2>
 
-        <form onSubmit={formik.handleSubmit} autoComplete="off">
+        <form onSubmit={formik.handleSubmit} autoComplete="off" noValidate>
           {/* نام */}
           <div className="form-group">
             <input
@@ -152,7 +224,7 @@ export default function Register() {
               className="auth-input"
               name="name"
               value={formik.values.name}
-              onChange={formik.handleChange}
+              onChange={handleChange}
               onBlur={formik.handleBlur}
             />
 
@@ -170,7 +242,7 @@ export default function Register() {
               className="auth-input"
               name="username"
               value={formik.values.username}
-              onChange={formik.handleChange}
+              onChange={handleChange}
               onBlur={formik.handleBlur}
             />
 
@@ -179,16 +251,17 @@ export default function Register() {
             )}
           </div>
 
-          {/* موبایل */}
+          {/* موبایل: اگر با موبایل تایید کرده باشید قفل است، وگرنه اختیاری */}
           <div className="form-group">
             <input
               type="text"
+              inputMode="numeric"
               className="auth-input"
               name="phone"
-              placeholder="شماره موبایل"
+              placeholder={isEmail ? 'شماره موبایل (اختیاری)' : 'شماره موبایل'}
               value={formik.values.phone}
-              onChange={formik.handleChange}
-              disabled={!!identifier && !isEmail}
+              onChange={handleChange}
+              disabled={!isEmail}
             />
 
             {formik.errors.phone && formik.touched.phone && (
@@ -196,19 +269,21 @@ export default function Register() {
             )}
           </div>
 
-          {/* ایمیل */}
+          {/* ایمیل: اگر با ایمیل تایید کرده باشید قفل است، وگرنه اختیاری */}
           <div className="form-group">
             <input
               type="email"
               className="auth-input"
               name="email"
-              placeholder="ایمیل"
+              placeholder={isEmail ? 'ایمیل' : 'ایمیل (اختیاری)'}
               value={formik.values.email}
-              onChange={formik.handleChange}
-              disabled={!!identifier && isEmail}
+              onChange={handleChange}
+              disabled={isEmail}
             />
 
-            {formik.errors.email && <div className="error">{formik.errors.email}</div>}
+            {formik.errors.email && formik.touched.email && (
+              <div className="error">{formik.errors.email}</div>
+            )}
           </div>
 
           {/* رمز عبور */}
@@ -220,7 +295,7 @@ export default function Register() {
               autoComplete="new-password"
               name="password"
               value={formik.values.password}
-              onChange={formik.handleChange}
+              onChange={handleChange}
               onBlur={formik.handleBlur}
             />
 
@@ -228,8 +303,14 @@ export default function Register() {
               {showPassword ? <FaEye /> : <FaEyeSlash />}
             </span>
 
-            {formik.errors.password && formik.touched.password && (
+            {formik.errors.password && formik.touched.password ? (
               <div className="error">{formik.errors.password}</div>
+            ) : (
+              passwordWarning && (
+                <div className="password-hint" role="status">
+                  ⚠ {passwordWarning}
+                </div>
+              )
             )}
           </div>
 
@@ -241,7 +322,7 @@ export default function Register() {
               placeholder="تکرار رمز عبور"
               name="confirmPassword"
               value={formik.values.confirmPassword}
-              onChange={formik.handleChange}
+              onChange={handleChange}
               onBlur={formik.handleBlur}
             />
 
@@ -256,29 +337,26 @@ export default function Register() {
               <div className="error">{formik.errors.confirmPassword}</div>
             )}
           </div>
-
-          {/* پایه تحصیلی */}
-          <div className="form-group">
-
+{/* پایه تحصیلی (فقط در اپ‌های غیر رانندگی) */}
+{SHOW_GRADE && (
+  <div className="form-group">
     <CustomSelect
-        value={formik.values.grade}
-        onChange={(value) => {
-            formik.setFieldValue("grade", value);
-        }}
-        options={grades.map((grade) => ({
-            value: String(grade.id),
-            label: grade.title,
-        }))}
-        placeholder="انتخاب پایه تحصیلی"
+      value={formik.values.grade}
+      onChange={(value) => {
+        formik.setFieldValue("grade", value);
+      }}
+      options={grades.map((grade) => ({
+        value: String(grade.id),
+        label: grade.title,
+      }))}
+      placeholder="انتخاب پایه تحصیلی"
     />
 
     {formik.errors.grade && formik.touched.grade && (
-        <div className="error">
-            {formik.errors.grade}
-        </div>
+      <div className="error">{formik.errors.grade}</div>
     )}
-
-</div>
+  </div>
+)}
 
           <button className="primary-btn" type="submit">
             ثبت نام

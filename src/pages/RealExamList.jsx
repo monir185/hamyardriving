@@ -1,126 +1,58 @@
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { FiClock } from 'react-icons/fi';
 
-import { FiClock, FiPlay } from 'react-icons/fi';
-import { AuthContext } from '../context/AuthContext';
+import { getRealExams } from '../api/examApi';
+import ExamListShell, { ExamAction, ExamCard, faNum, useExamAccess } from '../components/ExamListShell';
 
-import { getRealExams, getSubscription } from '../api/examApi';
-import '../assets/scss/RealExamList.scss';
-
-export default function RealExamList() {
-  const { user } = useContext(AuthContext);
+/**
+ * آزمون شبیه‌ساز آزمون اصلی.
+ * همه‌ی سؤال‌های پایه به ترتیب id، ۳۰ تا ۳۰ تا: آزمون ۱ = سؤال‌های ۱ تا ۳۰، آزمون ۲ = ۳۱ تا ۶۰ و ...
+ * بدون توجه به درس و فصل. فقط آزمون شماره ۱ رایگان است.
+ */
+export default function RealExamList({ pageTitle, description, isPublic = false, children }) {
   const navigate = useNavigate();
-  const [subscription, setSubscription] = useState(null);
+  const { user, hasSubscription } = useExamAccess();
+
   const [exams, setExams] = useState([]);
-  const hasSubscription = subscription?.active;
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    console.log("kjjjjjk")
-    getRealExams().then((res) => {
-      setExams(res.data);
-    });
-    if (user) getSubscription(user.id)
-      .then((res) => {
-        setSubscription(res.data);
-      })
-
-      .catch(console.error);
+    getRealExams()
+      .then((res) => setExams(res.data))
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, []);
 
   return (
-  <div className="my-4 real-list-page">
-
-    {/* Header */}
-    <div className="glass-card real-header-card">
-      <h1 className="text-center">
-        آزمون‌های شبیه‌ساز آیین نامه پایه سوم
-      </h1>
-
-      <p className="text-center">
-        این آزمون‌ها کاملاً مشابه آزمون اصلی برگزار می‌شوند.
-        زمان هر آزمون ۲۰ دقیقه بوده و پاسخ صحیح تا پایان آزمون نمایش داده نمی‌شود.
-      </p>
-    </div>
-
-
-    {/* Exams */}
-    <div className="glass-card real-exams-card">
-
-      <div className="exam-grid">
-
-        {exams.map((exam) => (
-
-          <div
-            key={exam.id}
-            className="exam-card"
-          >
-
-            <div className="card-top">
-
-              <h3>
-                آزمون شماره {exam.id}
-              </h3>
-
-              {hasSubscription || exam.id === 1 ? (
-
-                <button
-                  className="start-btn"
-                  onClick={() =>
-                    navigate(`/real-exam/${exam.id}`)
-                  }
-                >
-                  <FiPlay />
-
-                  شروع آزمون
-                </button>
-
-              ) : (
-
-                <button
-                  className="start-btn"
-                  onClick={() =>
-                    navigate('/subscription')
-                  }
-                >
-                  🔒 خرید اشتراک
-                </button>
-
-              )}
-
-            </div>
-
-
-            <div className="card-info">
-
-              <div className="info-item">
-
-                <FiClock />
-
-                <span>
-                  ۲۰ دقیقه
-                </span>
-
-              </div>
-
-
-              <div className="info-item">
-
-                <span>
-                  {exam.question_count} سوال
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        ))}
-
-      </div>
-
-    </div>
-
-  </div>
-);
+    <ExamListShell
+      pageTitle={pageTitle}
+      description={description}
+      isPublic={isPublic}
+      showGuestHint
+      loading={loading}
+      empty={exams.length === 0}
+      footer={children}
+    >
+      {exams.map((exam) => (
+        <ExamCard
+          key={exam.id}
+          title={`آزمون شماره ${faNum(exam.id)}`}
+          info={[
+            { key: 't', icon: <FiClock />, text: '۲۰ دقیقه' },
+            { key: 'q', text: `${faNum(exam.question_count)} سوال` },
+          ]}
+          action={
+            <ExamAction
+              user={user}
+              hasSubscription={hasSubscription}
+              isEmpty={exam.question_count === 0}
+              isFree={exam.id === 1}
+              onStart={() => navigate(`/real-exam/${exam.id}`)}
+            />
+          }
+        />
+      ))}
+    </ExamListShell>
+  );
 }

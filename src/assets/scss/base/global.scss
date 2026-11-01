@@ -1,0 +1,755 @@
+@use '../layout/media' as *;
+
+/* ==================================================
+   Fonts
+================================================== */
+
+@font-face {
+  font-family: 'Vazir';
+
+  src: url('/fonts/Vazir.woff2') format('woff2');
+
+  font-weight: normal;
+  font-style: normal;
+
+  font-display: swap;
+}
+
+/* ==================================================
+   Reset
+================================================== */
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+
+  box-sizing: border-box;
+}
+
+/* ==================================================
+   HTML
+================================================== */
+
+html {
+  /* فونت پایه پیوسته با عرض صفحه رشد می‌کند (بدون پرش در breakpointها):
+     ~12.5px موبایل، 14px در 992، 15.5px در 1366، 17.7px در 1920، سقف 20px */
+  font-size: clamp(12.5px, 0.4vw + 10px, 20px);
+  scroll-behavior: smooth;
+
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  width: 100%;
+}
+
+/* ==================================================
+   Body
+================================================== */
+
+body {
+  font-family: 'Vazir', sans-serif;
+
+  direction: rtl;
+  text-align: right;
+
+  background: $background;
+  color: $text;
+
+  min-height: 100vh;
+
+  overflow-x: hidden;
+
+  line-height: 1.9;
+
+  letter-spacing: 0;
+  word-spacing: 0.05rem;
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  width: 100%;
+}
+
+/* ==================================================
+   Typography
+================================================== */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: $heading;
+
+  line-height: 1.6;
+
+  text-shadow: $shadow;
+  display: block;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 1.4rem + 0.5vw, 2rem);
+}
+
+h2 {
+  font-size: clamp(1.4rem, 1.25rem + 0.4vw, 1.7rem);
+}
+
+h3 {
+  font-size: clamp(1.15rem, 1.05rem + 0.3vw, 1.4rem);
+}
+
+h4,
+h5 {
+  font-size: clamp(1.05rem, 1rem + 0.2vw, 1.2rem);
+}
+
+h6 {
+  font-size: 0.9rem;
+}
+
+p {
+  color: $text;
+
+  text-align: justify;
+
+  text-shadow: none;
+
+  font-size: clamp(0.92rem, 0.88rem + 0.15vw, 1rem);
+}
+
+small {
+  color: $text-light;
+
+  font-size: clamp(0.8rem, 0.78rem + 0.1vw, 0.85rem);
+}
+
+strong,
+b {
+  font-weight: 700;
+}
+
+/* ==================================================
+   Links
+================================================== */
+
+a {
+  color: inherit;
+
+  text-decoration: none;
+
+  transition: $transition;
+}
+
+/* ==================================================
+   Lists
+================================================== */
+
+ul,
+ol {
+  padding-right: 1.5rem;
+
+  line-height: 2;
+}
+
+/* ==================================================
+   Images
+================================================== */
+
+img {
+  display: block;
+
+  max-width: 100%;
+
+  height: auto;
+}
+
+/* ==================================================
+   Glass Card - متغیرهای رسپانسیو
+   --glass-max    : حداکثر عرض کارت (با بزرگ شدن صفحه نمایش بیشتر می‌شود)
+   --glass-gutter : فاصله‌ی کل از دو طرف صفحه
+   --glass-offset : فضایی که بقیه‌ی صفحه (ناوبار، هدر و ...) از ارتفاع می‌گیرند
+================================================== */
+
+:root {
+  --glass-max: 1200px;
+  --glass-gutter: 2%;
+  --glass-offset: 150px;
+
+  /* ارتفاع استاندارد فیلدها و دکمه‌ها؛ هم با عرض و هم با ارتفاع صفحه رشد می‌کند.
+     ~42px روی موبایل، ~46px روی 1366x768، ~52px روی 1920x1080، سقف 58px */
+  --control-h: clamp(42px, 1.6vh + 1.1vw + 14px, 58px);
+  --control-h-sm: calc(var(--control-h) * 0.85);
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --glass-max: 1400px;
+  }
+}
+
+@media (min-width: 2200px) {
+  :root {
+    --glass-max: 1700px;
+  }
+}
+
+/* ==================================================
+   Glass Header Card
+================================================== */
+
+.glass-header-card {
+  width: min(var(--glass-max), calc(100% - var(--glass-gutter)));
+
+  /* قبلاً height: 130px ثابت بود و با عنوان/توضیح بلند سرریز می‌شد */
+  height: auto;
+  min-height: 130px;
+
+  margin: 5px auto;
+
+  padding: clamp(12px, 1.2vw, 22px);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+
+  border-radius: $radius !important;
+
+  background: $glass-bg;
+
+  border: 1px solid $glass-border;
+
+  /* $shadow فقط یک رنگ بود و box-shadow نامعتبر می‌شد */
+  box-shadow: 0 10px 30px $glass-shadow;
+
+  backdrop-filter: blur(22px);
+
+  text-align: center !important;
+
+  line-height: 1.9;
+
+  h1 {
+    margin: 0;
+
+    font-size: clamp(1.25rem, 0.9rem + 1vw, 2rem);
+
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0;
+
+    max-width: 100%;
+  }
+
+  > *:last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* ==================================================
+   Glass Card
+================================================== */
+
+.glass-card {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.04);
+
+    border-radius: $radius;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.18));
+
+    border: 1px solid $glass-border;
+
+    backdrop-filter: blur(10px);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.3));
+  }
+
+  width: min(var(--glass-max), calc(100% - var(--glass-gutter)));
+
+  margin: clamp(8px, 1.2vw, 20px) auto;
+
+  padding: clamp(12px, 1.4vw, 24px);
+
+  border-radius: $radius !important;
+
+  background: rgba(255, 255, 255, 0.1);
+
+  border: 1px solid $glass-border;
+
+  box-shadow: 0 10px 30px $glass-shadow;
+
+  backdrop-filter: blur(22px);
+
+  text-align: center !important;
+
+  line-height: 1.9;
+
+  > *:last-child {
+    margin-bottom: 0;
+  }
+
+  /* vh روی موبایل با نوار آدرس جابه‌جا می‌شود؛ dvh ارتفاع واقعی را می‌دهد */
+  max-height: calc(100vh - var(--glass-offset));
+  max-height: calc(100dvh - var(--glass-offset));
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+}
+
+/* لپ‌تاپ‌های کم‌ارتفاع (مثلاً 1366x768 یا مرورگر با نوار ابزار زیاد) */
+@media (min-width: 992px) and (max-height: 760px) {
+  .glass-header-card {
+    min-height: 0;
+
+    padding: 10px 16px;
+  }
+
+  .glass-card {
+    margin-block: 8px;
+
+    padding: 14px;
+  }
+}
+
+/* ==================================================
+   Inputs
+================================================== */
+
+input,
+textarea,
+select {
+  width: 100%;
+
+  padding: 12px 16px;
+
+  border: none;
+
+  border-radius: $radius;
+
+  background: rgba(255, 255, 255, 0.7);
+
+  color: $text-input !important;
+
+  font-family: inherit;
+
+  font-size: 1rem;
+
+  line-height: 1.7;
+
+  transition: $transition;
+
+  &::placeholder {
+    color: $text-input;
+  }
+
+  &:focus {
+    outline: none;
+
+    background: rgba(255, 255, 255, 0.82);
+
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18);
+
+    transform: translateY(-1px);
+  }
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* ارتفاع رسپانسیو فیلدها (با :where تا اولویتش صفر باشد و صفحه‌ها بتوانند override کنند) */
+:where(
+  input:not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='range'],
+    [type='file'],
+    [type='hidden'],
+    [type='color']
+  ),
+  select
+) {
+  min-height: var(--control-h);
+}
+
+/* ==================================================
+   Buttons
+================================================== */
+
+button {
+  font-family: inherit;
+
+  font-size: 1rem;
+
+  line-height: 1.7;
+
+  cursor: pointer;
+
+  transition: $transition;
+}
+
+/* ==================================================
+   Primary Button
+================================================== */
+
+.primary-btn {
+  padding: 12px 24px;
+  width: 200px;
+  margin: 5px 0px;
+
+  border-radius: $radius;
+
+  border: 1px solid #0072ff;
+
+  color: white;
+
+  background: linear-gradient(135deg, #00c6ff, #0072ff);
+
+  box-shadow: 0 10px 25px rgba(0, 114, 255, 0.35);
+
+  &:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 16px 30px rgba(0, 114, 255, 0.45);
+  }
+}
+
+/* ارتفاع هم‌اندازه‌ی دکمه‌ها با فیلدها */
+.primary-btn,
+.secondary-btn,
+.success-btn,
+.danger-btn {
+  min-height: var(--control-h-sm);
+}
+
+/* ==================================================
+   Secondary Button
+================================================== */
+
+.secondary-btn {
+  padding: 10px 20px;
+
+  margin: 10px;
+
+  border-radius: $radius;
+
+  border: 1px solid #4f46e5;
+
+  color: white;
+
+  background: linear-gradient(135deg, #8b5cf6, #4f46e5);
+}
+
+/* ==================================================
+   Success Button
+================================================== */
+
+.success-btn {
+  padding: 10px 20px;
+
+  margin: 10px;
+
+  border: none;
+
+  border-radius: $radius;
+
+  color: white;
+
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+/* ==================================================
+   Danger Button
+================================================== */
+
+.danger-btn {
+  padding: 10px 20px;
+  margin: 10px;
+
+  border-radius: $radius;
+
+  border: 1px solid #ed5a5a;
+
+  color: white;
+
+  background: linear-gradient(135deg, #ed5a5a, #dc2626);
+}
+
+/* ==================================================
+   Utility
+================================================== */
+
+.container {
+  width: min(1200px, 95%);
+
+  margin-inline: auto;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-left {
+  text-align: left;
+}
+
+/* ==================================================
+   Tooltip
+================================================== */
+
+#back-tooltip {
+  border-radius: $radius;
+
+  background: #f8fafc;
+
+  color: #475569;
+
+  border: 1px solid #dbe3ee;
+
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+/* ==================================================
+   RESPONSIVE - TABLET
+   991px و کمتر
+================================================== */
+
+@include tablet {
+  body {
+    line-height: 1.8;
+  }
+
+  :root {
+    --glass-gutter: 5%;
+  }
+
+  .glass-card {
+    padding: 12px;
+
+    margin: 8px auto;
+  }
+
+  .glass-header-card {
+    min-height: 0;
+
+    padding: 12px;
+  }
+
+  .container {
+    width: 95%;
+  }
+
+  input,
+  textarea,
+  select {
+    padding: 10px 13px;
+
+    font-size: 0.95rem;
+
+    border-radius: $radius;
+  }
+
+  button {
+    font-size: 0.95rem;
+  }
+
+  .primary-btn,
+  .secondary-btn,
+  .success-btn,
+  .danger-btn {
+    padding: 9px 17px;
+
+    margin: 7px;
+  }
+}
+
+/* ==================================================
+   RESPONSIVE - MOBILE
+   768px و کمتر
+================================================== */
+
+@include mobile {
+  body {
+    line-height: 1.7;
+
+    margin-bottom: 20px;
+  }
+
+  p {
+    line-height: 1.8;
+  }
+
+  ul,
+  ol {
+    padding-right: 1.1rem;
+
+    line-height: 1.8;
+  }
+
+  .glass-card {
+    margin: 6px auto;
+
+    padding: 9px;
+
+    border-radius: $radius;
+  }
+
+  .glass-header-card {
+    padding: 10px;
+  }
+
+  .container {
+    width: 95%;
+  }
+
+  input,
+  textarea,
+  select {
+    padding: 9px 11px;
+
+    font-size: 0.9rem;
+
+    border-radius: $radius;
+  }
+
+  button {
+    font-size: 0.9rem;
+  }
+
+  .primary-btn,
+  .secondary-btn,
+  .success-btn,
+  .danger-btn {
+    padding: 8px 14px;
+
+    margin: 5px;
+
+    border-radius: $radius;
+  }
+
+  .button-container {
+    gap: 6px;
+  }
+
+  .subjects-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chapters-list {
+    grid-template-columns: 1fr;
+  }
+
+  .results-table {
+    max-width: 100%;
+
+    overflow-x: auto;
+
+    white-space: nowrap;
+  }
+}
+
+/* ==================================================
+   RESPONSIVE - SMALL MOBILE
+   576px و کمتر
+================================================== */
+
+@include small-mobile {
+  body {
+    line-height: 1.65;
+  }
+
+  p {
+    line-height: 1.7;
+  }
+
+  :root {
+    --glass-gutter: 2%;
+  }
+
+  .glass-card {
+    padding: 7px;
+
+    margin: 5px auto;
+
+    border-radius: $radius;
+  }
+
+  .glass-header-card {
+    padding: 8px;
+  }
+
+  .container {
+    width: 98%;
+  }
+
+  input,
+  textarea,
+  select {
+    padding: 8px 10px;
+
+    font-size: 0.85rem;
+
+    border-radius: $radius;
+  }
+
+  .primary-btn,
+  .secondary-btn,
+  .success-btn,
+  .danger-btn {
+    width: 100%;
+
+    padding: 8px 12px;
+
+    margin: 4px 0;
+
+    font-size: 0.85rem;
+  }
+
+  .auth-card {
+    padding: 20px 14px;
+  }
+
+  .auth-card h1,
+  .auth-card h2 {
+    font-size: 1.4rem;
+  }
+
+  .wallet-card {
+    padding: 18px;
+  }
+
+  .amount-list {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-logo {
+    font-size: 42px;
+  }
+
+  .auth-input,
+  .auth-select {
+    height: 46px;
+  }
+}

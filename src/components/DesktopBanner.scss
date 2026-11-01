@@ -1,0 +1,196 @@
+/* =========================================================
+   بنر معرفی (دسکتاپ)
+   عمداً بدون nesting نوشته شده تا هم SCSS و هم CSS معتبر باشد.
+========================================================= */
+
+.desktop-banner {
+  position: relative;
+
+  width: 100%;
+  margin: 0 auto;
+  padding: 22px 110px;
+
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: center;
+  gap: 40px;
+
+  overflow: hidden;
+
+  color: #ffffff;
+  text-align: right;
+
+  background: linear-gradient(135deg, #0b3fae 0%, #1565d8 45%, #1e9bff 100%);
+
+  box-shadow: 0 22px 50px rgba(11, 63, 174, 0.35);
+}
+
+/* دایره‌های شیشه‌ای تزئینی (مثل تصویر og-image) */
+.desktop-banner::before,
+.desktop-banner::after {
+  content: '';
+
+  position: absolute;
+
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+.desktop-banner::before {
+  top: -220px;
+  right: -140px;
+
+  width: 520px;
+  height: 520px;
+}
+
+.desktop-banner::after {
+  bottom: -160px;
+  left: -100px;
+
+  width: 320px;
+  height: 320px;
+}
+
+.desktop-banner > * {
+  position: relative;
+}
+
+/* ---------- ستون برند ---------- */
+
+.desktop-banner__brand {
+  /* لوگو بالای بنر قرار می‌گیرد (نه وسط‌چین عمودی) */
+  align-self: start;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  text-align: start;
+}
+
+/* لوگو بدون پس‌زمینه (PNG/WebP شفاف)؛ سایه با drop-shadow دور خود طرح می‌افتد */
+.desktop-banner__logo {
+  width: min(340px, 100%);
+  height: auto;
+
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.3));
+}
+
+.desktop-banner__title {
+  margin: 6px 0 0;
+
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.desktop-banner__subtitle {
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 20px;
+  line-height: 1.8;
+}
+
+/* ---------- ستون قابلیت‌ها ---------- */
+
+.desktop-banner__features {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.desktop-banner__feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+
+  padding: 16px 18px;
+
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: $radius;
+}
+
+.desktop-banner__check {
+  flex-shrink: 0;
+
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #0b3fae;
+
+  background: #ffffff;
+  border-radius: 50%;
+}
+
+.desktop-banner__feature-title {
+  display: block;
+
+  margin: 0;
+
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.8;
+}
+
+.desktop-banner__feature-text {
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 14px;
+  line-height: 2;
+}
+
+.desktop-banner__feature-text + .desktop-banner__feature-text {
+  margin-top: 6px;
+}
+
+.desktop-banner__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-top: 10px;
+  padding: 9px 18px;
+
+  color: #0b3fae;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+
+  background: #ffffff;
+  border-radius: $radius;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.desktop-banner__cta:hover {
+  color: #0b3fae;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.26);
+}
+
+/* تبلت و کوچک‌تر: بنر موبایل (InstallBanner) جایش را می‌گیرد */
+@media (max-width: 991px) {
+  .desktop-banner {
+    display: none;
+  }
+}

@@ -1,0 +1,555 @@
+/* ==================================================
+   Results Page
+   ایده: خودِ صفحه هیچ‌وقت اسکرول نمی‌خورد.
+   ستون flex = فیلتر (ثابت) + نتایج (فضای باقی‌مانده) + صفحه‌بندی (ثابت)
+   اگر صفحه‌ی نمایش خیلی کوتاه باشد، فقط داخل کادر نتایج اسکرول می‌خورد
+   و صفحه‌بندی همیشه پایین و در دید می‌ماند.
+================================================== */
+
+.results-page {
+  box-sizing: border-box;
+
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+
+  padding: 12px 20px;
+
+  overflow: hidden;
+
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+/* ==================================================
+   Results Wrapper
+================================================== */
+
+.results-wrapper {
+  width: 90%;
+  max-width: 1400px;
+
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ==================================================
+   Filter
+================================================== */
+
+.filter-box {
+  flex: 0 0 auto;
+
+  width: 100%;
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: 0 !important;
+  padding: 6px 20px;
+
+  text-align: center;
+
+  p {
+    margin: 0 !important;
+  }
+}
+
+.results-state {
+  flex: 0 0 auto;
+
+  margin: 0;
+
+  text-align: center;
+}
+
+/* ==================================================
+   Table Container (دسکتاپ)
+   فضای باقی‌مانده را پر می‌کند؛ فقط در صورت نیاز داخلش اسکرول می‌خورد
+================================================== */
+
+.results-table-container {
+  flex: 1 1 auto;
+  min-height: 0;
+
+  width: 100%;
+
+  overflow: auto;
+
+  border-radius: $radius;
+
+  background: rgba(255, 255, 255, 0.1);
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* ==================================================
+   Table
+================================================== */
+
+.results-table {
+  width: 100%;
+  min-width: 950px;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ==================================================
+   Table Header (هنگام اسکرول داخلی ثابت می‌ماند)
+================================================== */
+
+.results-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+
+  padding: 8px 10px;
+
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+
+  color: #fff;
+
+  font-size: 0.95rem;
+  font-weight: 700;
+
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* ==================================================
+   Table Cells (ردیف‌های فشرده تا ۱۲ ردیف در یک نگاه جا شوند)
+================================================== */
+
+.results-table td {
+  padding: 3px 6px;
+
+  color: inherit;
+
+  font-size: 0.9rem;
+  line-height: 1;
+
+  text-align: center;
+  white-space: nowrap;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ==================================================
+   Rows
+================================================== */
+
+.results-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.results-table tbody tr:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.results-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.results-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* ==================================================
+   Empty Row
+================================================== */
+
+.results-table .empty-row {
+  padding: 40px 0;
+
+  text-align: center;
+
+  color: #777;
+}
+
+/* ==================================================
+   Action Buttons
+================================================== */
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  flex-wrap: wrap;
+}
+
+/* ==================================================
+   Retry Buttons
+================================================== */
+
+.retry-btn,
+.retry-false-btn {
+  border: none;
+
+  border-radius: $radius;
+
+  padding: 5px 12px;
+
+  color: #fff;
+
+  font-family: inherit;
+  font-size: 0.82rem;
+
+  cursor: pointer;
+
+  white-space: nowrap;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.retry-btn {
+  background: linear-gradient(135deg, #00c6ff, #0072ff);
+}
+
+.retry-false-btn {
+  background: linear-gradient(135deg, #ed5a5a, #dc2626);
+}
+
+.retry-btn:hover,
+.retry-false-btn:hover {
+  transform: translateY(-2px);
+
+  box-shadow: 0 6px 15px rgba(0, 114, 255, 0.3);
+}
+
+.retry-btn:disabled,
+.retry-false-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ==================================================
+   Delete Button
+================================================== */
+
+.delete-btn {
+  padding: 0 10px;
+
+  margin: 4px 10px;
+
+  border-radius: $radius;
+
+  border: 2px solid #f05604;
+
+  color: white;
+
+  background: linear-gradient(135deg, #f19c6e, #f25b09);
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* ==================================================
+   Status
+================================================== */
+
+.result-status {
+  display: inline-block;
+
+  padding: 2px 10px;
+
+  border-radius: 999px;
+
+  font-size: 0.78rem;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+.result-status.is-pass {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.result-status.is-fail {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+/* ==================================================
+   Pagination (همیشه پایین صفحه و در دید)
+================================================== */
+
+.pagination {
+  flex: 0 0 auto;
+
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  margin-top: 0;
+  padding: 2px 5px;
+
+  direction: ltr;
+}
+
+.page-btn {
+  min-width: 38px;
+  height: 38px;
+
+  padding: 0 10px;
+
+  margin: 0 !important;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  border-radius: $radius;
+
+  background: rgba(255, 255, 255, 0.15);
+
+  color: inherit;
+
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  backdrop-filter: blur(10px);
+
+  transition: 0.2s ease;
+}
+
+.page-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.page-btn.active {
+  background: linear-gradient(135deg, #8b5cf6, #4f46e5);
+
+  color: #fff;
+
+  border-color: transparent;
+
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dots {
+  min-width: 25px;
+
+  text-align: center;
+
+  font-weight: 700;
+
+  opacity: 0.7;
+}
+
+/* ==================================================
+   Mobile Cards (در دسکتاپ مخفی)
+================================================== */
+
+.results-mobile {
+  display: none;
+}
+
+/* ==================================================
+   Scrollbar داخلی (فقط کادر نتایج)
+================================================== */
+
+.results-table-container,
+.results-mobile {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(79, 70, 229, 0.7) rgba(255, 255, 255, 0.1);
+
+  &::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.18));
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.3));
+  }
+}
+
+/* ==================================================
+   TABLET
+================================================== */
+
+@media (max-width: 992px) {
+  .results-page {
+    padding: 10px 16px;
+  }
+
+  .results-table {
+    min-width: 900px;
+  }
+
+  .results-table th {
+    padding: 8px 12px;
+    font-size: 0.88rem;
+  }
+
+  .results-table td {
+    font-size: 0.85rem;
+  }
+}
+
+/* ==================================================
+   MOBILE
+   جدول مخفی و کارت‌ها نمایش داده می‌شوند.
+   کارت‌ها داخل کادر خودشان اسکرول می‌خورند، نه صفحه.
+================================================== */
+
+@media (max-width: 768px) {
+  .results-page {
+    padding: 8px;
+  }
+
+  .results-wrapper {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .filter-box {
+    flex-direction: column;
+
+    padding: 4px 8px;
+
+    gap: 4px;
+  }
+
+  .results-table-container {
+    display: none;
+  }
+
+  .results-mobile {
+    flex: 1 1 auto;
+    min-height: 0;
+
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 8px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .mobile-empty {
+    grid-column: 1 / -1;
+
+    padding: 30px 0;
+
+    text-align: center;
+    color: #777;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+
+    gap: 5px;
+  }
+
+  .retry-btn,
+  .retry-false-btn {
+    width: 100%;
+
+    font-size: 0.75rem;
+
+    padding: 6px 10px;
+  }
+
+  .pagination {
+    gap: 4px;
+  }
+
+  .page-btn {
+    min-width: 34px;
+    width: 34px;
+    height: 34px;
+
+    padding: 0;
+
+    border-radius: $radius;
+
+    font-size: 0.75rem;
+  }
+
+  .dots {
+    min-width: 15px;
+
+    font-size: 0.75rem;
+  }
+}
+
+/* ==================================================
+   SMALL MOBILE
+================================================== */
+
+@media (max-width: 576px) {
+  .results-page {
+    padding: 6px;
+  }
+
+  .pagination {
+    gap: 3px;
+  }
+
+  .page-btn {
+    min-width: 30px;
+    width: 30px;
+    height: 30px;
+
+    border-radius: $radius;
+
+    font-size: 0.68rem;
+  }
+
+  .dots {
+    min-width: 12px;
+  }
+}

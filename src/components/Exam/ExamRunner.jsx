@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import {
-    useNavigate,useParams,
+    useNavigate,
 } from "react-router-dom";
 
 import Swal from "sweetalert2";
@@ -20,6 +20,11 @@ import {
 } from "../../api/examApi";
 
 import { AuthContext } from "../../context/AuthContext";
+import { POINTS_PER_QUESTION, REAL_EXAM_SECONDS } from "../../config/exam";
+
+import ExamTimer from "./ExamTimer";
+import useCountdown from "../../hooks/useCountdown";
+import useNotification from "../../hooks/useNotification";
 
 import ExamHeader from "./ExamHeader";
 import ExamGame from "./ExamGame";
@@ -27,33 +32,77 @@ import QuestionNavigator from "./QuestionNavigator";
 import BookmarkButton from "./BookmarkButton";
 import FinishExamButton from "./FinishExamButton";
 import ExamResult from "./ExamResult";
+import ExamBackButton from "./ExamBackButton";
+
+// نوعی که واقعاً باید به بک‌اند ارسال شود (بک‌اند فقط این چهار مقدار را
+// می‌پذیرد: learning / bookmark / retry / real). انواع دیگر که فقط برای
+// نمایش در فرانت استفاده می‌شوند (مثل retry-live) اینجا نگاشت می‌شوند.
+const BACKEND_EXAM_TYPE = {
+    "retry-live": "retry",
+    search: "learning",
+};
+
+function toBackendExamType(examType) {
+    return BACKEND_EXAM_TYPE[examType] || examType;
+}
 
 export default function ExamRunner({
 
     loadQuestions,
     examType,
 
+    // آزمونِ رایگان (مثلاً اولین فصل هر درس) بدون اشتراک هم باز می‌شود
+    freeAccess = false,
+
 }) {
 
     const navigate = useNavigate();
 
-    const { examId: examIdParam } = useParams();
-
-    const examId = Number(examIdParam);    //----------------------------------------
+    //----------------------------------------
     // User
     //----------------------------------------
 
     const { user } = useContext(AuthContext);
 
+    // useNotification ممکن است null برگرداند اگر NotificationProvider
+    // provide نشده باشد؛ همه‌جا با ?. صدا زده می‌شود تا در آن حالت هم کرش نکند.
+    const notification = useNotification();
+
     //----------------------------------------
     // Real Exam Id
     //----------------------------------------
 
-    
-    const isFreeRealExam =
-    examType === "real" && examId === 1;
-const isSoundEnabled = localStorage.getItem("appSoundEnabled");
-console.log("isSoundEnabled:",isSoundEnabled)
+    const examId = Number(
+        localStorage.getItem("RealExamId")
+    );
+
+    const isSoundEnabled = localStorage.getItem("appSoundEnabled");
+
+    // آزمون رایگان (آزمون اول هر بخش) بدون ورود (مهمان) هم اجرا می‌شود
+    const isFreeExam =
+        (examType === "real" && examId === 1) ||
+        (examType === "learning" && freeAccess);
+
+    // مهمان برای کارهایی که حساب کاربری می‌خواهند (بوکمارک، ذخیره، ...) به ورود هدایت می‌شود
+    const askLogin = (text) => {
+
+        Swal.fire({
+            icon: "warning",
+            title: "ورود به حساب کاربری",
+            text,
+            confirmButtonText: "ورود به حساب",
+            cancelButtonText: "انصراف",
+            showCancelButton: true,
+        }).then((result) => {
+
+            if (result.isConfirmed) {
+                navigate("/login");
+            }
+
+        });
+
+    };
+
     //----------------------------------------
     // States
     //----------------------------------------
@@ -73,6 +122,23 @@ console.log("isSoundEnabled:",isSoundEnabled)
     const [answers, setAnswers] =
         useState([]);
 
+    // تعداد پاسخ‌های درست و امتیاز مستقیم از answers مشتق می‌شوند (منبع واحد؛
+    // دیگر state جدا برای score وجود ندارد که با answers ناهماهنگ شود)
+    const correctCount = useMemo(
+        () => answers.filter((a) => a?.isCorrect).length,
+        [answers]
+    );
+
+    const score = correctCount * POINTS_PER_QUESTION;
+
+    // وضعیت ذخیره‌ی نتیجه: idle | saving | saved
+    const [saveState, setSaveState] =
+        useState("idle");
+
+    // پاسخ سرور بعد از ذخیره (score, percent, passed, max_score, required_score ...)
+    const [savedResult, setSavedResult] =
+        useState(null);
+
     const [bookmarks, setBookmarks] =
         useState([]);
 
@@ -85,27 +151,32 @@ console.log("isSoundEnabled:",isSoundEnabled)
     const [answered, setAnswered] =
         useState(false);
 
-    const [score, setScore] =
-        useState(0);
-
     const [stars, setStars] =
         useState([]);
+
+    //----------------------------------------
+    // تایمر آزمون شبیه‌ساز (فقط examType === "real")
+    //----------------------------------------
+
+    const timer = useCountdown(REAL_EXAM_SECONDS, false);
 
     //----------------------------------------
     // Audio
     //----------------------------------------
 
-    const correctAudio = useRef(
+    const correctAudioRef = useRef(null);
+    const wrongAudioRef = useRef(null);
 
-        new Audio("/sounds/correct.ogg")
+    if (!correctAudioRef.current) {
+        correctAudioRef.current = new Audio("/sounds/correct.ogg");
+    }
 
-    );
+    if (!wrongAudioRef.current) {
+        wrongAudioRef.current = new Audio("/sounds/wrong.ogg");
+    }
 
-    const wrongAudio = useRef(
-
-        new Audio("/sounds/wrong.ogg")
-
-    );
+    const correctAudio = correctAudioRef;
+    const wrongAudio = wrongAudioRef;
 
     //----------------------------------------
     // Current Question
@@ -155,6 +226,13 @@ console.log("isSoundEnabled:",isSoundEnabled)
             chapterName:
                 questions[0].chapter_name,
 
+            // آزمون چندفصلی/چنددرسی: هدر به‌جای اولین سوال، «ترکیبی از N بخش» نشان می‌دهد
+            chapterCount:
+                new Set(questions.map((q) => q.chapter)).size,
+
+            subjectCount:
+                new Set(questions.map((q) => q.subject)).size,
+
         };
 
     }, [questions, examType]);
@@ -165,27 +243,22 @@ console.log("isSoundEnabled:",isSoundEnabled)
 
     useEffect(() => {
 
- if (!user) {
+        if (!user) {
 
-    Swal.fire({
-        icon: "warning",
-        title: "ورود به حساب کاربری",
-        text: "برای شروع آزمون باید ابتدا وارد حساب کاربری خود شوید.",
-        confirmButtonText: "ورود به حساب",
-        cancelButtonText: "انصراف",
-        showCancelButton: true,
-    }).then((result) => {
+            // آزمون رایگان برای مهمان: بدون اشتراک و بدون ورود
+            if (isFreeExam) {
 
-        if (result.isConfirmed) {
-            navigate("/login");
+                fetchQuestions();
+
+                return;
+            }
+
+            askLogin("برای شروع آزمون باید ابتدا وارد حساب کاربری خود شوید.");
+
+            return;
         }
 
-    });
-
-    return;
-}
-
-        getSubscription(user?.id)
+        getSubscription()
 
             .then(res => {
 
@@ -199,6 +272,7 @@ console.log("isSoundEnabled:",isSoundEnabled)
 
             });
 
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user]);
 
     //----------------------------------------
@@ -207,25 +281,8 @@ console.log("isSoundEnabled:",isSoundEnabled)
 
     useEffect(() => {
 
-if (!user) {
+        if (!user) return;
 
-        Swal.fire({
-            icon: "warning",
-            title: "ورود به حساب کاربری",
-            text: "برای شروع آزمون باید ابتدا وارد حساب کاربری خود شوید.",
-            confirmButtonText: "ورود به حساب",
-            cancelButtonText: "انصراف",
-            showCancelButton: true,
-        }).then((result) => {
-
-            if (result.isConfirmed) {
-                navigate("/login");
-            }
-
-        });
-
-        return;
-    }
         if (subscription === null) return;
 
         const isFreeRealExam =
@@ -238,10 +295,11 @@ if (!user) {
 
             examType === "learning" &&
 
-    examInfo.chapterName?.includes("اول");
+            freeAccess;
+
         if (
 
-            subscription?.active ||
+            subscription.active ||
 
             isFreeRealExam ||
 
@@ -275,7 +333,82 @@ if (!user) {
 
         examId,
 
+        freeAccess,
+
     ]);
+
+    //----------------------------------------
+    // آیا هشدار ۵ دقیقه/۱ دقیقه قبلاً نشان داده شده (برای جلوگیری از تکرار)
+    //----------------------------------------
+
+    const warnedRef = useRef({ five: false, one: false });
+
+    //----------------------------------------
+    // شروع تایمر برای آزمون شبیه‌ساز، بعد از رسیدن سوالات
+    //----------------------------------------
+
+    useEffect(() => {
+
+        if (examType === "real" && questions.length > 0) {
+            timer.restart(REAL_EXAM_SECONDS);
+            warnedRef.current = { five: false, one: false };
+        }
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [examType, questions.length]);
+
+    //----------------------------------------
+    // هشدار کمبود زمان (۵ دقیقه و ۱ دقیقه‌ی پایانی)، فقط یک‌بار برای هرکدام
+    //----------------------------------------
+
+    useEffect(() => {
+
+        if (examType !== "real" || page !== "game") return;
+
+        if (timer.seconds === 5 * 60 && !warnedRef.current.five) {
+
+            warnedRef.current.five = true;
+
+            notification?.warning("⏱ فقط ۵ دقیقه تا پایان آزمون باقی مانده");
+
+        }
+
+        if (timer.seconds === 60 && !warnedRef.current.one) {
+
+            warnedRef.current.one = true;
+
+            notification?.warning("⏱ فقط ۱ دقیقه تا پایان آزمون باقی مانده!");
+
+        }
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [timer.seconds, examType, page]);
+
+    //----------------------------------------
+    // پایان خودکار آزمون شبیه‌ساز بعد از اتمام زمان
+    //----------------------------------------
+
+    useEffect(() => {
+
+        if (
+            examType === "real" &&
+            timer.isFinished &&
+            page === "game" &&
+            questions.length > 0
+        ) {
+
+            Swal.fire({
+                icon: "info",
+                title: "زمان آزمون به پایان رسید",
+                text: "آزمون به‌صورت خودکار پایان یافت.",
+                confirmButtonText: "باشه",
+            });
+
+            finishExam();
+        }
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [timer.isFinished, examType, page]);
 
     //----------------------------------------
     // دریافت سوالات
@@ -295,7 +428,9 @@ if (!user) {
 
                 loadQuestions(),
 
-                getBookmarkedQuestions(user.id),
+                user && examType !== "real"
+                    ? getBookmarkedQuestions()
+                    : Promise.resolve({ data: [] }),
 
             ]);
 
@@ -341,7 +476,6 @@ if (!user) {
 
             });
 
-         
 
         }
 
@@ -438,28 +572,15 @@ const checkAnswer = (index) => {
 
         if (option.is_correct) {
 
-            if(isSoundEnabled!=="false") correctAudio.current.play();
+            if (isSoundEnabled !== "false") correctAudio.current.play();
 
             createStars();
-
-            setScore(prev => prev + 10);
 
         }
 
         else {
 
-           if(isSoundEnabled!=="false"){ wrongAudio.current.play();}
-
-        }
-
-    }
-
-    else {
-
-        // آزمون واقعی
-        if (option.is_correct) {
-
-            setScore(prev => prev + 10);
+            if (isSoundEnabled !== "false") { wrongAudio.current.play(); }
 
         }
 
@@ -481,7 +602,7 @@ const checkAnswer = (index) => {
 
         if (
 
-            current < questions.length - 1 
+            current < questions.length - 1
 
         ) {
 
@@ -509,7 +630,7 @@ const checkAnswer = (index) => {
 
             );
 
-          if  (examType!=="search")setPage("result");
+            if (examType !== "search") setPage("result");
 
         }
 
@@ -525,7 +646,7 @@ const nextQuestion = () => {
 
     if (
 
-        current >= questions.length - 1 || examType==="search"
+        current >= questions.length - 1 || examType === "search"
 
     ) return;
 
@@ -654,6 +775,8 @@ const goToQuestion = (index) => {
 
 const finishExam = (finalAnswers = answers) => {
 
+    timer.stop();
+
     const wrongQuestions = questions.filter((question, index) => {
 
         const answer = finalAnswers[index];
@@ -680,17 +803,28 @@ const finishExam = (finalAnswers = answers) => {
 
 const handleBookmark = async () => {
 
+    if (!user) {
+
+        askLogin("برای نشان‌گذاری سؤال‌ها باید وارد حساب کاربری خود شوید.");
+
+        return;
+    }
+
     try {
 
         await toggleBookmark(q.id);
 
-        if (bookmarks.includes(q.id)) {
+        const wasBookmarked = bookmarks.includes(q.id);
+
+        if (wasBookmarked) {
 
             setBookmarks(prev =>
 
                 prev.filter(id => id !== q.id)
 
             );
+
+            notification?.info("از سؤالات نشان‌شده حذف شد");
 
         }
 
@@ -703,6 +837,8 @@ const handleBookmark = async () => {
                 q.id,
 
             ]);
+
+            notification?.success("به سؤالات نشان‌شده اضافه شد");
 
         }
 
@@ -728,6 +864,11 @@ const handleBookmark = async () => {
 
 
 const saveResult = async () => {
+
+    // جلوگیری از ذخیره‌ی تکراری (کلیک پشت‌سرهم یا ذخیره‌ی خودکار + دستی)
+    if (saveState !== "idle") return;
+
+    setSaveState("saving");
 
     try {
 
@@ -776,21 +917,20 @@ const saveResult = async () => {
 
         // -----------------------------------------
         // ساخت payload
+        // نکته: score و total_questions را سرور دوباره از روی answers
+        // محاسبه می‌کند؛ اینجا فقط برای سازگاری فرستاده می‌شوند.
         // -----------------------------------------
 
         const payload = {
 
-            grade:
-                questions[0]?.grade || null,
-
-            subject:
-                questions[0]?.subject || null,
-
-            // آزمون معمولی
+            // آزمون معمولی: فقط وقتی همه‌ی سوال‌ها از یک فصل باشند
+            // (آزمون چندفصلی/نشان‌شده‌ها فصل مشخصی ندارد)
             chapter:
                 isRealExam
                     ? null
-                    : questions[0].chapter,
+                    : (new Set(questions.map((q) => q.chapter)).size === 1
+                        ? questions[0].chapter
+                        : null),
 
             // آزمون نهایی
             exam_id:
@@ -798,67 +938,44 @@ const saveResult = async () => {
                     ? examId
                     : null,
 
-            score,
-
+            // نمره و قبولی را سرور از روی answers محاسبه می‌کند
             total_questions:
                 questions.length,
 
             exam_type:
-                examType,
-
-            is_real_exam:
-                isRealExam,
+                toBackendExamType(examType),
 
             answers:
-                finalAnswers,
+                finalAnswers.map(a => ({
+                    questionId: a.questionId,
+                    selectedOptionId: a.selectedOptionId,
+                })),
 
         };
-
-        console.log(
-            "SAVE EXAM RESULT:",
-            payload
-        );
 
         // -----------------------------------------
         // ارسال به بک‌اند
         // -----------------------------------------
 
-        const response =
-            await saveExamResult(payload);
+        const res = await saveExamResult(payload);
 
-        console.log(
-            "RESULT SAVED:",
-            response.data
-        );
+        setSavedResult(res?.data ?? null);
+
+        setSaveState("saved");
 
         // -----------------------------------------
         // پیام موفقیت
         // -----------------------------------------
 
-        Swal.fire({
-
-            icon: "success",
-
-            title: "نتیجه آزمون ذخیره شد",
-
-            confirmButtonText: "باشه",
-
-        });
+        notification?.success("نتیجه آزمون ذخیره شد");
 
 
     }
 
     catch (err) {
 
-        console.error(
-            "SAVE RESULT ERROR:",
-            err
-        );
-
-        console.error(
-            "SERVER RESPONSE:",
-            err.response?.data
-        );
+        // اجازه‌ی تلاش مجدد
+        setSaveState("idle");
 
         Swal.fire({
 
@@ -896,6 +1013,13 @@ const retryExam = () => {
 
 const retryWrongQuestions = () => {
 
+    if (!user) {
+
+        askLogin("برای آزمون از پاسخ‌های نادرست باید وارد حساب کاربری خود شوید.");
+
+        return;
+    }
+
     navigate("/retry-wrong");
 
 };
@@ -906,22 +1030,36 @@ const retryWrongQuestions = () => {
 
 const restart = () => {
 
-    navigate("/home");
+    navigate(user ? "/home" : "/");
 
 };
 //==========================
 // Render
 //==========================
 
+// خروج وسط آزمون نیاز به تأیید دارد (آزمون شبیه‌ساز همیشه؛ بقیه بعد از اولین پاسخ)
+const hasStarted =
+    page === "game" &&
+    (examType === "real" || answers.some(Boolean));
+
+// آزمون از نتایج جستجو: دکمه‌ی بازگشت به صفحه‌ی جستجو (نتیجه‌ها همان‌جا می‌مانند)
+const backButton = examType === "search" ? <ExamBackButton /> : null;
+
 if (loading) {
 
     return (
+
+        <>
+
+        
 
         <h2>
 
             در حال بارگذاری...
 
         </h2>
+
+        </>
 
     );
 
@@ -931,11 +1069,17 @@ if (!questions.length) {
 
     return (
 
+        <>
+
+          {backButton}
+
         <h2>
 
             سوالی برای این آزمون وجود ندارد.
 
         </h2>
+
+        </>
 
     );
 
@@ -945,33 +1089,7 @@ return (
 
     <div className="exam-page">
 
-        {
-
-            stars.map(star => (
-
-                <div
-
-                    key={star.id}
-
-                    className="star"
-
-                    style={{
-
-                        left: `${star.left}vw`,
-
-                        animationDuration: `${star.duration}s`,
-
-                    }}
-
-                >
-
-                    ⭐
-
-                </div>
-
-            ))
-
-        }
+      
 
         {
 
@@ -981,21 +1099,32 @@ return (
 
                     <div className="exam-head">
 
-                        <BookmarkButton
+                        {
+                            examType === "real"
+                                ? (
+                                    <ExamTimer
+                                        label={timer.formatted}
+                                        critical={timer.seconds <= 60}
+                                    />
+                                )
+                                : (
+                                    <BookmarkButton
 
-                            bookmarked={
+                                        bookmarked={
 
-                                bookmarks.includes(q.id)
+                                            bookmarks.includes(q.id)
 
-                            }
+                                        }
 
-                            toggleBookmark={
+                                        toggleBookmark={
 
-                                handleBookmark
+                                            handleBookmark
 
-                            }
+                                        }
 
-                        />
+                                    />
+                                )
+                        }
 
                         <ExamHeader
 
@@ -1003,21 +1132,13 @@ return (
 
                             examInfo={examInfo}
 
-                            current={current}
+                            examId={examId}
 
                             total={questions.length}
 
                             score={score}
 
-                            correctCount={
-
-                                answers.filter(
-
-                                    a => a?.isCorrect
-
-                                ).length
-
-                            }
+                            correctCount={correctCount}
 
                         />
 
@@ -1056,7 +1177,7 @@ return (
                         }
 
                     />
-        {examType != "search"&&<QuestionNavigator
+        {examType != "search" && <QuestionNavigator
 
                         current={current}
 
@@ -1089,7 +1210,13 @@ return (
 
                     saveResult={saveResult}
 
+                    saveState={saveState}
+
+                    savedResult={savedResult}
+
                     restart={restart}
+
+                    onLogin={() => navigate("/login")}
 
                     retryExam={retryExam}
 
@@ -1106,7 +1233,8 @@ return (
             )
 
         }
-
+        <span className="w-100 text-center"> {backButton}</span>
+  
     </div>
 
 );

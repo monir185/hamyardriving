@@ -1,31 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa" dir="rtl">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <title>همیار رانندگی | آزمون آیین نامه رانندگی</title>
+    <meta
+      name="description"
+      content="آزمون آنلاین آیین نامه رانندگی پایه سوم؛ آزمون تمرینی به تفکیک بخش و آزمون شبیه‌ساز آزمون اصلی."
+    />
+
+    <!-- آیکن‌ها و PWA (manifest را vite-plugin-pwa هنگام build اضافه می‌کند) -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>
-   همیار رانندگی
-</title>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#1976d2" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="همیار رانندگی" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
-<meta
-    name="description"
-    content="نمونه سوال و آزمون آنلاین همراه پاسخ ."
-/>
+    <link rel="preload" href="/fonts/Vazir.woff2" as="font" type="font/woff2" crossorigin />
 
-<meta
-    name="keywords"
-    content="نمونه سوال, آزمون آنلاین" پای/>
-
-<link
-    rel="canonical"
-    href="https://hamyardars.ir/exam/"
-    
-/>
+    <!-- عمداً canonical / robots اینجا نیست: هر صفحه با Helmet آن را تنظیم می‌کند.
+         canonical ثابت در پوسته باعث می‌شد همه‌ی صفحه‌ها به صفحه‌ی اصلی اشاره کنند. -->
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
-  
 </html>

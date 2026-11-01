@@ -1,5 +1,25 @@
 User-agent: *
-
 Allow: /
 
-Sitemap: https://hamyardars.ir/sitemap.xml
+# صفحه‌های خصوصی (نیازمند ورود)
+Disallow: /home
+Disallow: /profile
+Disallow: /wallet
+Disallow: /subscription
+Disallow: /exam/
+Disallow: /exam-question/
+Disallow: /practice-exam
+# فقط اجرای آزمون (/real-exam/۱ ...) بسته است؛ صفحه‌ی عمومی /real-exam باید باز بماند
+Disallow: /real-exam/
+Disallow: /results
+Disallow: /search
+Disallow: /bookmark-exam
+Disallow: /bookmark-game
+Disallow: /retry-wrong
+Disallow: /login
+Disallow: /register
+Disallow: /requestOtp
+Disallow: /verify
+Disallow: /reset-password
+
+Sitemap: https://hamyardriving.ir/sitemap.xml

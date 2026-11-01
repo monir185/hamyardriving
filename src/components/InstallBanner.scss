@@ -1,0 +1,213 @@
+/* =========================================================
+   بنر نصب اپلیکیشن (فقط موبایل)
+   عمداً بدون nesting نوشته شده تا هم SCSS و هم CSS معتبر باشد.
+========================================================= */
+
+.install-banner {
+  position: relative;
+
+  width: min(560px, calc(100% - 28px));
+  margin: 0 auto;
+
+  padding: 22px 18px 18px;
+
+  overflow: hidden;
+
+  color: #ffffff;
+  text-align: right;
+
+  background: linear-gradient(135deg, #0b3fae 0%, #1565d8 45%, #1e9bff 100%);
+  border-radius: $radius;
+  box-shadow: 0 18px 40px rgba(11, 63, 174, 0.35);
+}
+
+/* دایره‌ی شیشه‌ای تزئینی (مثل تصویر شبکه‌های اجتماعی) */
+.install-banner::before {
+  content: '';
+
+  position: absolute;
+  top: -120px;
+  left: -90px;
+
+  width: 280px;
+  height: 280px;
+
+  background: rgba(255, 255, 255, 0.09);
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+.install-banner > * {
+  position: relative;
+}
+
+/* ---------- بستن ---------- */
+
+.install-banner__close {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #ffffff;
+
+  background: rgba(255, 255, 255, 0.16);
+  border: none;
+  border-radius: 50%;
+
+  cursor: pointer;
+}
+
+/* ---------- سربرگ: لوگو + عنوان ---------- */
+
+.install-banner__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding-inline-start: 0;
+}
+
+.install-banner__logo {
+  flex-shrink: 0;
+
+  width: 72px;
+  height: 72px;
+
+  border-radius: $radius;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.install-banner__title {
+  margin: 0;
+
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.install-banner__subtitle {
+  margin: 2px 0 0;
+
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.install-banner__lead {
+  margin: 14px 0 10px;
+
+  font-size: 14px;
+  line-height: 2;
+}
+
+/* ---------- قابلیت‌ها ---------- */
+
+.install-banner__features {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.install-banner__feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  padding: 10px 12px;
+
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: $radius;
+}
+
+.install-banner__check {
+  flex-shrink: 0;
+
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #0b3fae;
+
+  background: #ffffff;
+  border-radius: 50%;
+}
+
+.install-banner__feature-title {
+  display: block;
+
+  margin: 0;
+
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.8;
+}
+
+.install-banner__feature-text {
+  display: block;
+
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12.5px;
+  line-height: 1.9;
+}
+
+.install-banner__feature-text + .install-banner__feature-text {
+  margin-top: 6px;
+}
+
+/* ---------- دکمه ---------- */
+
+.install-banner__cta {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  margin-top: 16px;
+  padding: 13px 16px;
+
+  color: #0b3fae;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+
+  background: #ffffff;
+  border: none;
+  border-radius: $radius;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
+
+  cursor: pointer;
+}
+
+.install-banner__cta:hover {
+  color: #0b3fae;
+}
+
+.install-banner__note {
+  margin: 10px 0 0;
+
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  text-align: center;
+}

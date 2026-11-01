@@ -15,7 +15,7 @@ export default function BookmarkButton({
         <div className="bookmark-btn-contaner">
         <button
 
-            className="secondary-btn"
+            className="bookmark-btn"
 
             onClick={toggleBookmark}
 

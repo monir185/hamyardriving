@@ -1,0 +1,231 @@
+.real-list-page {
+  width: min(1100px, 100%);
+
+  margin: auto;
+
+  padding: 25px;
+}
+strong {
+  color: #4f46e5;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 5px;
+  border-radius: $radius;
+  font-weight: 800;
+}
+.page-header {
+  padding: 35px;
+
+  margin-bottom: 35px;
+
+  text-align: center;
+}
+
+.page-header h1 {
+  color: #fff;
+
+  margin-bottom: 12px;
+
+  font-size: 2rem;
+}
+
+.page-header p {
+  color: rgba(255, 255, 255, 0.75);
+
+  line-height: 2;
+}
+
+/* ==================================================
+   صفحه‌های لیست آزمون (هدر + کارت لیست)
+   ارتفاع = کل صفحه منهای ناوبار؛ هدر به اندازه‌ی محتوا،
+   و کارت لیست بقیه‌ی فضا را می‌گیرد و داخل خودش اسکرول می‌شود
+================================================== */
+
+.exam-list-page {
+  width: 100%;
+
+  /* موبایل/تبلت: ناوبار پایین (۹۰px padding در .page-content) */
+  height: calc(100vh - 90px);
+  height: calc(100dvh - 90px);
+
+  min-height: 0;
+
+  padding-block: 8px;
+
+  display: flex;
+
+  flex-direction: column;
+}
+
+@media (min-width: 992px) {
+  .exam-list-page {
+    /* دسکتاپ: ناوبار بالا (۸۰px padding-top در .page-content) */
+    height: calc(100vh - 80px);
+    height: calc(100dvh - 80px);
+  }
+}
+
+.exam-list-page > .glass-header-card {
+  flex: 0 0 auto;
+}
+
+.exam-list-page > .exam-grid.glass-card {
+  flex: 1 1 auto;
+
+  min-height: 0;
+
+  max-height: none;
+
+  align-content: start;
+}
+
+.exam-grid {
+  display: grid;
+
+  /* min(100%, 380px): روی صفحه‌ی باریک هیچ‌وقت از کارت بیرون نمی‌زند */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+
+  gap: clamp(14px, 2vw, 35px);
+
+  /* ردیف‌ها هرگز از ارتفاع واقعی کارت کوچک‌تر نشوند؛
+       اگر جا کم بود، خود glass-card اسکرول می‌خورد */
+  grid-auto-rows: max-content;
+}
+
+.exam-card {
+  padding: 0;
+
+  overflow: hidden;
+
+  /* کارت نه فشرده می‌شود و نه نصفه دیده می‌شود */
+  flex-shrink: 0;
+
+  min-height: max-content;
+
+  border-radius: $radius;
+  border: 1px solid #1976d2;
+}
+
+.card-top {
+  background: linear-gradient(135deg, #1b84ff, #00b4ff);
+
+  color: #fff;
+
+  padding: clamp(12px, 0.8vw + 0.9vh, 22px);
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+}
+
+.card-top h3 {
+  margin: 0;
+
+  font-size: clamp(1.1rem, 0.9rem + 0.45vw, 1.4rem);
+}
+
+.start-btn {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  border: none;
+
+  border-radius: $radius;
+
+  min-height: var(--control-h-sm);
+
+  padding: 0 18px;
+
+  background: #fff;
+
+  color: #1976d2;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.25s;
+}
+
+.start-btn:hover {
+  transform: translateY(-3px);
+
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.card-info {
+  display: flex;
+
+  justify-content: space-around;
+
+  padding: clamp(4px, 0.6vh, 9px) 15px;
+  background-color: #082bf1;
+}
+
+.info-item {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  color: #fff;
+
+  font-size: 1.05rem;
+}
+
+.info-item svg {
+  font-size: 1.3rem;
+
+  color: #85cff1;
+}
+
+@media (max-width: 768px) {
+  .exam-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-top {
+    flex-direction: column;
+
+    gap: 18px;
+
+    text-align: center;
+  }
+
+  .start-btn {
+    width: 100%;
+
+    justify-content: center;
+  }
+
+  .card-info {
+    flex-direction: column;
+
+    gap: 15px;
+
+    align-items: center;
+  }
+}
+.free-badge {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 2px 10px;
+  border-radius: $radius;
+  background: #06d6a0;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.start-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}

@@ -1,396 +1,209 @@
-import { useEffect, useState, useContext } from "react";
-import { Helmet } from "react-helmet-async";
-import { useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
-import {
-    FiBookOpen,
-    FiClipboard,
-    FiStar,
-    FiBarChart2,
-    FiArrowLeft,
-} from "react-icons/fi";
+import { useContext, useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { useNavigate } from 'react-router-dom';
 
-import { AuthContext } from "../context/AuthContext";
+import { FiArrowLeft, FiBarChart2, FiBookOpen, FiClipboard, FiStar } from 'react-icons/fi';
 
-import {
-    getWallet,
-    getSubscription,
-} from "../api/examApi";
+import { AuthContext } from '../context/AuthContext';
 
-import "../assets/scss/home.scss";
-import "../assets/scss/global.scss";
+import { getSubscription, getWallet } from '../api/examApi';
+
+import '../assets/scss/base/global.scss';
+import '../assets/scss/pages/home.scss';
 
 export default function Home() {
+  const navigate = useNavigate();
 
-    const navigate = useNavigate();
+  const { user } = useContext(AuthContext);
 
-    const {
-        user,
-    } = useContext(AuthContext);
+  const [walletBalance, setWalletBalance] = useState(0);
 
-    const [walletBalance, setWalletBalance] =
-        useState(0);
+  const [subscription, setSubscription] = useState(null);
 
-    const [subscription, setSubscription] =
-        useState(null);
+  //------------------------------------
+  // دریافت اطلاعات کاربر
+  //------------------------------------
 
-    //------------------------------------
-    // دریافت اطلاعات کاربر
-    //------------------------------------
+  useEffect(() => {
+    if (!user) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'ورود به حساب کاربری',
+        text: 'برای شروع آزمون باید ابتدا وارد حساب کاربری خود شوید.',
+        confirmButtonText: 'ورود به حساب',
+        cancelButtonText: 'انصراف',
+        showCancelButton: true,
+      }).then((result) => {
+        if (result.isConfirmed) {
+          navigate('/login');
+        }
+      });
 
-    useEffect(() => {
-
-if (!user) {
-
-        Swal.fire({
-            icon: "warning",
-            title: "ورود به حساب کاربری",
-            text: "برای شروع آزمون باید ابتدا وارد حساب کاربری خود شوید.",
-            confirmButtonText: "ورود به حساب",
-            cancelButtonText: "انصراف",
-            showCancelButton: true,
-        }).then((result) => {
-
-            if (result.isConfirmed) {
-                navigate("/login");
-            }
-
-        });
-
-        return;
+      return;
     }
-        getWallet(user.id)
+    getWallet(user.id)
+      .then((res) => {
+        setWalletBalance(res.data.balance);
+      })
 
-            .then(res => {
+      .catch(console.error);
 
-                setWalletBalance(
-                    res.data.balance
-                );
+    getSubscription(user.id)
+      .then((res) => {
+        setSubscription(res.data);
+      })
 
-            })
+      .catch(console.error);
+  }, [user]);
 
-            .catch(console.error);
+  //------------------------------------
 
-        getSubscription(user.id)
+  if (!user) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'ورود به حساب کاربری',
+      text: 'برای شروع آزمون باید ابتدا وارد حساب کاربری خود شوید.',
+      confirmButtonText: 'ورود به حساب',
+      cancelButtonText: 'انصراف',
+      showCancelButton: true,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        navigate('/login');
+      }
+    });
 
-            .then(res => {
+    return;
+  }
 
-                setSubscription(
-                    res.data
-                );
+  //------------------------------------
 
-            })
+  const expireDate = subscription?.expire
+    ? new Date(subscription.expire).toLocaleDateString('fa-IR')
+    : '-';
 
-            .catch(console.error);
+  //------------------------------------
 
-    }, [user]);
+  const cards = [
+    {
+      id: 1,
 
-    //------------------------------------
+      title: 'آزمون‌های آموزشی',
 
-if (!user) {
+      subtitle: 'تمرین مرحله به مرحله فصل‌های آیین نامه',
 
-        Swal.fire({
-            icon: "warning",
-            title: "ورود به حساب کاربری",
-            text: "برای شروع آزمون باید ابتدا وارد حساب کاربری خود شوید.",
-            confirmButtonText: "ورود به حساب",
-            cancelButtonText: "انصراف",
-            showCancelButton: true,
-        }).then((result) => {
+      icon: <FiBookOpen />,
 
-            if (result.isConfirmed) {
-                navigate("/login");
-            }
+      color: '#00b4d8',
 
-        });
+      path: '/classified-exam',
+    },
 
-        return;
-    }
+    {
+      id: 2,
 
-    //------------------------------------
+      title: 'آزمون شبیه‌ساز آزمون اصلی',
 
-    const expireDate =
-        subscription?.expire
+      subtitle: '۳۰ سوال • ۲۰ دقیقه • قبولی با ۲۷ پاسخ صحیح',
 
-            ? new Date(
-                subscription.expire
-            ).toLocaleDateString("fa-IR")
+      icon: <FiClipboard />,
 
-            : "-";
+      color: '#ef476f',
 
-    //------------------------------------
+      path: '/real-exam',
+    },
 
-    const cards = [
+    {
+      id: 3,
 
-        
-        {
+      title: 'آزمون سوالات نشان شده',
 
-            id: 2,
+      subtitle: 'فقط از سوالاتی که قبلاً ذخیره کرده‌اید',
 
-            title: "آزمون شبیه‌ساز آزمون اصلی",
+      icon: <FiStar />,
 
-            subtitle:
-                "۳۰ سوال • ۲۰ دقیقه • قبولی با ۲۷ پاسخ صحیح",
+      color: '#ffb703',
 
-            icon: <FiClipboard />,
+      path: '/bookmark-exam',
+    },
 
-            color: "#ef476f",
+    {
+      id: 4,
 
-            path: "/real-exam",
+      title: 'نتایج آزمون‌ها',
 
-        },
+      subtitle: 'کارنامه، آزمون مجدد و آزمون اشتباهات من',
 
-        {
+      icon: <FiBarChart2 />,
 
-            id: 3,
+      color: '#06d6a0',
 
-            title: "آزمون سوالات نشان شده",
+      path: '/results',
+    },
+  ];
 
-            subtitle:
-                "فقط از سوالاتی که قبلاً ذخیره کرده‌اید",
-
-            icon: <FiStar />,
-
-            color: "#ffb703",
-
-            path: "/bookmark-exam",
-
-        },
-
-        {
-
-            id: 4,
-
-            title: "نتایج آزمون‌ها",
-
-            subtitle:
-                "کارنامه، آزمون مجدد و آزمون اشتباهات من",
-
-            icon: <FiBarChart2 />,
-
-            color: "#06d6a0",
-
-            path: "/results",
-
-        },
-
-    ];
-
-    //------------------------------------
-
-    return (
-
-        <div className="home-page">
-
-            <Helmet>
-
-                <title>
-
-                    خانه | همیار آموزش
-
-                </title>
-
-            </Helmet>
-
-            {/* کارت خوش آمدگویی */}
-<div className="welcome-card">
-
-
-<div className="plan-box">
-
-⭐ اشتراک فعال: 
-
-<strong className="mx-1">
-
-{
-subscription?.plan ||
-"ندارد"
-}
-
-</strong>
-
-
-
-<br />
-
-
-{
-!subscription?.plan ?
-
-
-<button
-
-className="primary-btn mt-2"
-
-onClick={()=>
-navigate("/subscription")
-}
-
->
-
-خرید اشتراک
-
-</button>
-
-
-:
-
-
-<div>
-
-📅 تا تاریخ
-
-
-<strong>
-
-{expireDate}
-
-</strong>
-
-
-</div>
-
-
-}
-
-</div>
-<div
-    className="user-info"
-    onClick={() => navigate("/profile")}
-    role="button"
-    tabIndex={0}
->
-    <h2>
-        سلام {user.username}
-    </h2>
-</div>
-
-<div className="wallet-box">
-
-
-💰  موجودی کیف پول: 
-
-
-
-<strong className="mx-1">
-
-{
-walletBalance.toLocaleString()
-}
-
-</strong>
-
-
-<br />
-
-
-<button
-
-className="primary-btn mt-2"
-
-onClick={()=>
-navigate("/wallet")
-}
-
->
-
-افزایش موجودی
-
-</button>
-
-
-
-</div>
-
-
-
-
-
-
-</div>
-
-
-            {/* هدر صفحه */}
-
-            <div className="glass-card px-3">
-
-               
-
-                   
-                  
-
-                
-
-           
-                        {/* کارت ها */}
-
-            <div className="home-section  p-3">
-
-                {
-
-                    cards.map(card => (
-
-                        <div
-
-                            key={card.id}
-
-                            className="home-card"
-
-                            onClick={() =>
-
-                                navigate(card.path)
-
-                            }
-
-                        >
-
-                            <div
-
-                                className="card-icon"
-
-                                style={{
-
-                                    background: card.color,
-
-                                }}
-
-                            >
-
-                                {card.icon}
-
-                            </div>
-
-                            <div className="card-body mt-2">
-
-                                <h2>
-
-                                    {card.title}
-
-                                </h2>
-
-                                <p>
-
-                                    {card.subtitle}
-
-                                </p>
-
-                            </div>
-
-                            <div className="card-arrow">
-
-                                <FiArrowLeft />
-
-                            </div>
-
-                        </div>
-
-                    ))
-
-                }
-
+  //------------------------------------
+
+  return (
+    <div className="home-page">
+      <Helmet>
+        <title>خانه | همیار رانندگی</title>
+      </Helmet>
+
+      {/* کارت خوش آمدگویی */}
+      <div className="welcome-card">
+         <button className='secondary-btn'>
+        دانلود اپلیکشن
+        </button>
+       
+        <div className="user-info" onClick={() => navigate('/profile')} role="button" tabIndex={0}>
+          <h2>سلام {user.username}</h2>
+        </div>
+
+         <div className="plan-box">
+          
+          
+          {!subscription?.plan ? (
+            <button className="primary-btn mt-2" onClick={() => navigate('/subscription')}>
+              خرید اشتراک
+            </button>
+          ) : (
+         
+          <strong className="mx-1">⭐ اشتراک فعال دارید</strong>
+          )}
+        </div>
+      </div>
+
+      {/* هدر صفحه */}
+
+      <div className="welcome-card px-3">
+        {/* کارت ها */}
+
+        <div className="home-grid  p-3">
+          {cards.map((card) => (
+            <div key={card.id} className="home-card" onClick={() => navigate(card.path)}>
+              <div
+                className="card-icon"
+                style={{
+                  background: card.color,
+                }}
+              >
+                {card.icon}
+              </div>
+
+              <div className="card-body mt-2">
+                <h2>{card.title}</h2>
+
+                <p>{card.subtitle}</p>
+              </div>
+
+              <div className="card-arrow">
+                <FiArrowLeft />
+              </div>
             </div>
-</div>
-            {/* راهنمای استفاده
+          ))}
+        </div>
+      </div>
+      {/* راهنمای استفاده
 
             <div className="glass-card home-guide">
 
@@ -514,9 +327,6 @@ navigate("/wallet")
                 </div>
 
             </div> */}
-
-        </div>
-
-    );
-
+    </div>
+  );
 }

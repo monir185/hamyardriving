@@ -14,7 +14,7 @@ export default function useProfile() {
         logout,
 
     } = useContext(AuthContext);
-console.log(user)
+
     //--------------------------------------------------
 
     const handleLogout = async () => {

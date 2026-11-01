@@ -1,426 +1,326 @@
-
 /* ==================================================
    Question Pagination
 ================================================== */
 
 .question-pagination {
+  width: min(1000, 100%);
 
-    width:min(1000,100%);
+  display: flex;
 
-    display: flex;
+  align-items: center !important;
 
-    align-items: center!important;
+  justify-content: center;
 
-    justify-content: center;
+  gap: 6px;
 
-    gap: 6px;
+  direction: ltr;
 
-    direction: ltr;
+  padding: 8px;
 
-    padding: 8px;
-
-    user-select: none;
-
+  user-select: none;
 }
-
 
 /* ==================================================
    Page Number
 ================================================== */
 
 .page-number {
+  width: 36px;
 
-    width: 36px;
+  height: 36px;
 
-    height: 36px;
+  min-width: 36px;
 
-    min-width: 36px;
+  padding: 0;
 
-    padding: 0;
+  display: flex;
 
-    display: flex;
+  align-items: center;
 
-    align-items: center;
+  justify-content: center;
 
-    justify-content: center;
+  border-radius: $radius;
 
-    border-radius: 10px;
+  border: 1px solid rgba(0, 114, 255, 0.15);
 
-    border: 1px solid rgba(0, 114, 255, .15);
+  background: rgba(255, 255, 255, 0.8);
 
-    background: rgba(255, 255, 255, .8);
+  color: #475569;
 
-    color: #475569;
+  font-family: inherit;
 
-    font-family: inherit;
+  font-size: 13px;
 
-    font-size: 13px;
+  font-weight: 700;
 
-    font-weight: 700;
+  cursor: pointer;
 
-    cursor: pointer;
-
-    transition:
-        .2s ease;
-
+  transition: 0.2s ease;
 }
-
 
 /* ==================================================
    Hover
 ================================================== */
 
 .page-number:hover {
+  background: #eef7ff;
 
-
-    background: #eef7ff;
-
-    border-color: #0083ff;
-      transform:
-        scale(1.05);
-
+  border-color: #0083ff;
+  transform: scale(1.05);
 }
-
 
 /* ==================================================
    Active
 ================================================== */
 
 .page-number.active {
+  color: #fff;
 
-    color: #fff;
+  border-color: #0072ff;
 
-    border-color:  #0072ff;
+  background: linear-gradient(135deg, #00c6ff, #0072ff);
 
-    background:
-        linear-gradient(
-            135deg,
-            #00c6ff,
-            #0072ff
-        );
+  box-shadow: 0 5px 14px rgba(0, 114, 255, 0.3);
 
-    box-shadow:
-        0 5px 14px
-        rgba(0, 114, 255, .3);
-
-    transform:
-        scale(1.08);
-
+  transform: scale(1.08);
 }
-
 
 /* ==================================================
    Unanswered
 ================================================== */
 
 .page-number.unanswered {
+  background: rgba(255, 255, 255, 0.8);
 
-    background:
-        rgba(255, 255, 255, .8);
-
-    color: #64748b;
-
+  color: #64748b;
 }
-
 
 /* ==================================================
    Correct
 ================================================== */
 
 .page-number.correct {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
 
-    background:
-        linear-gradient(
-            135deg,
-            #22c55e,
-            #16a34a
-        );
+  color: #fff;
 
-    color: #fff;
-
-    border-color: transparent;
-
+  border-color: transparent;
 }
-
 
 /* ==================================================
    Wrong
 ================================================== */
 
 .page-number.wrong {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
 
-    background:
-        linear-gradient(
-            135deg,
-            #ef4444,
-            #dc2626
-        );
+  color: #fff;
 
-    color: #fff;
-
-    border-color: transparent;
-
+  border-color: transparent;
 }
-
 
 /* ==================================================
    Dots
 ================================================== */
 
 .pagination-dots {
+  width: 22px;
 
-    width: 22px;
+  height: 36px;
 
-    height: 36px;
+  display: flex;
 
-    display: flex;
+  align-items: center;
 
-    align-items: center;
+  justify-content: center;
 
-    justify-content: center;
+  color: #64748b;
 
-    color: #64748b;
+  font-size: 14px;
 
-    font-size: 14px;
-
-    font-weight: 700;
-
+  font-weight: 700;
 }
-
 
 /* ==================================================
    Previous / Next
 ================================================== */
 
 .pagination-btn {
+  width: 38px;
 
-    width: 38px;
+  height: 38px;
 
-    height: 38px;
+  min-width: 38px;
 
-    min-width: 38px;
+  padding: 0;
 
-    padding: 0;
+  display: flex;
 
-    display: flex;
+  align-items: center;
 
-    align-items: center;
+  justify-content: center;
 
-    justify-content: center;
+  border: none;
 
-    border: none;
+  border-radius: $radius;
 
-    border-radius: 11px;
+  color: #fff;
 
-    color: #fff;
+  background: linear-gradient(135deg, #00c6ff, #0072ff);
 
-    background:
-        linear-gradient(
-            135deg,
-            #00c6ff,
-            #0072ff
-        );
+  font-family: inherit;
 
-    font-family: inherit;
+  font-size: 16px;
 
-    font-size: 16px;
+  font-weight: 700;
 
-    font-weight: 700;
+  cursor: pointer;
 
-    cursor: pointer;
+  box-shadow: 0 5px 14px rgba(0, 114, 255, 0.25);
 
-    box-shadow:
-        0 5px 14px
-        rgba(0, 114, 255, .25);
-
-    transition:
-        .2s ease;
-
+  transition: 0.2s ease;
 }
-
 
 /* ==================================================
    Button Hover
 ================================================== */
 
 .pagination-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
 
-    transform:
-        translateY(-2px);
-
-    box-shadow:
-        0 8px 18px
-        rgba(0, 114, 255, .35);
-
+  box-shadow: 0 8px 18px rgba(0, 114, 255, 0.35);
 }
-
 
 /* ==================================================
    Disabled
 ================================================== */
 
 .pagination-btn:disabled {
+  opacity: 0.35;
 
-    opacity: .35;
+  cursor: not-allowed;
 
-    cursor: not-allowed;
-
-    box-shadow: none;
-
+  box-shadow: none;
 }
-
 
 /* ==================================================
    Mobile
 ================================================== */
 
 @media (max-width: 768px) {
+  .question-pagination {
+    gap: 4px;
 
-    .question-pagination {
+    padding: 6px 2px;
+  }
 
-        gap: 4px;
+  .page-number {
+    width: 32px;
 
-        padding: 6px 2px;
+    height: 32px;
 
-    }
+    min-width: 32px;
 
-    .page-number {
+    border-radius: $radius;
 
-        width: 32px;
+    font-size: 11px;
+  }
 
-        height: 32px;
+  .pagination-btn {
+    width: 34px;
 
-        min-width: 32px;
+    height: 34px;
 
-        border-radius: 9px;
+    min-width: 34px;
 
-        font-size: 11px;
+    border-radius: $radius;
 
-    }
+    font-size: 14px;
+  }
 
-    .pagination-btn {
+  .pagination-dots {
+    width: 16px;
 
-        width: 34px;
+    height: 32px;
 
-        height: 34px;
-
-        min-width: 34px;
-
-        border-radius: 9px;
-
-        font-size: 14px;
-
-    }
-
-    .pagination-dots {
-
-        width: 16px;
-
-        height: 32px;
-
-        font-size: 12px;
-
-    }
-
+    font-size: 12px;
+  }
 }
-
 
 /* ==================================================
    Small Mobile
 ================================================== */
 
 @media (max-width: 480px) {
+  .question-pagination {
+    gap: 3px;
+  }
 
-    .question-pagination {
+  .page-number {
+    width: 29px;
 
-        gap: 3px;
+    height: 29px;
 
-    }
+    min-width: 29px;
 
-    .page-number {
+    border-radius: $radius;
 
-        width: 29px;
+    font-size: 10px;
+  }
 
-        height: 29px;
+  .pagination-btn {
+    width: 31px;
 
-        min-width: 29px;
+    height: 31px;
 
-        border-radius: 8px;
+    min-width: 31px;
 
-        font-size: 10px;
+    border-radius: $radius;
 
-    }
+    font-size: 12px;
+  }
 
-    .pagination-btn {
+  .pagination-dots {
+    width: 13px;
 
-        width: 31px;
+    height: 29px;
 
-        height: 31px;
-
-        min-width: 31px;
-
-        border-radius: 8px;
-
-        font-size: 12px;
-
-    }
-
-    .pagination-dots {
-
-        width: 13px;
-
-        height: 29px;
-
-        font-size: 10px;
-
-    }
-
+    font-size: 10px;
+  }
 }
-
 
 /* ==================================================
    Very Small Screens
 ================================================== */
 
 @media (max-width: 360px) {
+  .question-pagination {
+    gap: 2px;
+  }
 
-    .question-pagination {
+  .page-number {
+    width: 27px;
 
-        gap: 2px;
+    height: 27px;
 
-    }
+    min-width: 27px;
 
-    .page-number {
+    font-size: 9px;
+  }
 
-        width: 27px;
+  .pagination-btn {
+    width: 29px;
 
-        height: 27px;
+    height: 29px;
 
-        min-width: 27px;
+    min-width: 29px;
 
-        font-size: 9px;
+    font-size: 11px;
+  }
 
-    }
+  .pagination-dots {
+    width: 10px;
 
-    .pagination-btn {
-
-        width: 29px;
-
-        height: 29px;
-
-        min-width: 29px;
-
-        font-size: 11px;
-
-    }
-
-    .pagination-dots {
-
-        width: 10px;
-
-        font-size: 9px;
-
-    }
-
+    font-size: 9px;
+  }
 }
-
