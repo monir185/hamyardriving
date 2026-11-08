@@ -1003,10 +1003,18 @@ const retryWrongQuestions = () => {
         return;
     }
 
+    // اگر همین الان در آزمونِ نادرست‌ها هستیم، مسیر عوض نمی‌شود؛ پس reload
+    // می‌کنیم تا سوال‌های نادرستِ جدید از sessionStorage دوباره بارگذاری شوند.
+    if (examType === "retry-live") {
+
+        window.location.reload();
+
+        return;
+    }
+
     navigate("/retry-wrong");
 
 };
-
 //==========================
 // خروج
 //==========================

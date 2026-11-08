@@ -79,7 +79,7 @@ export default function ExamHeader({
         {badge && <span className="exam-header-badge">{badge}</span>}
 
         {parts.length > 0 && (
-          <strong className="exam-header-title">
+          <span className="exam-header-title">
             {parts.map((part, index) => (
               <span key={part}>
                 {index > 0 && <span className="divider"> | </span>}
@@ -87,12 +87,12 @@ export default function ExamHeader({
                 {part}
               </span>
             ))}
-          </strong>
+          </span>
         )}
       </div>
 
       <div className="exam-progress">
-        امتیاز: {'  '}
+       <span>امتیاز: {'  '}</span> 
         <div
           className="progress-bar"
           role="progressbar"

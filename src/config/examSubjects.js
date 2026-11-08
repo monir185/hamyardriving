@@ -1,3 +1,5 @@
+import { getMediaUrl } from '../utils/media';
+
 // مسیرهای صفحه‌های عمومی در فرانت (نه slug درس در بک‌اند)
 //
 //  /classified-exam                       ← لیست درس‌های پایه‌ی آیین نامه
@@ -11,3 +13,28 @@ export const REAL_SUBJECT_SLUG = 'real-exam';
 
 export const CLASSIFIED_PATH = `/${CLASSIFIED_SUBJECT_SLUG}`;
 export const REAL_PATH = `/${REAL_SUBJECT_SLUG}`;
+
+// تصویر هر درس (آیین نامه) در پوشه‌ی media/subject سرور؛ نام فایل = slug درس
+// مثال: media/subject/traffic-signs.png
+export const SUBJECT_IMAGE_DIR = '/media/subject';
+export const SUBJECT_IMAGE_EXT = 'png';
+
+// تصویر هر فصل در پوشه‌ی media/chapter؛ نام فایل = slug فصل (مثال: media/chapter/reg-speed.png)
+export const CHAPTER_IMAGE_DIR = '/media/chapter';
+export const CHAPTER_IMAGE_EXT = 'png';
+
+// اگر برای درس از پنل ادمین عکس ثبت شده باشد همان؛ وگرنه عکس پوشه‌ی media/subject
+export const getSubjectImageUrl = (subject) => {
+  if (subject?.image) return getMediaUrl(subject.image);
+
+  return getMediaUrl(`${SUBJECT_IMAGE_DIR}/${subject?.slug}.${SUBJECT_IMAGE_EXT}`);
+};
+
+// عکس فصل: اگر در پنل ادمین (فیلد image) ثبت شده همان؛ وگرنه عکس پوشه‌ی media/chapter بر اساس slug
+export const getChapterImageUrl = (chapter) => {
+  if (chapter?.image) return getMediaUrl(chapter.image);
+
+  if (!chapter?.slug) return null;
+
+  return getMediaUrl(`${CHAPTER_IMAGE_DIR}/${chapter.slug}.${CHAPTER_IMAGE_EXT}`);
+};

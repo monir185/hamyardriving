@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-
-import { FiArrowLeft } from 'react-icons/fi';
+import { useParams } from 'react-router-dom';
 
 import { getGrade, getSlugSubjects } from '../../../api/examApi';
 import { CLASSIFIED_PATH } from '../../../config/examSubjects';
 import LoadError from '../../../components/common/LoadError';
 import Loading from '../../../components/common/Loading';
+import { ExamCard } from '../../../components/ExamListShell';
 import NotFound from '../../../pages/NotFound';
 
 import GuestHeader from '../components/GuestHeader';
@@ -69,7 +68,7 @@ export default function Grade() {
       {/* منوی بالا فقط برای کاربر وارد‌نشده */}
       <GuestHeader />
 
-      <main className="real-list-pageglassGard my-4">
+      <main className="exam-list-page my-4">
         <SeoHead
           entity={entity}
           path={path}
@@ -92,18 +91,12 @@ export default function Grade() {
 
         <div className="exam-grid glass-card">
           {subjects.map((subject) => (
-            <div key={subject.id} className="exam-card">
-              <div className="card-top">
-                <h3>{subject.title}</h3>
-
-                <Link to={`${CLASSIFIED_PATH}/${subject.slug}`} className="start-btn">
-                  <FiArrowLeft />
-                  مشاهده آزمون‌ها
-                </Link>
-              </div>
-            </div>
+            <ExamCard
+              key={subject.id}
+              title={subject.title}
+              to={`${CLASSIFIED_PATH}/${subject.slug}`}
+            />
           ))}
-
         </div>
 
         {entity?.intro && (

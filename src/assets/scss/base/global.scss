@@ -1,4 +1,5 @@
 @use '../layout/media' as *;
+@use '../abstracts/variables' as *;
 
 /* ==================================================
    Fonts
@@ -41,6 +42,30 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   width: 100%;
+}
+
+/* ==================================================
+   مقیاس رابط کاربری (معادل زوم مرورگر)
+   --ui-scale : همه‌ی مقدارهای px پروژه در این ضریب ضرب می‌شوند
+                (postcss-ui-scale.cjs هنگام بیلد این کار را می‌کند)
+   ۱     ← موبایل، تبلت و لپ‌تاپ‌ها (بدون تغییر)
+   ۰٫۷۵  ← عرض ۱۶۰۰px و بیشتر (مثلاً 1920×1080) ≈ زوم ۷۵٪ مرورگر
+   برای کوچک‌تر/بزرگ‌تر کردن فقط همین عدد را عوض کنید.
+================================================== */
+
+:root {
+  --ui-scale: 0.7;
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --ui-scale: 0.7;
+  }
+
+  /* فونت پایه (rem) هم هم‌مقیاس: ~14px در 1600، ~15px در 1920 */
+  html {
+    font-size: clamp(13px, 0.3vw + 9.2px, 15px);
+  }
 }
 
 /* ==================================================
@@ -89,20 +114,20 @@ h6 {
 }
 
 h1 {
-  font-size: clamp(1.6rem, 1.4rem + 0.5vw, 2rem);
+  font-size: clamp(1.2rem, 1.2rem + 0.5vw, 1.2rem);
 }
 
 h2 {
-  font-size: clamp(1.4rem, 1.25rem + 0.4vw, 1.7rem);
+  font-size: clamp(1.4rem, 1rem + 0.4vw, 1.4rem);
 }
 
 h3 {
-  font-size: clamp(1.15rem, 1.05rem + 0.3vw, 1.4rem);
+  font-size: clamp(1.15rem, 0.8rem + 0.3vw, 1.15rem);
 }
 
 h4,
 h5 {
-  font-size: clamp(1.05rem, 1rem + 0.2vw, 1.2rem);
+  font-size: clamp(1.05rem, 0.7rem + 0.2vw, 1.2rem);
 }
 
 h6 {
@@ -122,7 +147,7 @@ p {
 small {
   color: $text-light;
 
-  font-size: clamp(0.8rem, 0.78rem + 0.1vw, 0.85rem);
+  font-size: clamp(0.7rem, 0.70rem + 0.1vw, 0.80rem);
 }
 
 strong,
@@ -175,7 +200,7 @@ img {
 :root {
   --glass-max: 1200px;
   --glass-gutter: 2%;
-  --glass-offset: 150px;
+  --glass-offset: 250px;
 
   /* ارتفاع استاندارد فیلدها و دکمه‌ها؛ هم با عرض و هم با ارتفاع صفحه رشد می‌کند.
      ~42px روی موبایل، ~46px روی 1366x768، ~52px روی 1920x1080، سقف 58px */
@@ -185,7 +210,8 @@ img {
 
 @media (min-width: 1600px) {
   :root {
-    --glass-max: 1400px;
+    /* × ضریب 0.75 ≈ 1275px روی صفحه */
+    --glass-max: 1700px;
   }
 }
 
@@ -234,15 +260,13 @@ img {
   h1 {
     margin: 0;
 
-    font-size: clamp(1.25rem, 0.9rem + 1vw, 2rem);
 
     overflow-wrap: anywhere;
   }
 
   p {
-    margin: 0;
-
-    max-width: 100%;
+    margin: 0 10px;
+font-size: 18px;
   }
 
   > *:last-child {
@@ -255,6 +279,9 @@ img {
 ================================================== */
 
 .glass-card {
+  p{
+    font-size: 18px;
+  }
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
 
@@ -279,12 +306,10 @@ img {
   &::-webkit-scrollbar-thumb:hover {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.3));
   }
-
   width: min(var(--glass-max), calc(100% - var(--glass-gutter)));
 
   margin: clamp(8px, 1.2vw, 20px) auto;
 
-  padding: clamp(12px, 1.4vw, 24px);
 
   border-radius: $radius !important;
 
@@ -305,8 +330,8 @@ img {
   }
 
   /* vh روی موبایل با نوار آدرس جابه‌جا می‌شود؛ dvh ارتفاع واقعی را می‌دهد */
-  max-height: calc(100vh - var(--glass-offset));
-  max-height: calc(100dvh - var(--glass-offset));
+  max-height: calc(90vh - var(--glass-offset));
+  max-height: calc(90dvh - var(--glass-offset));
 
   overflow-x: hidden;
   overflow-y: auto;
@@ -448,7 +473,8 @@ button {
   padding: 10px 20px;
 
   margin: 10px;
-
+font-size: 18px;
+font-weight: 500;
   border-radius: $radius;
 
   border: 1px solid #4f46e5;

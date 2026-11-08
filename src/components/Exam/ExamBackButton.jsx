@@ -56,12 +56,12 @@ export default function ExamBackButton({ confirmLeave = false, examType }) {
   return (
     <button
       type="button"
-      className="primary-btn mx-auto"
+      className="exam-back-button"
       aria-label="بازگشت"
       title="بازگشت"
       onClick={handleClick}
     >
-     بازگشت
+      <FiArrowLeft/>
     </button>
   );
 }

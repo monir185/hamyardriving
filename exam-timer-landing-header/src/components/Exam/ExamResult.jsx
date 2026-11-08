@@ -20,13 +20,16 @@ export default function ExamResult({
 
   const wrongCount = answers.filter((a) => a && !a.isCorrect).length;
 
-  // آزمون «مجدد از پاسخ‌های نادرست» طبق طراحی محصول ذخیره نمی‌شود، پس هم
-  // دکمه‌ی «آزمون از پاسخ‌های نادرست» و هم دکمه‌ی «ذخیره نتیجه» برایش نمایش
-  // داده نمی‌شوند (وگرنه کاربر انتظار ذخیره شدن نتیجه را دارد که اتفاق نمی‌افتد).
+  // آزمون «مجدد از پاسخ‌های نادرست» طبق طراحی محصول ذخیره نمی‌شود، پس
+  // دکمه‌ی «ذخیره نتیجه» برایش نمایش داده نمی‌شود.
   const isRetryLive = examType === 'retry-live';
 
-  const canRetryWrong = !isRetryLive && wrongCount > 0;
+  // در هر دو حالت آزمون از نادرست‌ها (retry و retry-live) به‌جای «آزمون مجدد»
+  // دکمه‌ی «آزمون از پاسخ‌های نادرست» نمایش داده می‌شود.
+  const isRetryMode = examType === 'retry' || examType === 'retry-live';
 
+  const canRetryWrong = wrongCount > 0;
+console.log("examType:",examType)
   return (
     <div id="resultPage" className="glass-card exam-result">
       <div className="result-header">
@@ -157,22 +160,26 @@ export default function ExamResult({
       )}
 
       <div className="result-buttons mb-5">
-        {user && !isRetryLive && (
-          <button className="primary-btn" onClick={saveResult}>
-            💾 ذخیره نتیجه
-          </button>
-        )}
+  {user && !isRetryLive && (
+    <button className="primary-btn" onClick={saveResult}>
+      💾 ذخیره نتیجه
+    </button>
+  )}
 
-        <button className="secondary-btn" onClick={retryExam}>
-          🔄 آزمون مجدد
-        </button>
+  {/* آزمون عادی: دکمه‌ی «آزمون مجدد» */}
+  {!isRetryMode && (
+    <button className="secondary-btn" onClick={retryExam}>
+      🔄 آزمون مجدد
+    </button>
+  )}
 
-        {canRetryWrong && (
-          <button className="danger-btn" onClick={retryWrongQuestions}>
-            آزمون از پاسخ های نادرست
-          </button>
-        )}
-      </div>
+  {/* آزمون از نادرست‌ها (retry و retry-live): فقط این دکمه */}
+  {canRetryWrong && (
+    <button className="danger-btn" onClick={retryWrongQuestions}>
+      آزمون از پاسخ‌های نادرست
+    </button>
+  )}
+</div>
     </div>
   );
 }

@@ -7,6 +7,7 @@ export default function CustomSelect({
     onChange,
     options = [],
     placeholder = "انتخاب کنید",
+    disabled = false,
 }) {
 
     const [open, setOpen] = useState(false);
@@ -58,13 +59,14 @@ export default function CustomSelect({
     return (
 
         <div
-            className={`custom-select ${open ? "open" : ""}`}
+            className={`custom-select ${open ? "open" : ""} ${disabled ? "disabled" : ""}`}
             ref={wrapperRef}
         >
 
             <button
                 type="button"
                 className="custom-select-trigger"
+                disabled={disabled}
                 onClick={() => setOpen(prev => !prev)}
             >
 
@@ -82,7 +84,7 @@ export default function CustomSelect({
             </button>
 
 
-            {open && (
+            {open && !disabled && (
 
                 <div className="custom-select-menu">
 

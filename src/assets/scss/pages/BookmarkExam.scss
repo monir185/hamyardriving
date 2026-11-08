@@ -1,0 +1,71 @@
+/* کارت فیلترها؛ overflow باید visible باشد تا منوی CustomSelect بریده نشود */
+.bookmark-filter-card {
+  flex: 0 0 auto;
+
+  max-width: 560px;
+
+  overflow: visible !important;
+}
+
+.bookmark-filter-form {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 16px;
+}
+
+.bookmark-field {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+
+  text-align: right;
+
+  label {
+    font-size: 0.95rem;
+
+    font-weight: 700;
+  }
+
+  .custom-select,
+  .custom-select-trigger {
+    font-size: 14px;
+  }
+
+  .custom-select-option {
+    font-size: 13px;
+  }
+}
+
+.bookmark-error {
+  color: #ef4444;
+}
+
+.bookmark-count {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  font-weight: 700;
+
+  svg {
+    font-size: 1.2rem;
+  }
+}
+
+.bookmark-start-btn {
+  width: fit-content;
+
+  justify-content: center;
+
+  background: linear-gradient(135deg, #1b84ff, #00b4ff);
+
+  text-decoration: none;
+}

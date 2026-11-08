@@ -1019,7 +1019,10 @@ const retryWrongQuestions = () => {
 
         return;
     }
-
+if (examType === "retry-live") {
+    window.location.reload();
+    return;
+}
     navigate("/retry-wrong");
 
 };
@@ -1043,7 +1046,7 @@ const hasStarted =
     (examType === "real" || answers.some(Boolean));
 
 // آزمون از نتایج جستجو: دکمه‌ی بازگشت به صفحه‌ی جستجو (نتیجه‌ها همان‌جا می‌مانند)
-const backButton = examType === "search" ? <ExamBackButton /> : null;
+const backButton =  <ExamBackButton /> ;
 
 if (loading) {
 
@@ -1188,6 +1191,7 @@ return (
                         onChange={goToQuestion}
 
                     />}
+        <div className="w-100 text-center"> {backButton}</div>
 
                 </>
 
@@ -1233,7 +1237,6 @@ return (
             )
 
         }
-        <span className="w-100 text-center"> {backButton}</span>
   
     </div>
 

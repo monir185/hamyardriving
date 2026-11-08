@@ -1,0 +1,68 @@
+/* ==================================================
+   SweetAlert2 (Swal.fire) - نسخه‌ی کوچک‌تر
+   - همه‌ی اندازه‌ها با rem/em هستند و با فونت پایه‌ی سایت (ریسپانسیو) مقیاس می‌شوند
+   - برای کوچک‌تر/بزرگ‌تر کردن همه‌چیز فقط font-size پاپ‌آپ را عوض کنید
+   - toast (مثل «نتیجه حذف شد») با :not(.swal2-toast) دست نمی‌خورد
+================================================== */
+
+.swal2-popup {
+  font-size: 1rem;
+}
+
+/* پنجره */
+.swal2-popup:not(.swal2-toast) {
+  width: 24em; /* پیش‌فرض 32em */
+
+  padding: 0 0 1em;
+
+  border-radius: 12px;
+}
+
+/* آیکن (همه‌ی اجزای داخلش em هستند، پس با font-size کوچک می‌شود) */
+.swal2-popup:not(.swal2-toast) .swal2-icon {
+  font-size: 0.75em; /* پیش‌فرض 1em ← آیکن ~56px به‌جای 75px */
+
+  margin: 1.6em auto 0.4em;
+}
+
+/* عنوان */
+.swal2-popup:not(.swal2-toast) .swal2-title {
+  padding: 0.5em 1em 0;
+
+  font-size: 1.4em; /* پیش‌فرض 1.875em */
+
+  line-height: 1.7;
+}
+
+/* متن */
+.swal2-popup:not(.swal2-toast) .swal2-html-container {
+  margin: 0;
+
+  padding: 0.6em 1.4em 0.2em;
+
+  font-size: 0.95em; /* پیش‌فرض 1.125em */
+
+  line-height: 1.9;
+}
+
+/* دکمه‌ها */
+.swal2-popup:not(.swal2-toast) .swal2-actions {
+  gap: 0.5em;
+
+  margin: 1em auto 0;
+}
+
+.swal2-popup:not(.swal2-toast) .swal2-styled {
+  margin: 0;
+
+  padding: 0.45em 1.3em;
+
+  border-radius: 8px;
+
+  font-size: 0.9em;
+}
+
+/* toast: فقط کمی جمع‌وجورتر */
+.swal2-popup.swal2-toast {
+  font-size: 0.9rem;
+}

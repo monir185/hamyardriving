@@ -16,3 +16,9 @@ export const APP_TYPE = (import.meta.env.VITE_APP_TYPE || 'driving').trim();
 
 // در اپ رانندگی پایه‌ی تحصیلی معنی ندارد
 export const SHOW_GRADE = APP_TYPE !== 'driving';
+// صفحه‌ی دانلود کتاب آیین نامه (سئو: «دانلود کتاب آیین نامه»، «دانلود رایگان کتاب آیین نامه»)
+export const BOOK_PATH = '/download-ayin-name-book';
+
+// فایل PDF را در public/books/ بگذارید (نام فایل باید با این مسیر یکی باشد).
+// می‌توان با VITE_BOOK_PDF_URL آدرس دیگری (مثلاً CDN) داد.
+export const BOOK_PDF_URL = (import.meta.env.VITE_BOOK_PDF_URL || '/books/ayin-name-ranandegi.pdf').trim();

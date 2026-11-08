@@ -99,7 +99,7 @@ export default function ExamResult({
   // دکمه‌ی «آزمون از پاسخ‌های نادرست» و هم دکمه‌ی «ذخیره نتیجه» برایش نمایش
   // داده نمی‌شوند (وگرنه کاربر انتظار ذخیره شدن نتیجه را دارد که اتفاق نمی‌افتد).
   const isRetryLive = examType === 'retry-live';
-
+const isRetryMode = examType === 'retry' || examType === 'retry-live';
   const canRetryWrong = !isRetryLive && wrongCount > 0;
 
   const filters = [

@@ -103,8 +103,9 @@
 }
 
 .exam-progress > span {
-  font-weight: 800;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
+  font-size: 18px;
 }
 
 @keyframes progress-flow {
@@ -151,7 +152,7 @@
 }
 
 .exam-header-title {
-  font-size: 15px;
+  font-size: 20px;
   line-height: 1.9;
 }
 

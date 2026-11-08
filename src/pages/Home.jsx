@@ -103,7 +103,7 @@ export default function Home() {
 
       title: 'آزمون شبیه‌ساز آزمون اصلی',
 
-      subtitle: '۳۰ سوال • ۲۰ دقیقه • قبولی با ۲۷ پاسخ صحیح',
+      subtitle: '۳۰ سوال، ۲۰ دقیقه،  قبولی با ۲۷ پاسخ صحیح',
 
       icon: <FiClipboard />,
 
@@ -175,7 +175,7 @@ export default function Home() {
 
       {/* هدر صفحه */}
 
-      <div className="welcome-card px-3">
+      <div className="glass-card px-3">
         {/* کارت ها */}
 
         <div className="home-grid  p-3">
@@ -196,9 +196,7 @@ export default function Home() {
                 <p>{card.subtitle}</p>
               </div>
 
-              <div className="card-arrow">
-                <FiArrowLeft />
-              </div>
+            
             </div>
           ))}
         </div>

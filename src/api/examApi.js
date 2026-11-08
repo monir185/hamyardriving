@@ -143,4 +143,7 @@ export const searchExam = (query) =>
       q: query,
     },
   });
-    export const getResultQuestions = (resultId) => api.get(`exam-results/${resultId}/questions/`);
+export const getResultQuestions = (resultId) => api.get(`exam-results/${resultId}/questions/`);
+
+export const startPayment = (amount) => api.post('auth/payment/start/', { amount });
+export const getPayment = (paymentId) => api.get(`auth/payment/${paymentId}/`);

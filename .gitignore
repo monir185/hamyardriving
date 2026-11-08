@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Large/public files that should not be in git
+public/books/*.pdf
+
+# Env files with real values
+.env
+.env.production
+.env.*.local
