@@ -3,16 +3,22 @@ import { useNavigate } from 'react-router-dom';
 import { FiClock } from 'react-icons/fi';
 
 import { getRealExams } from '../api/examApi';
-import ExamListShell, { ExamAction, ExamCard, faNum, useExamAccess } from '../components/ExamListShell';
+import ExamListShell, {
+  ExamCard,
+  faNum,
+  useExamAccess,
+  useExamAction,
+} from '../components/ExamListShell';
 
 /**
  * آزمون شبیه‌ساز آزمون اصلی.
  * همه‌ی سؤال‌های پایه به ترتیب id، ۳۰ تا ۳۰ تا: آزمون ۱ = سؤال‌های ۱ تا ۳۰، آزمون ۲ = ۳۱ تا ۶۰ و ...
  * بدون توجه به درس و فصل. فقط آزمون شماره ۱ رایگان است.
  */
-export default function RealExamList({ pageTitle, description, isPublic = false, children }) {
+export default function RealExamList({ pageTitle, description, isPublic = false, seoContent = null, children }) {
   const navigate = useNavigate();
   const { user, hasSubscription } = useExamAccess();
+  const getAction = useExamAction({ user, hasSubscription });
 
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,6 +39,7 @@ export default function RealExamList({ pageTitle, description, isPublic = false,
       loading={loading}
       empty={exams.length === 0}
       footer={children}
+      seoContent={seoContent}
     >
       {exams.map((exam) => (
         <ExamCard
@@ -42,15 +49,11 @@ export default function RealExamList({ pageTitle, description, isPublic = false,
             { key: 't', icon: <FiClock />, text: '۲۰ دقیقه' },
             { key: 'q', text: `${faNum(exam.question_count)} سوال` },
           ]}
-          action={
-            <ExamAction
-              user={user}
-              hasSubscription={hasSubscription}
-              isEmpty={exam.question_count === 0}
-              isFree={exam.id === 1}
-              onStart={() => navigate(`/real-exam/${exam.id}`)}
-            />
-          }
+          act={getAction({
+            isFree: exam.id === 1,
+            isEmpty: exam.question_count === 0,
+            onStart: () => navigate(`/real-exam/${exam.id}`),
+          })}
         />
       ))}
     </ExamListShell>

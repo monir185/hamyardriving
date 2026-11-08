@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-
 import { getChapters } from '../api/examApi';
-import ExamListShell, {
-  ExamAction,
-  ExamCard,
-  OpenLink,
-  faNum,
-  useExamAccess,
-} from '../components/ExamListShell';
+import ExamBackButton from '../components/Exam/ExamBackButton';
+import ExamListShell, { ExamCard, faNum } from '../components/ExamListShell';
 import { CLASSIFIED_PATH } from '../config/examSubjects';
 import ChapterPartList from './ChapterPartList';
 
@@ -17,13 +10,17 @@ const same = (a = '', b = '') => a.split(/\s+/).join(' ').trim() === b.split(/\s
 /**
  * فصل‌های یک درس.
  *  - اگر درس فقط یک فصل هم‌نام خودش دارد ← مستقیم «آزمون شماره ۱، ۲، ...» آن فصل
- *  - فصلی که حداکثر ۳۰ سؤال دارد ← دکمه‌ی شروع آزمون
- *  - فصلی که بیشتر از ۳۰ سؤال دارد ← لینک به لیست «آزمون شماره ۱، ۲، ...»
+ *  - هر فصل یک لینک واقعی به صفحه‌ی خودش دارد (نمونه سوال‌ها + «آزمون شماره ۱، ۲، ...»)
+ *    تا گوگل همه‌ی صفحه‌های مبحثی را پیدا و ایندکس کند.
  */
-export default function SubjectChapterList({ subjectSlug, subjectTitle, description, isPublic = false, children }) {
-  const navigate = useNavigate();
-  const { user, hasSubscription } = useExamAccess();
-
+export default function SubjectChapterList({
+  subjectSlug,
+  subjectTitle,
+  description,
+  isPublic = false,
+  seoContent = null,
+  children,
+}) {
   const [chapters, setChapters] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -41,7 +38,13 @@ export default function SubjectChapterList({ subjectSlug, subjectTitle, descript
 
   const title = subjectTitle || chapters[0]?.subject_title || 'آزمون‌ها';
 
-  const back = { to: CLASSIFIED_PATH, text: '← همه‌ی درس‌ها' };
+  // دکمه‌ی برگشت مشترک (به‌جای لینک متنی «← همه‌ی درس‌ها»)
+  const footer = (
+    <>
+      {children}
+      <ExamBackButton />
+    </>
+  );
 
   // درسی که فصل آن هم‌نام خود درس است
   if (!loading && chapters.length === 1 && same(chapters[0].title, chapters[0].subject_title)) {
@@ -50,10 +53,10 @@ export default function SubjectChapterList({ subjectSlug, subjectTitle, descript
         chapter={chapters[0]}
         title={title}
         description={description}
-        back={back}
         isPublic={isPublic}
+        seoContent={seoContent}
       >
-        {children}
+        {footer}
       </ChapterPartList>
     );
   }
@@ -66,8 +69,8 @@ export default function SubjectChapterList({ subjectSlug, subjectTitle, descript
       showGuestHint
       loading={loading}
       empty={chapters.length === 0}
-      back={back}
-      footer={children}
+      footer={footer}
+      seoContent={seoContent}
     >
       {chapters.map((chapter) => {
         const count = chapter.question_count ?? 0;
@@ -84,19 +87,8 @@ export default function SubjectChapterList({ subjectSlug, subjectTitle, descript
             key={chapter.id}
             title={chapter.title}
             info={info}
-            action={
-              manyParts ? (
-                <OpenLink to={`${CLASSIFIED_PATH}/${subjectSlug}/${chapter.id}`}>مشاهده آزمون‌ها</OpenLink>
-              ) : (
-                <ExamAction
-                  user={user}
-                  hasSubscription={hasSubscription}
-                  isEmpty={count === 0}
-                  isFree={Boolean(chapter.is_free)}
-                  onStart={() => navigate(`/exam/${chapter.id}/1`)}
-                />
-              )
-            }
+            to={count > 0 ? `${CLASSIFIED_PATH}/${subjectSlug}/${chapter.id}` : undefined}
+            soon={count === 0}
           />
         );
       })}

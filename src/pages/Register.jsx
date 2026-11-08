@@ -208,7 +208,7 @@ Swal.fire({
   };
 
   return (
-    <div className="auth-page">
+    <div className="auth-page auth-page--register">
       <div className="auth-card glass-card">
         <div className="back-button" onClick={() => navigate(-1)}>
           <img src={back} alt="نمونه سوال" />

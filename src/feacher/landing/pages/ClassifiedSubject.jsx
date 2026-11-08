@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
-
+import { useContext} from 'react';
+import { AuthContext } from '../../../context/AuthContext';
 import { getSubject } from '../../../api/examApi';
 import Loading from '../../../components/common/Loading';
 import LoadError from '../../../components/common/LoadError';
@@ -14,6 +15,7 @@ import SeoHead from '../components/SeoHead';
 // /classified-exam/<slug درس> : فصل‌های درس (یا مستقیم آزمون‌های آن)
 export default function ClassifiedSubject() {
   const { subjectSlug } = useParams();
+  const { user } = useContext(AuthContext);
 
   const { status, data: subject } = useSeoEntity(getSubject, subjectSlug);
 
@@ -52,15 +54,9 @@ export default function ClassifiedSubject() {
         <SubjectChapterList
           subjectSlug={subjectSlug}
           subjectTitle={subject.title}
-          description={description}
+          description={!user && subject.intro ? subject.intro : description}
           isPublic
-        >
-          {subject.intro && (
-            <section className="glass-card">
-              <p>{subject.intro}</p>
-            </section>
-          )}
-        </SubjectChapterList>
+        />
       </main>
     </>
   );

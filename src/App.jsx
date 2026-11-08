@@ -1,9 +1,11 @@
 import { lazy, Suspense, useContext } from 'react';
 import { Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom';
 import { AuthContext } from './context/AuthContext';
-
+import { BOOK_PATH } from './config/site';
 import NoIndex from './components/NoIndex';
 import ProtectedRoute from './components/ProtectedRoute';
+const PaymentResultPage = lazy(() => import('./pages/PaymentResultPage'));
+const BookDownload = lazy(() => import('./feacher/landing/pages/BookDownload'));
 const Login = lazy(() => import('./pages/Login'));
 const Home = lazy(() => import('./pages/Home'));
 const Register = lazy(() => import('./pages/Register'));
@@ -72,6 +74,14 @@ function App() {
     <Suspense fallback={<div className="loading-page">در حال بارگذاری...</div>}>
       <Routes>
         {/* ---------- صفحات عمومی ---------- */}
+        <Route
+  path="/payment/result"
+  element={
+    <ProtectedRoute>
+      <PaymentResultPage />
+    </ProtectedRoute>
+  }
+/>
         <Route path="/" element={<HomeRedirect />} />
         <Route path="/landing" element={<Landing />} />
         <Route path="/subject/:gradeSlug/:subjectSlug" element={<OldSubjectRedirect />} />
@@ -85,14 +95,10 @@ function App() {
           <Route path="/grade/:gradeSlug" element={<GradeLanding />} />
           <Route path="/classified-exam" element={<ClassifiedLanding />} />
           <Route path="/classified-exam/:subjectSlug" element={<ClassifiedSubject />} />
+          <Route path={BOOK_PATH} element={<BookDownload />} />
           <Route
             path="/classified-exam/:subjectSlug/:chapterId"
-            element={
-              <>
-                <NoIndex />
-                <ClassifiedChapter />
-              </>
-            }
+            element={<ClassifiedChapter />}
           />
           <Route path="/real-exam" element={<RealExamLanding />} />
 

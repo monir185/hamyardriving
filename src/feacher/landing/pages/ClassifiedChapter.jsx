@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 import { getChapterById } from '../../../api/examApi';
 import Loading from '../../../components/common/Loading';
@@ -8,12 +8,15 @@ import { CLASSIFIED_PATH } from '../../../config/examSubjects';
 import ChapterPartList from '../../../pages/ChapterPartList';
 import NotFound from '../../../pages/NotFound';
 
+import ChapterSamples from '../components/ChapterSamples';
 import GuestHeader from '../components/GuestHeader';
+import SeoHead from '../components/SeoHead';
 
-// /classified-exam/<slug درس>/<id فصل> : «آزمون شماره ۱، ۲، ...» یک فصل (noindex)
+// /classified-exam/<slug درس>/<id فصل> : صفحه‌ی مبحث (قابل ایندکس)
+// عنوان/توضیح سئو از فیلدهای seo_* فصل می‌آید و اگر خالی بود از عنوان فصل ساخته می‌شود.
+// بالای صفحه «آزمون شماره ۱، ۲، ...» و پایین آن نمونه سوال‌های مبحث (متن) است.
 export default function ClassifiedChapter() {
   const { subjectSlug, chapterId } = useParams();
-  const location = useLocation();
 
   const [state, setState] = useState({ status: 'loading', chapter: null });
 
@@ -53,25 +56,44 @@ export default function ClassifiedChapter() {
 
   const isSame = chapter.title.trim() === chapter.subject_title.trim();
 
-  // لینک بازگشت: به فصل‌های همان درس (اگر فصل هم‌نام درس نبود) وگرنه به لیست درس‌ها
-  // اگر از نتایج جستجو آمده، بازگشت به همان نتایج است
-  const back =
-    location.state?.from === 'search'
-      ? { to: '/search', text: '← بازگشت به نتایج جستجو' }
-      : {
-          to: `${CLASSIFIED_PATH}/${chapter.subject_slug || subjectSlug}`,
-          text: `← ${chapter.subject_title}`,
-        };
+  const resolvedSubjectSlug = chapter.subject_slug || subjectSlug;
+
+  const path = `${CLASSIFIED_PATH}/${resolvedSubjectSlug}/${chapter.id}`;
+
+  // لینک بازگشت: به فصل‌های همان درس
+  const back = {
+    to: `${CLASSIFIED_PATH}/${resolvedSubjectSlug}`,
+    text: `← ${chapter.subject_title}`,
+  };
+
+  const heading = isSame ? chapter.title : `${chapter.subject_title} | ${chapter.title}`;
 
   return (
     <>
       <GuestHeader />
 
       <main>
+        <SeoHead
+          entity={chapter}
+          path={path}
+          fallback={{
+            title: `سوالات ${chapter.title} آیین نامه رانندگی با جواب`,
+            description: `نمونه سوال ${chapter.title} آیین نامه رانندگی پایه سوم به صورت آزمون آنلاین؛ بعد از پاسخ به هر سوال، جواب صحیح نمایش داده می‌شود.`,
+          }}
+          breadcrumb={[
+            { name: 'آزمون‌های طبقه‌بندی‌شده', path: CLASSIFIED_PATH },
+            { name: chapter.subject_title, path: `${CLASSIFIED_PATH}/${resolvedSubjectSlug}` },
+            { name: chapter.title, path },
+          ]}
+        />
+
         <ChapterPartList
           chapter={chapter}
-          title={isSame ? chapter.title : `${chapter.subject_title} | ${chapter.title}`}
+          title={heading}
+          description={`آزمون آنلاین و نمونه سوال ${chapter.title}؛ بعد از پاسخ به هر سوال، جواب صحیح نمایش داده می‌شود.`}
           back={back}
+          isPublic
+          seoContent={<ChapterSamples chapterId={chapter.id} chapterTitle={chapter.title} />}
         />
       </main>
     </>

@@ -4,7 +4,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { FiDownload, FiMenu, FiX } from 'react-icons/fi';
 
 import { CLASSIFIED_SUBJECT_SLUG, REAL_SUBJECT_SLUG } from '../../../config/examSubjects';
-import { SITE_NAME } from '../../../config/site';
+import { BOOK_PATH, SITE_NAME } from '../../../config/site';
 import { AuthContext } from '../../../context/AuthContext';
 import useInstallApp from '../../../hooks/useInstallApp';
 
@@ -93,6 +93,12 @@ export default function LandingHeader() {
             <li>
               <NavLink to={`/${REAL_SUBJECT_SLUG}`} className={linkClass} onClick={closeMenu}>
                 آزمون شبیه‌ساز
+              </NavLink>
+            </li>
+
+            <li>
+              <NavLink to={BOOK_PATH} className={linkClass} onClick={closeMenu}>
+                دانلود کتاب آیین نامه
               </NavLink>
             </li>
 

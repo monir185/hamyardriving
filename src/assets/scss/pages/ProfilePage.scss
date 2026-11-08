@@ -6,16 +6,34 @@ Profile Page
 ========================================================= */
 
 .profile-page {
+  /* ارتفاعی که منو از صفحه می‌گیرد: نوار پایین (موبایل/تبلت) ۹۰px، نوار بالا (دسکتاپ) ۸۰px */
+  --menu-h: 90px;
+
   width: 100%;
-  min-height: calc(100dvh - 80px);
+  min-height: calc(100dvh - var(--menu-h));
 
   display: flex;
   align-items: flex-start;
   justify-content: center;
 
-  padding: 30px 16px 50px;
+  padding: 16px;
 
   direction: rtl;
+}
+
+@media (min-width: 992px) {
+  .profile-page {
+    --menu-h: 80px;
+  }
+}
+
+/* کارت پروفایل: بلند تا ارتفاع صفحه منهای منو و فاصله‌ها؛ بیشتر از آن داخل خودش اسکرول می‌شود.
+   (قبلاً max-height عمومی .glass-card یعنی ۹۰٪ ارتفاع منهای ۲۵۰px بود) */
+.profile-page > .glass-card {
+  margin-block: 0;
+
+  max-height: calc(100vh - var(--menu-h) - 32px);
+  max-height: calc(100dvh - var(--menu-h) - 32px);
 }
 
 /* =========================================================
@@ -142,7 +160,7 @@ Profile Item
   }
 
   > span {
-    flex: 0 0 145px;
+    flex: 0 0 200px;
 
     color: $text-light;
 
@@ -688,5 +706,112 @@ SMALL MOBILE
 
       flex-basis: 34px;
     }
+  }
+}
+
+/* =========================================================
+Compact (اندازه‌ی کوچک‌تر فونت، دکمه و اینپوت)
+همه‌ی قواعد با پیشوند .profile-page تا بر قواعد بالا و media query ها غالب شوند
+========================================================= */
+
+.profile-page {
+  font-size: 14px;
+
+  > .glass-card {
+    padding: 20px 22px;
+  }
+
+  h2 {
+    margin-bottom: 18px;
+
+    font-size: 1.2rem;
+  }
+
+  p {
+    font-size: 13px;
+  }
+
+  .profile-item {
+    min-height: 52px;
+
+    gap: 12px;
+
+    padding: 9px 12px;
+
+    margin-bottom: 8px;
+
+    > span {
+      flex-basis: 110px;
+
+      font-size: 0.8rem;
+    }
+
+    > strong {
+      font-size: 0.88rem;
+    }
+  }
+
+  .profile-value,
+  .profile-value strong,
+  .profile-value span {
+    font-size: 0.88rem;
+  }
+
+  .edit-icon {
+    width: 28px;
+    height: 28px;
+
+    font-size: 0.8rem;
+  }
+
+  /* اینپوت‌ها: ارتفاع و فونت کوچک‌تر از --control-h عمومی */
+  input {
+    min-height: 36px;
+
+    padding: 5px 11px;
+
+    font-size: 0.85rem;
+  }
+
+  button {
+    font-size: 0.82rem;
+  }
+
+  .edit-box button {
+    width: 34px;
+    height: 34px;
+
+    font-size: 0.9rem;
+  }
+
+  .profile-item.password-edit {
+    margin-top: 12px;
+
+    padding: 12px;
+  }
+
+  .password-box button,
+  .primary-btn {
+    min-height: 36px;
+
+    padding: 5px 14px;
+
+    font-size: 0.82rem;
+  }
+
+  .primary-btn {
+    width: 170px;
+
+    margin-block: 2px;
+  }
+
+  .danger-btn {
+    width: 150px;
+
+    min-height: 36px;
+
+    padding: 5px 14px;
+
+    font-size: 0.82rem;
   }
 }

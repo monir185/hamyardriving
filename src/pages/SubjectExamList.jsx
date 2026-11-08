@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 
 import { getSlugSubjects } from '../api/examApi';
-import ExamListShell, { ExamAction, ExamCard, OpenLink, faNum } from '../components/ExamListShell';
-import { CLASSIFIED_PATH } from '../config/examSubjects';
+import ExamListShell from '../components/ExamListShell';
+import ImageCard from '../components/ImageCard';
+import { CLASSIFIED_PATH, getSubjectImageUrl } from '../config/examSubjects';
 import { GRADE_SLUG } from '../config/site';
 
 /**
- * /classified-exam : درس‌های پایه‌ی آیین نامه (علایم راهنمایی و رانندگی، هوشیاری، ...).
+ * /classified-exam : درس‌های پایه‌ی آیین نامه (علایم، قوانین و مقررات، رانندگی ایمن، ...).
+ * هر درس با عکس مخصوص خودش و عنوان زیر عکس نمایش داده می‌شود.
  * کلیک روی هر درس ← فصل‌های آن؛ اگر فصل هم‌نام درس باشد ← مستقیم آزمون‌ها.
  */
-export default function SubjectExamList({ pageTitle, description, isPublic = false, children }) {
+export default function SubjectExamList({ pageTitle, description, isPublic = false, seoContent = null, children }) {
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -31,32 +33,20 @@ export default function SubjectExamList({ pageTitle, description, isPublic = fal
       showGuestHint
       loading={loading}
       empty={subjects.length === 0}
+      gridClassName="image-grid"
       footer={children}
+      seoContent={seoContent}
     >
       {subjects.map((subject) => {
         const count = subject.question_count ?? 0;
-        const isDirect = Boolean(subject.direct_chapter);
-
-        const info = [{ key: 'q', text: `${faNum(count)} سوال` }];
-
-        if (!isDirect && subject.chapter_count > 1) {
-          info.unshift({ key: 'c', text: `${faNum(subject.chapter_count)} مبحث` });
-        }
 
         return (
-          <ExamCard
+          <ImageCard
             key={subject.id}
             title={subject.title}
-            info={info}
-            action={
-              count === 0 ? (
-                <ExamAction isEmpty />
-              ) : (
-                <OpenLink to={`${CLASSIFIED_PATH}/${subject.slug}`}>
-                  {isDirect ? 'مشاهده آزمون‌ها' : 'مشاهده مباحث'}
-                </OpenLink>
-              )
-            }
+            src={getSubjectImageUrl(subject)}
+            to={`${CLASSIFIED_PATH}/${subject.slug}`}
+            soon={count === 0}
           />
         );
       })}

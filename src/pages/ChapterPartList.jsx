@@ -1,6 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 
-import ExamListShell, { ExamAction, ExamCard, faNum, useExamAccess } from '../components/ExamListShell';
+import ExamListShell, {
+  ExamCard,
+  faNum,
+  useExamAccess,
+  useExamAction,
+} from '../components/ExamListShell';
 
 /**
  * «آزمون شماره ۱، ۲، ...» یک فصل؛ هر ۳۰ سؤال یک آزمون.
@@ -10,9 +15,18 @@ import ExamListShell, { ExamAction, ExamCard, faNum, useExamAccess } from '../co
  * - title   : عنوان صفحه
  * - back    : { to, text } لینک بازگشت
  */
-export default function ChapterPartList({ chapter, title, description, back, isPublic = false, children }) {
+export default function ChapterPartList({
+  chapter,
+  title,
+  description,
+  back,
+  isPublic = false,
+  seoContent = null,
+  children,
+}) {
   const navigate = useNavigate();
   const { user, hasSubscription } = useExamAccess();
+  const getAction = useExamAction({ user, hasSubscription });
 
   const count = chapter?.question_count ?? 0;
   const size = chapter?.exam_size || 30;
@@ -27,6 +41,7 @@ export default function ChapterPartList({ chapter, title, description, back, isP
       empty={parts === 0}
       back={back}
       footer={children}
+      seoContent={seoContent}
     >
       {Array.from({ length: parts }, (_, index) => {
         const part = index + 1;
@@ -37,14 +52,10 @@ export default function ChapterPartList({ chapter, title, description, back, isP
             key={part}
             title={`آزمون شماره ${faNum(part)}`}
             info={[{ key: 'q', text: `${faNum(inPart)} سوال` }]}
-            action={
-              <ExamAction
-                user={user}
-                hasSubscription={hasSubscription}
-                isFree={Boolean(chapter.is_free) && part === 1}
-                onStart={() => navigate(`/exam/${chapter.id}/${part}`)}
-              />
-            }
+            act={getAction({
+              isFree: Boolean(chapter.is_free) && part === 1,
+              onStart: () => navigate(`/exam/${chapter.id}/${part}`),
+            })}
           />
         );
       })}

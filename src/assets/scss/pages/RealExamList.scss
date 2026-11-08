@@ -7,10 +7,9 @@
 }
 strong {
   color: #4f46e5;
-  background: rgba(255, 255, 255, 0.7);
   padding: 5px;
   border-radius: $radius;
-  font-weight: 800;
+  font-weight: 400;
 }
 .page-header {
   padding: 35px;
@@ -44,8 +43,7 @@ strong {
   width: 100%;
 
   /* موبایل/تبلت: ناوبار پایین (۹۰px padding در .page-content) */
-  height: calc(100vh - 90px);
-  height: calc(100dvh - 90px);
+  height:fit-content;
 
   min-height: 0;
 
@@ -68,14 +66,21 @@ strong {
   flex: 0 0 auto;
 }
 
+/* متن توضیحی کادر بالا: کوچک‌تر از ۱۸px پیش‌فرض .glass-header-card */
+.exam-list-page > .glass-header-card p {
+  font-size: clamp(12px, 0.25vw + 10px, 13.5px);
+
+  line-height: 1.9;
+}
+
 .exam-list-page > .exam-grid.glass-card {
-  flex: 1 1 auto;
 
   min-height: 0;
 
   max-height: none;
 
   align-content: start;
+  padding: 20px;
 }
 
 .exam-grid {
@@ -93,7 +98,7 @@ strong {
 
 .exam-card {
   padding: 0;
-
+cursor: pointer;
   overflow: hidden;
 
   /* کارت نه فشرده می‌شود و نه نصفه دیده می‌شود */
@@ -140,15 +145,16 @@ strong {
 
   padding: 0 18px;
 
-  background: #fff;
+  background:transparent;
 
-  color: #1976d2;
+  color: #fff;
 
   font-weight: 700;
 
   cursor: pointer;
 
   transition: 0.25s;
+  width: fit-content;
 }
 
 .start-btn:hover {
@@ -189,16 +195,10 @@ strong {
     grid-template-columns: 1fr;
   }
 
-  .card-top {
-    flex-direction: column;
-
-    gap: 18px;
-
-    text-align: center;
-  }
+ 
 
   .start-btn {
-    width: 100%;
+    width:fit-content;
 
     justify-content: center;
   }
@@ -228,4 +228,95 @@ strong {
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
+}
+
+
+/* ==================================================
+   متن سئو (توضیح درس / نمونه سوال‌ها)
+   آخرین ردیف همان کارت اصلی است؛ با کارت‌ها هم‌زمان اسکرول می‌شود
+================================================== */
+
+.exam-grid > .exam-seo-content {
+  grid-column: 1 / -1;
+
+  width: min(100%, 880px);
+  justify-self: center;
+
+  margin-top: 6px;
+  padding-top: 22px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+
+  /* .glass-card متن را وسط‌چین می‌کند؛ متن طولانی باید راست‌چین باشد */
+  text-align: start !important;
+  line-height: 2.05;
+
+  h2 {
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0 0 10px;
+    font-size: 16px;
+    opacity: 0.92;
+  }
+
+  a,
+  strong {
+    color: #fff;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    font-weight: 700;
+  }
+}
+
+.chapter-samples-list {
+  padding-inline-start: 22px;
+  margin: 0 0 14px;
+
+  > li {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+  }
+
+  > li:last-child {
+    border-bottom: 0;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    max-height: 200px;
+    height: auto;
+    margin: 8px 0;
+    border-radius: $radius;
+    background: #fff;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  ul > li {
+    padding: 2px 0;
+    opacity: 0.85;
+  }
+
+  ul > li.is-correct {
+    opacity: 1;
+    font-weight: 700;
+    color: #b9f6ca;
+  }
 }

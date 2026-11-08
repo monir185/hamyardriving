@@ -110,8 +110,11 @@ export const buildSitemap = (routes, siteUrl = SITE_URL) => {
  * getJson(endpoint) باید داده‌ی JSON همان endpoint را برگرداند.
  */
 export const collectRoutes = async (getJson) => {
-  const routes = [{ path: '/', lastmod: null }];
-
+const routes = [
+  { path: '/', lastmod: null },
+  // صفحه‌ی دانلود کتاب (API لازم ندارد). باید با BOOK_PATH در src/config/site.js یکی باشد.
+  { path: '/download-ayin-name-book', lastmod: null },
+];
   const grades = toList(await getJson('grades/'));
 
   for (const grade of grades) {
@@ -130,6 +133,33 @@ export const collectRoutes = async (getJson) => {
         path: `/classified-exam/${subject.slug}`,
         lastmod: isoDate(subject.updated_at),
       });
+
+      // صفحه‌ی هر مبحث (فصل): /classified-exam/<slug-درس>/<id-فصل>
+      // - فصل بدون سوال یا is_index=false ساخته نمی‌شود
+      // - درسی که تنها یک فصل هم‌نام خودش دارد صفحه‌ی مبحث جدا ندارد (همان صفحه‌ی درس است)
+      let chapters = [];
+
+      try {
+        chapters = toList(await getJson(`chapters/${subject.slug}/`));
+      } catch (error) {
+        console.warn(`chapters/${subject.slug}/ → ${error.message} (مبحث‌های این درس رد شد)`);
+      }
+
+      const normalize = (text = '') => String(text).split(/\s+/).join(' ').trim();
+
+      const sameAsSubject =
+        chapters.length === 1 && normalize(chapters[0].title) === normalize(subject.title);
+
+      if (!sameAsSubject) {
+        for (const chapter of chapters) {
+          if (!chapter.question_count || chapter.is_index === false) continue;
+
+          routes.push({
+            path: `/classified-exam/${subject.slug}/${chapter.id}`,
+            lastmod: isoDate(chapter.updated_at) || isoDate(subject.updated_at),
+          });
+        }
+      }
     }
   }
 
@@ -205,7 +235,12 @@ export const dedupeHead = () => {
 
 const renderRoute = async (context, origin, route) => {
   const page = await context.newPage();
-
+  if (process.env.PRERENDER_DEBUG) {
+    page.on('pageerror', (e) => console.error(`  [pageerror] ${route.path}: ${e.message}`));
+    page.on('console', (m) => m.type() === 'error' && console.error(`  [console] ${route.path}: ${m.text()}`));
+    page.on('requestfailed', (r) => console.error(`  [requestfailed] ${r.url()} ${r.failure()?.errorText}`));
+    page.on('response', (r) => r.status() >= 400 && console.error(`  [HTTP ${r.status()}] ${r.url()}`));
+  }
   try {
     await page.goto(`${origin}${route.path}`, { waitUntil: 'networkidle', timeout: 60_000 });
 
@@ -224,10 +259,27 @@ const renderRoute = async (context, origin, route) => {
     const canonical = await page.$eval('link[rel="canonical"]', (el) => el.href);
 
     return { html, canonical };
+  }    catch (error) {
+    if (process.env.PRERENDER_DEBUG) {
+      const info = await page
+        .evaluate(() => ({
+          url: location.href,
+          mains: document.querySelectorAll('main').length,
+          h1s: [...document.querySelectorAll('h1')].map((h) => h.outerHTML.slice(0, 150)),
+          text: document.body.innerText.slice(0, 300),
+        }))
+        .catch((e) => ({ error: e.message }));
+
+      console.error('  [dom]', JSON.stringify(info, null, 2));
+
+      await page.screenshot({ path: 'prerender-debug.png', fullPage: true }).catch(() => {});
+    }
+
+    throw error;
   } finally {
     await page.close();
-  }
-};
+  }}
+;
 
 const main = async () => {
   // بارگذاری تنبل: برای تست توابع خالص نیازی به نصب playwright نیست
@@ -247,8 +299,9 @@ const main = async () => {
 
   console.log(`API: ${API_URL}`);
 
-  const routes = await collectRoutes(getJson);
-
+  const routes = (await collectRoutes(getJson)).filter(
+    (route) => !process.env.PRERENDER_ONLY || route.path === process.env.PRERENDER_ONLY,
+  );
   console.log(`${routes.length} صفحه برای prerender پیدا شد.`);
 
   const { server, origin } = await startStaticServer(DIST);
