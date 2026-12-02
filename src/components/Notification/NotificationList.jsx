@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import useNotification from "../../hooks/useNotification";
-import "./NotificationList.scss";
+import "../../assets/scss/components/NotificationList.scss";
 
 const ICONS = {
     success: "✅",

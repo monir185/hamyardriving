@@ -1,0 +1,148 @@
+/* ==========================================================================
+   کادر بالای صفحه (جستجو، نتایج آزمون‌ها، ...) — همان پس‌زمینه‌ی .pf-hero پروفایل
+   ========================================================================== */
+
+html body .page-hero {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 18px 22px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 45%, #0891b2 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--page-r);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.32);
+  color: #fff;
+  text-align: right;
+}
+
+html body .page-hero::before,
+html body .page-hero::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+html body .page-hero::before {
+  width: 190px;
+  height: 190px;
+  top: -80px;
+  left: -50px;
+}
+
+html body .page-hero::after {
+  width: 120px;
+  height: 120px;
+  bottom: -60px;
+  left: 90px;
+}
+
+html body .page-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+html body .page-hero__icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: 1.5rem;
+}
+
+html body .page-hero__text {
+  min-width: 0;
+}
+
+html body .page-hero__text h1 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.5;
+  text-shadow: none;
+}
+
+html body .page-hero__text p {
+  margin: 2px 0 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+/* ---------- محتوای اضافه داخل کادر (مثلاً انتخاب بازه‌ی تاریخ) ---------- */
+
+/* کادر با محتوای اضافه نباید overflow: hidden داشته باشد، وگرنه پنجره‌ی باز شونده‌ی تقویم بریده می‌شود.
+   به همین دلیل دایره‌های تزئینی این‌جا به‌جای ::before/::after با پس‌زمینه رسم می‌شوند
+   (پس‌زمینه خودش با گردی گوشه‌ها بریده می‌شود). */
+html body .page-hero.page-hero--has-extra {
+  overflow: visible;
+  background:
+    radial-gradient(circle 95px at 45px 15px, rgba(255, 255, 255, 0.1) 97%, transparent 100%),
+    radial-gradient(circle 60px at 150px 100%, rgba(255, 255, 255, 0.1) 97%, transparent 100%),
+    linear-gradient(135deg, #4f46e5 0%, #4338ca 45%, #0891b2 100%);
+}
+
+html body .page-hero.page-hero--has-extra::before,
+html body .page-hero.page-hero--has-extra::after {
+  display: none;
+}
+
+html body .page-hero__extra {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  /* فاصله از لبه‌ی چپ کادر؛ هرچه بیشتر باشد انتخاب تاریخ به وسط نزدیک‌تر می‌شود */
+  margin-inline-end: clamp(16px, 7%, 110px);
+  z-index: 50;
+}
+
+/* تقویم به‌جای رفتن به بیرون صفحه، از سمت چپ کادر به سمت راست باز شود */
+@media (min-width: 769px) {
+  html body .page-hero__extra .jd-popup {
+    right: auto;
+    left: 0;
+  }
+}
+
+@media (max-width: 575px) {
+  html body .page-hero.page-hero--has-extra {
+    flex-wrap: wrap;
+  }
+
+  html body .page-hero__extra {
+    flex: 1 1 100%;
+    margin-inline: 0;
+    padding-top: 4px;
+  }
+
+  html body .page-hero {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  html body .page-hero__icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 15px;
+    font-size: 1.3rem;
+  }
+
+  html body .page-hero__text h1 {
+    font-size: 1.1rem;
+  }
+
+  html body .page-hero__text p {
+    font-size: 0.82rem;
+  }
+}

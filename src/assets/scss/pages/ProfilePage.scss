@@ -1,817 +1,444 @@
-@use '../base/global' as *;
-
-@use '../layout/media' as *;
-/* =========================================================
-Profile Page
-========================================================= */
-
-.profile-page {
-  /* ارتفاعی که منو از صفحه می‌گیرد: نوار پایین (موبایل/تبلت) ۹۰px، نوار بالا (دسکتاپ) ۸۰px */
-  --menu-h: 90px;
-
-  width: 100%;
-  min-height: calc(100dvh - var(--menu-h));
-
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-
-  padding: 16px;
-
-  direction: rtl;
-}
+/* ==========================================================================
+   استایل‌های بازنویسی‌شده‌ی همین صفحه (قبلاً در overrides.scss بود)
+   ========================================================================== */
 
 @media (min-width: 992px) {
-  .profile-page {
-    --menu-h: 80px;
+  /* ---- پروفایل ---- */
+  html body .pf-hero {
+    padding: 32px 38px;
+    gap: 22px;
+  }
+
+  html body .pf-card {
+    padding: 28px 34px 22px;
+  }
+
+  html body .pf-quick {
+    gap: 14px;
+  }
+
+  html body .pf-quick__item {
+    padding: 20px 10px;
   }
 }
 
-/* کارت پروفایل: بلند تا ارتفاع صفحه منهای منو و فاصله‌ها؛ بیشتر از آن داخل خودش اسکرول می‌شود.
-   (قبلاً max-height عمومی .glass-card یعنی ۹۰٪ ارتفاع منهای ۲۵۰px بود) */
-.profile-page > .glass-card {
-  margin-block: 0;
-
-  max-height: calc(100vh - var(--menu-h) - 32px);
-  max-height: calc(100dvh - var(--menu-h) - 32px);
+html body .pf-card,
+html body .pf-quick__item {
+  border: 1px solid rgba(79, 70, 229, 0.28);
 }
 
-/* =========================================================
-Profile Card
-========================================================= */
-
-.profile-page .profile-card {
-  width: min(720px, 100%);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
-
-  &::-webkit-scrollbar {
-    width: 5px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.04);
-
-    border-radius: $radius;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.18));
-
-    border: 1px solid $glass-border;
-
-    backdrop-filter: blur(10px);
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.3));
-  }
-  margin: 0 auto;
-  padding: 30px 32px;
-
-  text-align: right !important;
-
-  border-radius: $radius;
-
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
-
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
-
-  box-shadow:
-    0 20px 55px rgba(0, 0, 0, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
-
-  backdrop-filter: blur(24px);
-
-  overflow: hidden;
+html body .pf-hero {
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
 }
 
-/* =========================================================
-Title
-========================================================= */
+/* ==========================================================================
+   صفحه‌ی پروفایل — طراحی جدید (کلاس‌ها با پیشوند pf-)
+   متغیرهای --ax-* در auth.scss تعریف شده‌اند.
+   ========================================================================== */
 
-.profile-card > h2 {
+.pf-page {
+  width: var(--page-w);
+  margin: 12px auto 0;
+  padding-bottom: 96px;
+  color: var(--ax-text);
+  text-align: right;
+
+  /* موبایل/تبلت: جا برای منوی پایین را .page-content (padding-bottom) می‌دهد؛
+     96px اضافه فقط فضای خالی بیهوده زیر صفحه می‌ساخت */
+  @media (max-width: 991px) {
+    padding-bottom: 8px;
+  }
+}
+
+.pf-page h1,
+.pf-page h2,
+.pf-page p {
+  text-shadow: none;
+}
+
+/* ---------- سربرگ ---------- */
+
+.pf-hero {
   position: relative;
-
-  margin: 0 0 28px;
-
-  padding-bottom: 18px;
-
-  text-align: center;
-
-  font-size: 1.65rem;
-  font-weight: 800;
-
-  color: $text;
-
-  &::after {
-    content: '';
-
-    position: absolute;
-
-    bottom: 0;
-    right: 50%;
-
-    width: 70px;
-    height: 3px;
-
-    transform: translateX(50%);
-
-    border-radius: 999px;
-
-    background: linear-gradient(90deg, #6366f1, #8b5cf6);
-  }
-}
-
-/* =========================================================
-Profile Item
-========================================================= */
-
-.profile-item {
-  width: 100%;
-
-  min-height: 68px;
-
   display: flex;
   align-items: center;
-  gap: 20px;
-
-  padding: 14px 16px;
-
-  margin-bottom: 12px;
-
-  border-radius: $radius;
-
-  background: rgba(255, 255, 255, 0.08);
-
-  border: 1px solid rgba(255, 255, 255, 0.12);
-
-  transition:
-    background 0.25s ease,
-    transform 0.25s ease,
-    border-color 0.25s ease;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.13);
-
-    border-color: rgba(255, 255, 255, 0.2);
-
-    transform: translateY(-1px);
-  }
-
-  > span {
-    flex: 0 0 200px;
-
-    color: $text-light;
-
-    font-size: 0.95rem;
-    font-weight: 600;
-  }
-
-  > strong {
-    flex: 1;
-
-    min-width: 0;
-
-    color: $text;
-
-    font-size: 1rem;
-
-    overflow-wrap: anywhere;
-  }
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 22px 20px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 45%, #0891b2 100%);
+  border-radius: var(--page-r);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.32);
+  color: #fff;
 }
 
-/* =========================================================
-Normal Profile Value
-========================================================= */
+.pf-hero::before,
+.pf-hero::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
 
-.profile-value {
-  flex: 1;
+.pf-hero::before {
+  width: 190px;
+  height: 190px;
+  inset-block-start: -80px;
+  left: -50px;
+}
 
-  min-width: 0;
+.pf-hero::after {
+  width: 120px;
+  height: 120px;
+  inset-block-end: -60px;
+  left: 90px;
+}
 
+.pf-avatar {
+  position: relative;
+  flex: none;
   display: flex;
-
-  align-items: center;
-
-  justify-content: space-between;
-
-  gap: 12px;
-
-  strong {
-    min-width: 0;
-
-    color: $text;
-
-    font-size: 1rem;
-
-    overflow-wrap: anywhere;
-  }
-}
-
-/* =========================================================
-Edit Pencil
-========================================================= */
-
-.profile-page .edit-icon {
-  flex: 0 0 36px;
-
-  width: 36px;
-  height: 36px;
-
-  display: inline-flex;
-
   align-items: center;
   justify-content: center;
-
-  padding: 0;
-
-  border: 1px solid rgba(99, 102, 241, 0.25);
-
-  border-radius: $radius;
-
-  background: rgba(99, 102, 241, 0.12);
-
-  color: #6366f1;
-
-  font-size: 0.95rem;
-
-  cursor: pointer;
-
-  transition:
-    transform 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease;
-
-  &:hover {
-    background: rgba(99, 102, 241, 0.22);
-
-    transform: translateY(-2px) rotate(-5deg);
-
-    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.2);
-  }
-
-  &:active {
-    transform: scale(0.94);
-  }
+  width: 78px;
+  height: 78px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 3px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  backdrop-filter: blur(6px);
 }
 
-/* =========================================================
-Edit Box
-========================================================= */
-
-.edit-box {
-  flex: 1;
-
+.pf-hero__info {
+  position: relative;
   min-width: 0;
+}
 
+.pf-hero h1 {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pf-chips {
   display: flex;
-
-  align-items: center;
-
+  flex-wrap: wrap;
   gap: 8px;
-
-  input {
-    flex: 1;
-
-    min-width: 0;
-
-    margin: 0;
-  }
-
-  button {
-    flex: 0 0 40px;
-
-    width: 40px;
-    height: 40px;
-
-    display: inline-flex;
-
-    align-items: center;
-    justify-content: center;
-
-    padding: 0;
-
-    border-radius: $radius;
-
-    border: 1px solid transparent;
-
-    font-size: 1.05rem;
-
-    font-weight: 700;
-
-    transition:
-      transform 0.2s ease,
-      box-shadow 0.2s ease,
-      background 0.2s ease;
-
-    &:hover {
-      transform: translateY(-2px);
-    }
-
-    &:disabled {
-      opacity: 0.5;
-
-      cursor: not-allowed;
-
-      transform: none;
-    }
-
-    &:first-of-type {
-      background: rgba(34, 197, 94, 0.15);
-
-      border-color: rgba(34, 197, 94, 0.3);
-
-      color: #16a34a;
-
-      &:hover {
-        background: rgba(34, 197, 94, 0.25);
-
-        box-shadow: 0 5px 14px rgba(34, 197, 94, 0.18);
-      }
-    }
-
-    &:last-of-type {
-      background: rgba(239, 68, 68, 0.12);
-
-      border-color: rgba(239, 68, 68, 0.25);
-
-      color: #dc2626;
-
-      &:hover {
-        background: rgba(239, 68, 68, 0.22);
-
-        box-shadow: 0 5px 14px rgba(239, 68, 68, 0.16);
-      }
-    }
-  }
 }
 
-/* =========================================================
-Password Section
-========================================================= */
-
-.profile-item.password-edit {
+.pf-chip {
+  display: inline-flex;
   align-items: center;
-
-  margin-top: 18px;
-
-  padding: 18px 16px;
-
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(139, 92, 246, 0.06));
-
-  border-color: rgba(99, 102, 241, 0.18);
+  gap: 6px;
+  padding: 3px 12px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 15px;
+  color: #fff;
+  font-size: 0.85rem;
 }
 
-.password-box {
-  flex: 1;
+/* ---------- دسترسی سریع ---------- */
 
-  min-width: 0;
-
-  display: flex;
-
-  align-items: center;
-
+.pf-quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
-
-  input {
-    flex: 1;
-
-    min-width: 0;
-
-    margin: 0;
-  }
-
-  button {
-    flex: 0 0 auto;
-
-    min-height: 45px;
-
-    padding: 8px 18px;
-
-    border: none;
-
-    border-radius: $radius;
-
-    background: linear-gradient(135deg, #6366f1, #7c3aed);
-
-    color: #fff;
-
-    font-weight: 700;
-
-    box-shadow: 0 7px 18px rgba(99, 102, 241, 0.22);
-
-    &:hover {
-      transform: translateY(-2px);
-
-      box-shadow: 0 10px 22px rgba(99, 102, 241, 0.3);
-    }
-
-    &:active {
-      transform: translateY(0);
-    }
-
-    &:disabled {
-      opacity: 0.55;
-
-      cursor: not-allowed;
-
-      transform: none;
-    }
-  }
+  margin-bottom: 14px;
 }
 
-/* =========================================================
-Device Manager
-========================================================= */
-
-.profile-card > .device-manager {
-  margin-top: 25px;
+.pf-quick__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 6px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+  color: var(--ax-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
 }
 
-/* =========================================================
-Logout
-========================================================= */
+.pf-quick__item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+  color: var(--ax-primary);
+}
 
-.profile-page .danger-btn {
-  width: 180px;
-  margin: auto !important;
+.pf-quick__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  background: #eef2ff;
+  border-radius: 15px;
+  color: var(--ax-primary);
+  font-size: 1.2rem;
+}
 
+/* ---------- کارت‌ها ---------- */
+
+.pf-card {
+  margin-bottom: 14px;
+  padding: 18px 18px 14px;
+  background: #fff;
+  border-radius: var(--page-r);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+}
+
+.pf-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--ax-primary);
+}
+
+.pf-card__head h2 {
+  margin: 0;
+  color: var(--ax-ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.pf-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pf-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.pf-rows .pf-row:last-child {
+  border-bottom: 0;
+}
+
+.pf-row__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: #f1f5f9;
+  border-radius: 15px;
+  color: #64748b;
+}
+
+.pf-row__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pf-row__label {
+  color: var(--ax-muted);
+  font-size: 0.8rem;
+}
+
+.pf-row__value {
+  color: var(--ax-ink);
+  font-size: 1rem;
   font-weight: 700;
-
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-
-    box-shadow: 0 10px 22px rgba(220, 38, 38, 0.2);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 
-/* =========================================================
-Focus Accessibility
-========================================================= */
-
-.profile-page button:focus-visible,
-.profile-page input:focus-visible {
-  outline: 3px solid rgba(99, 102, 241, 0.3);
-
-  outline-offset: 2px;
+.pf-row__lock {
+  flex: none;
+  color: #cbd5e1;
 }
 
-/* =========================================================
-TABLET
-========================================================= */
+/* ---------- ویرایش درجا ---------- */
 
-@include tablet {
-  .profile-page {
-    padding: 22px 12px 40px;
+.pf-edit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.pf-edit input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px 12px;
+  background: var(--ax-soft);
+  border: 1.5px solid #c7d2fe;
+  border-radius: 15px;
+  box-shadow: none;
+  color: var(--ax-ink) !important;
+  font-size: 0.98rem;
+  transform: none;
+}
+
+.pf-edit input:focus {
+  background: #fff;
+  border-color: var(--ax-primary);
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+  transform: none;
+}
+
+.pf-icon-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  background: #f1f5f9;
+  border: 0;
+  border-radius: 15px;
+  color: #475569;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.pf-icon-btn:hover:not(:disabled) {
+  background: #e0e7ff;
+  color: var(--ax-primary);
+}
+
+.pf-icon-btn--ok {
+  background: #dcfce7;
+  color: var(--ax-ok);
+}
+
+.pf-icon-btn--ok:hover:not(:disabled) {
+  background: #bbf7d0;
+  color: var(--ax-ok);
+}
+
+.pf-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pf-pill {
+  flex: none;
+  padding: 6px 16px;
+  background: #eef2ff;
+  border: 0;
+  border-radius: 15px;
+  color: var(--ax-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pf-pill:hover {
+  background: #e0e7ff;
+}
+
+/* ---------- فرم رمز و دستگاه‌ها ---------- */
+
+.pf-form {
+  margin: 6px 0 4px;
+  padding: 16px 14px 8px;
+  background: #f8fafc;
+  border-radius: 15px;
+}
+
+.pf-form .ax-control input {
+  background: #fff;
+}
+
+.pf-devices {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+}
+
+/* دکمه‌ی «مدیریت دستگاه‌ها» (کامپوننت DeviceManager) هماهنگ با بقیه */
+.pf-devices .text-center {
+  text-align: right !important;
+}
+
+.pf-devices .primary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0 !important;
+  padding: 10px 18px;
+  background: #fff;
+  border: 1.5px solid var(--ax-line);
+  border-radius: 15px;
+  box-shadow: none;
+  color: var(--ax-ink);
+  font-weight: 700;
+}
+
+.pf-devices .primary-btn:hover {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ---------- خروج ---------- */
+
+.pf-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1.5px solid #fecaca;
+  border-radius: 15px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+  color: var(--ax-danger);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pf-logout:hover {
+  background: #fef2f2;
+}
+
+/* ---------- ریسپانسیو ---------- */
+
+@media (max-width: 560px) {
+  .pf-quick {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .profile-page .profile-card {
-    width: min(680px, 96%);
-
-    padding: 24px 20px;
-
-    border-radius: $radius;
+  .pf-hero {
+    padding: 18px 16px;
   }
 
-  .profile-card > h2 {
+  .pf-avatar {
+    width: 66px;
+    height: 66px;
     font-size: 1.45rem;
-
-    margin-bottom: 22px;
   }
 
-  .profile-item {
-    min-height: 62px;
-
-    gap: 14px;
-
-    padding: 12px 13px;
-
-    border-radius: $radius;
-
-    > span {
-      flex-basis: 125px;
-
-      font-size: 0.9rem;
-    }
-
-    > strong,
-    .profile-value strong {
-      font-size: 0.95rem;
-    }
-  }
-
-  .edit-icon {
-    width: 34px !important;
-    height: 34px !important;
-  }
-
-  .edit-box {
-    button {
-      width: 36px;
-
-      height: 36px;
-
-      flex-basis: 36px;
-    }
-  }
-
-  .password-box {
-    button {
-      padding-inline: 14px;
-
-      font-size: 0.9rem;
-    }
-  }
-}
-
-/* =========================================================
-MOBILE
-========================================================= */
-
-@include mobile {
-  .profile-page {
-    min-height: auto;
-
-    padding: 12px 8px 30px;
-
-    align-items: flex-start;
-  }
-
-  .profile-page .profile-card {
-    width: 100%;
-
-    padding: 18px 12px;
-
-    margin: 0 auto;
-
-    border-radius: $radius !important;
-  }
-
-  .profile-card > h2 {
-    font-size: 1.3rem;
-
-    margin-bottom: 18px;
-
-    padding-bottom: 14px;
-  }
-
-  .profile-item {
-    min-height: auto;
-
-    display: grid;
-
-    grid-template-columns: 1fr;
-
-    gap: 8px;
-
-    padding: 13px;
-
-    margin-bottom: 9px;
-
-    border-radius: $radius;
-
-    &:hover {
-      transform: none;
-    }
-
-    > span {
-      flex: none;
-
-      font-size: 0.82rem;
-
-      opacity: 0.85;
-    }
-
-    > strong {
-      font-size: 0.92rem;
-    }
-  }
-
-  .profile-value {
-    width: 100%;
-
-    gap: 8px;
-  }
-
-  .profile-value strong {
-    font-size: 0.92rem;
-  }
-
-  .profile-page .edit-icon {
-    width: 34px;
-
-    height: 34px;
-
-    flex-basis: 34px;
-
-    border-radius: $radius;
-
-    font-size: 0.85rem;
-  }
-
-  .edit-box {
-    width: 100%;
-
-    display: grid;
-
-    grid-template-columns: 1fr auto auto;
-
-    gap: 6px;
-
-    input {
-      min-width: 0;
-    }
-
-    button {
-      width: 36px;
-
-      height: 40px;
-
-      flex-basis: 36px;
-    }
-  }
-
-  .profile-item.password-edit {
-    display: block;
-
-    padding: 14px 13px;
-
-    .password-box {
-      width: 100%;
-
-      margin-top: 8px;
-
-      display: grid;
-
-      grid-template-columns: 1fr;
-
-      gap: 8px;
-
-      input {
-        width: 100%;
-      }
-
-      button {
-        width: 100%;
-
-        min-height: 43px;
-      }
-    }
-  }
-
-  .profile-page .danger-btn {
-    min-height: 45px;
-
-    margin-top: 18px !important;
-  }
-}
-
-/* =========================================================
-SMALL MOBILE
-========================================================= */
-
-@media (max-width: 380px) {
-  .profile-page {
-    padding-inline: 5px;
-  }
-
-  .profile-page .profile-card {
-    padding-inline: 9px;
-  }
-
-  .profile-item {
-    padding: 11px;
-  }
-
-  .profile-card > h2 {
-    font-size: 1.2rem;
-  }
-
-  .edit-box {
-    grid-template-columns: minmax(0, 1fr) 34px 34px;
-
-    button {
-      width: 34px;
-
-      height: 38px;
-
-      flex-basis: 34px;
-    }
-  }
-}
-
-/* =========================================================
-Compact (اندازه‌ی کوچک‌تر فونت، دکمه و اینپوت)
-همه‌ی قواعد با پیشوند .profile-page تا بر قواعد بالا و media query ها غالب شوند
-========================================================= */
-
-.profile-page {
-  font-size: 14px;
-
-  > .glass-card {
-    padding: 20px 22px;
-  }
-
-  h2 {
-    margin-bottom: 18px;
-
-    font-size: 1.2rem;
-  }
-
-  p {
-    font-size: 13px;
-  }
-
-  .profile-item {
-    min-height: 52px;
-
-    gap: 12px;
-
-    padding: 9px 12px;
-
-    margin-bottom: 8px;
-
-    > span {
-      flex-basis: 110px;
-
-      font-size: 0.8rem;
-    }
-
-    > strong {
-      font-size: 0.88rem;
-    }
-  }
-
-  .profile-value,
-  .profile-value strong,
-  .profile-value span {
-    font-size: 0.88rem;
-  }
-
-  .edit-icon {
-    width: 28px;
-    height: 28px;
-
-    font-size: 0.8rem;
-  }
-
-  /* اینپوت‌ها: ارتفاع و فونت کوچک‌تر از --control-h عمومی */
-  input {
-    min-height: 36px;
-
-    padding: 5px 11px;
-
-    font-size: 0.85rem;
-  }
-
-  button {
-    font-size: 0.82rem;
-  }
-
-  .edit-box button {
-    width: 34px;
-    height: 34px;
-
-    font-size: 0.9rem;
-  }
-
-  .profile-item.password-edit {
-    margin-top: 12px;
-
-    padding: 12px;
-  }
-
-  .password-box button,
-  .primary-btn {
-    min-height: 36px;
-
-    padding: 5px 14px;
-
-    font-size: 0.82rem;
-  }
-
-  .primary-btn {
-    width: 170px;
-
-    margin-block: 2px;
-  }
-
-  .danger-btn {
-    width: 150px;
-
-    min-height: 36px;
-
-    padding: 5px 14px;
-
-    font-size: 0.82rem;
+  .pf-hero h1 {
+    font-size: 1.15rem;
   }
 }

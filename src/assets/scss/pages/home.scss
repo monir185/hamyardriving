@@ -1,6 +1,319 @@
 @use '../abstracts/variables' as *;
 @use '../layout/media' as *;
 @use '../base/global' as *;
+/* ==========================================================================
+   استایل‌های بازنویسی‌شده‌ی همین صفحه (قبلاً در overrides.scss بود)
+   ========================================================================== */
+
+/* ==========================================================================
+   ۳) صفحه‌ی خانه
+   ========================================================================== */
+html body .home-page .welcome-card .plan-box strong {
+  display: inline-block;
+  padding: 3px 14px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 0;
+  border-radius: 15px;
+  color: #fff;
+  font-size: 0.88rem;
+}
+
+html body .home-page > .welcome-card + .welcome-card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+  /* پنل کارت‌ها: در Home.jsx همان کلاس .welcome-card دوباره برای پنل پایین استفاده شده
+   (دومین فرزند .home-page)؛ این‌جا فقط خودِ پنل را هدف می‌گیریم */
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: min(800px, 100%);
+  padding: var(--sp-3);
+  border-radius: var(--rad-lg);
+  overflow-x: hidden;
+  overflow-y: auto; /* اگر صفحه کوتاه بود، پنل داخل خودش اسکرول شود نه کارت‌ها بریده شوند */
+}
+
+html body .home-page .home-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  /* نوار رنگی بالای کارت (رنگ همان رنگ قبلی هر کارت است) */
+  border-right-width: 0;
+  border-top-width: 5px;
+  border-top-style: solid;
+  border-top-color: var(--tr-primary);
+  /* ارتفاع قبلاً ثابت بود و محتوای بزرگ‌تر بریده می‌شد؛ حالا حداقل همان ارتفاع قبلی و در صورت نیاز بلندتر */
+  height: auto;
+  min-height: var(--home-card-h, 130px);
+  color: var(--pl-ink);
+}
+
+html body .home-page .home-card:hover {
+  transform: translateY(-4px);
+}
+
+/* لایه‌ی نورانی قدیمی */
+html body .home-page .home-card::before,
+html body .home-page .home-card::after {
+  display: none;
+}
+
+html body .home-page .home-card:nth-child(1) {
+  border-top-color: #06b6d4;
+}
+
+html body .home-page .home-card:nth-child(2) {
+  border-top-color: #ef4444;
+}
+
+html body .home-page .home-card:nth-child(3) {
+  border-top-color: #f59e0b;
+}
+
+html body .home-page .home-card:nth-child(4) {
+  border-top-color: #22c55e;
+}
+
+html body .home-page .home-card .card-body p {
+  text-shadow: none;
+  font-size: var(--fs-sm);
+  line-height: 1.85;
+  text-align: center;
+  color: var(--pl-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .home-page .home-card {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   ۲) صفحه‌ی خانه
+   ========================================================================== */
+html body .home-page {
+  padding-inline: clamp(10px, 2.2vw + 4px, 24px);
+  gap: var(--sp-3);
+  /* موبایل/تبلت: ارتفاع صفحه به اندازه‌ی محتواست (fit-content)؛
+     فقط در دسکتاپ (پایین‌تر، min-width: 992px) کل ارتفاع در دسترس پر و محتوا وسط‌چین می‌شود */
+  justify-content: center;
+}
+
+html body .home-page .welcome-card {
+  padding: var(--sp-3) var(--sp-4);
+  gap: var(--sp-2);
+  border-radius: var(--rad-lg);
+  /* --- کارت خوش‌آمد --- */
+  background: var(--pl-grad);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.35);
+}
+
+html body .home-page .welcome-card .secondary-btn,
+html body .home-page .welcome-card .plan-box strong {
+  font-size: var(--fs-sm);
+}
+
+html body .home-page .home-grid {
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  padding: var(--sp-2);
+}
+
+html body .home-page .home-card {
+  padding: var(--sp-4) var(--sp-3);
+  gap: var(--sp-2);
+  border-radius: var(--rad);
+}
+
+html body .home-page .home-card .card-icon {
+  width: clamp(46px, 41px + 1.2vw, 62px);
+  height: clamp(46px, 41px + 1.2vw, 62px);
+  border-radius: var(--rad-sm);
+  font-size: clamp(22px, 19px + 0.8vw, 30px);
+}
+
+html body .home-page .home-card .card-body h2,
+html body .home-page .home-card .card-body h3 {
+  font-size: var(--fs-lg);
+  line-height: 1.6;
+  color: var(--pl-ink);
+  font-weight: 800;
+  text-shadow: none;
+}
+
+@media (max-width: 480px) {
+  html body .home-page .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-2);
+    padding: var(--sp-1);
+  }
+
+  html body .home-page .home-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding: var(--sp-3);
+    text-align: right;
+    padding-block: 16px;
+    /* آیکون کارت فاصله‌ی بیشتری از لبه‌ی کارت داشته باشد */
+    padding-inline-start: 38px;
+    padding-inline-end: 24px;
+    gap: 18px;
+  }
+
+  html body .home-page .home-card .card-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  html body .home-page .home-card .card-body p {
+    text-align: right;
+  }
+}
+
+@supports (padding: max(0px)) {
+  html body .home-page {
+    padding-left: max(clamp(8px, 1.6vw + 3px, 20px), env(safe-area-inset-left));
+    padding-right: max(clamp(8px, 1.6vw + 3px, 20px), env(safe-area-inset-right));
+  }
+}
+
+/* ==========================================================================
+   ۳) صفحه‌ی خانه
+   ========================================================================== */
+
+@media (min-width: 992px) {
+  html body .home-page {
+    /* دسکتاپ: ۸۰px برای منوی بالا (padding-top در .page-content) */
+    min-height: calc(100vh - 80px);
+    min-height: calc(100dvh - 80px);
+  }
+}
+
+/* قبلاً پنل کارت‌ها flex:1 بود و کل فضا را پر می‌کرد؛ حالا فقط به اندازه‌ی محتوا */
+html body .home-page > .welcome-card,
+html body .home-page > .glass-card {
+  flex: 0 1 auto;
+}
+
+/* دکمه‌ی اصلی روی پس‌زمینه‌ی گرادیانی هم دیده شود */
+html body .home-page .welcome-card .primary-btn {
+  color: #3730a3;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.25);
+  /* --- دکمه‌های سفید (روی گرادیان / بازگشت) --- */
+  border: 1px solid rgba(79, 70, 229, 0.35);
+}
+
+html body .home-page .welcome-card .primary-btn:hover {
+  background: #eef2ff;
+}
+
+/* --- کارت‌های خانه: سفید، هم‌خانواده با کارت‌های فهرست/پروفایل --- */
+html body .home-page .home-card {
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.26);
+}
+
+html body .home-page .home-card::before {
+  background: linear-gradient(180deg, rgba(79, 70, 229, 0.06), transparent 55%);
+}
+
+html body .home-page .home-card:hover {
+  box-shadow: 0 18px 38px rgba(2, 6, 23, 0.36);
+}
+
+html body .home-page .home-card .card-icon {
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
+}
+
+@media (max-width: 480px) {
+
+  /* قاب بیرونی هم کمی فضا بدهد تا کارت‌ها به لبه‌ی صفحه نچسبند */
+  html body .home-page .home-grid {
+    padding-inline: 12px;
+  }
+}
+
+html body .home-page .home-card {
+  border: 1px solid rgba(79, 70, 229, 0.28);
+}
+
+html body .home-page .welcome-card {
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+}
+
+@media (max-width: 575px) {
+  html body .home-page .welcome-card:has(> .user-info) {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  html body .home-page .welcome-card:has(> .user-info) .secondary-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+
+  html body .home-page .welcome-card:has(> .user-info) .user-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  html body .home-page .welcome-card:has(> .user-info) .user-info h2 {
+    margin: 0;
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ==========================================================================
+   کادر بالای صفحه‌ی خانه و «درباره ما»: همان پس‌زمینه‌ی کادر بالای پروفایل (.pf-hero)
+   ========================================================================== */
+html body .home-page .welcome-card:has(> .user-info) {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 45%, #0891b2 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 15px !important;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.32);
+  color: #fff;
+}
+
+html body .home-page .welcome-card:has(> .user-info)::before,
+html body .home-page .welcome-card:has(> .user-info)::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+html body .home-page .welcome-card:has(> .user-info)::before {
+  width: 190px;
+  height: 190px;
+  inset-block-start: -80px;
+  left: -50px;
+}
+
+html body .home-page .welcome-card:has(> .user-info)::after {
+  width: 120px;
+  height: 120px;
+  inset-block-end: -60px;
+  left: 90px;
+}
+
+/* محتوای کادر بالای دایره‌های تزئینی بماند */
+html body .home-page .welcome-card:has(> .user-info) > * {
+  position: relative;
+  z-index: 1;
+}
 
 /* ==================================================
    Home Page
@@ -9,14 +322,8 @@
 .home-page {
   width: 100%;
 
-
-
-  min-height: 0;
-
   display: flex;
   flex-direction: column;
-
-  gap: 15px;
 
   overflow: hidden;
 }
@@ -98,29 +405,6 @@
 .plan-box strong {
   color: #fff;
 
-
-}
-
-/* ==================================================
-   Wallet Box
-================================================== */
-
-.wallet-box {
-  min-width: 200px;
-
-  color: #fff;
-
-  font-size: 0.95rem;
-
-  line-height: 2;
-
-  text-align: center;
-}
-
-.wallet-box strong {
-  color: #fff;
-
-  font-weight: 700;
 }
 
 /* ==================================================
@@ -139,8 +423,6 @@
 
 .home-page > .glass-card {
   width: min(800px, 100%);
-
-  flex: 1 1 auto;
 
   min-height: 0;
 
@@ -296,38 +578,6 @@
 }
 
 /* ==================================================
-   Card Arrow
-================================================== */
-
-.card-arrow {
-  width: 42px;
-  height: 42px;
-
-  border-radius: $radius;
-
-  display: flex;
-
-  justify-content: center;
-  align-items: center;
-
-  background: rgba(151, 2, 156, 0.3);
-
-  color: #fff;
-
-  font-size: 1.3rem;
-
-  transition:
-    transform 0.3s ease,
-    background 0.3s ease;
-}
-
-.home-card:hover .card-arrow {
-  transform: translateX(-6px);
-
-  background: rgba(151, 2, 156, 0.5);
-}
-
-/* ==================================================
    Card Colors
 ================================================== */
 
@@ -357,10 +607,6 @@
 
     box-shadow: none;
   }
-
-  .home-card:hover .card-arrow {
-    transform: none;
-  }
 }
 
 /* ==================================================
@@ -370,12 +616,7 @@
 
 @include tablet {
   .home-page {
-    height: 100vh;
-    height: 100dvh;
-
     padding: 12px;
-
-    gap: 12px;
   }
 
   /* Welcome */
@@ -390,8 +631,7 @@
     font-size: 1rem;
   }
 
-  .plan-box,
-  .wallet-box {
+  .plan-box {
     min-width: 160px;
 
     font-size: 0.85rem;
@@ -441,15 +681,6 @@ margin: 0px auto;
 
     line-height: 1.8;
   }
-
-  .card-arrow {
-    width: 40px;
-    height: 40px;
-
-    border-radius: $radius;
-
-    font-size: 1.15rem;
-  }
 }
 
 /* ==================================================
@@ -461,14 +692,7 @@ margin: 0px auto;
   .home-page {
     width: 100%;
 
-    height: 100vh;
-    height: 100dvh;
-
-    min-height: 0;
-
     padding: 8px;
-
-    gap: 5px;
 
     overflow: hidden;
   }
@@ -507,8 +731,7 @@ margin: 0px auto;
     line-height: 1.6;
   }
 
-  .plan-box,
-  .wallet-box {
+  .plan-box {
     width: 100%;
 
     min-width: 0;
@@ -542,8 +765,6 @@ margin: 0px auto;
 
   .home-page > .glass-card {
     width: 100%;
-
-    flex: 1 1 auto;
 
     min-height: 0;
 
@@ -581,7 +802,7 @@ margin: 0px auto;
 
     min-height: var(--home-card-h);
 
-    padding: 15px 12px;
+    padding: 15px 20px;
 
     gap: 8px;
 
@@ -610,15 +831,6 @@ margin: 0px auto;
 
     line-height: 1.7;
   }
-
-  .card-arrow {
-    width: 36px;
-    height: 36px;
-
-    border-radius: $radius;
-
-    font-size: 1rem;
-  }
 }
 
 /* ==================================================
@@ -629,8 +841,6 @@ margin: 0px auto;
 @include small-mobile {
   .home-page {
     padding: 5px;
-
-    gap: 6px;
   }
 
   .welcome-card {
@@ -645,8 +855,7 @@ margin: 0px auto;
     font-size: 1rem;
   }
 
-  .plan-box,
-  .wallet-box {
+  .plan-box {
     padding: 6px 3px;
 
     font-size: 0.68rem;
@@ -703,14 +912,5 @@ margin: 0px auto;
     font-size: 0.68rem;
 
     line-height: 1.6;
-  }
-
-  .card-arrow {
-    width: 32px;
-    height: 32px;
-
-    border-radius: $radius;
-
-    font-size: 0.9rem;
   }
 }

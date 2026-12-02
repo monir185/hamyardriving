@@ -5,8 +5,10 @@ import { useNavigate } from 'react-router-dom';
 import { FiArrowLeft, FiBarChart2, FiBookOpen, FiClipboard, FiStar } from 'react-icons/fi';
 
 import { AuthContext } from '../context/AuthContext';
+import InstallAppButton from '../components/InstallAppButton';
 
-import { getSubscription, getWallet } from '../api/examApi';
+import { getSubscription } from '../api/examApi';
+import { FREE_MODE } from '../config/site';
 
 import '../assets/scss/base/global.scss';
 import '../assets/scss/pages/home.scss';
@@ -16,8 +18,7 @@ export default function Home() {
 
   const { user } = useContext(AuthContext);
 
-  const [walletBalance, setWalletBalance] = useState(0);
-
+  // اشتراک (فقط وقتی FREE_MODE خاموش است)
   const [subscription, setSubscription] = useState(null);
 
   //------------------------------------
@@ -25,28 +26,10 @@ export default function Home() {
   //------------------------------------
 
   useEffect(() => {
-    if (!user) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'ورود به حساب کاربری',
-        text: 'برای شروع آزمون باید ابتدا وارد حساب کاربری خود شوید.',
-        confirmButtonText: 'ورود به حساب',
-        cancelButtonText: 'انصراف',
-        showCancelButton: true,
-      }).then((result) => {
-        if (result.isConfirmed) {
-          navigate('/login');
-        }
-      });
+    // Home پشت ProtectedRoute است؛ کاربر لاگین‌نشده اینجا نمی‌رسد
+    if (!user) return;
 
-      return;
-    }
-    getWallet(user.id)
-      .then((res) => {
-        setWalletBalance(res.data.balance);
-      })
-
-      .catch(console.error);
+    if (FREE_MODE) return;
 
     getSubscription(user.id)
       .then((res) => {
@@ -58,28 +41,13 @@ export default function Home() {
 
   //------------------------------------
 
-  if (!user) {
-    Swal.fire({
-      icon: 'warning',
-      title: 'ورود به حساب کاربری',
-      text: 'برای شروع آزمون باید ابتدا وارد حساب کاربری خود شوید.',
-      confirmButtonText: 'ورود به حساب',
-      cancelButtonText: 'انصراف',
-      showCancelButton: true,
-    }).then((result) => {
-      if (result.isConfirmed) {
-        navigate('/login');
-      }
-    });
-
-    return;
-  }
+  if (!user) return null;
 
   //------------------------------------
 
-  const expireDate = subscription?.expire
-    ? new Date(subscription.expire).toLocaleDateString('fa-IR')
-    : '-';
+  // const expireDate = subscription?.expire
+  //   ? new Date(subscription.expire).toLocaleDateString('fa-IR')
+  //   : '-';
 
   //------------------------------------
 
@@ -151,26 +119,24 @@ export default function Home() {
 
       {/* کارت خوش آمدگویی */}
       <div className="welcome-card">
-         <button className='secondary-btn'>
-        دانلود اپلیکشن
-        </button>
-       
+        {/* تا وقتی اپ نصب نشده نمایش داده می‌شود؛ بعد از نصب (یا داخل خود اپ) دیگر نمی‌آید */}
+        <InstallAppButton className="secondary-btn" />
+
         <div className="user-info" onClick={() => navigate('/profile')} role="button" tabIndex={0}>
           <h2>سلام {user.username}</h2>
         </div>
 
-         <div className="plan-box">
-          
-          
-          {!subscription?.plan ? (
-            <button className="primary-btn mt-2" onClick={() => navigate('/subscription')}>
-              خرید اشتراک
-            </button>
-          ) : (
-         
-          <strong className="mx-1">⭐ اشتراک فعال دارید</strong>
-          )}
-        </div>
+        {!FREE_MODE && (
+          <div className="plan-box">
+            {!subscription?.plan ? (
+              <button className="primary-btn mt-2" onClick={() => navigate('/subscription')}>
+                خرید اشتراک
+              </button>
+            ) : (
+              <strong className="mx-1">⭐ اشتراک فعال دارید</strong>
+            )}
+          </div>
+        )}
       </div>
 
       {/* هدر صفحه */}
@@ -182,9 +148,10 @@ export default function Home() {
           {cards.map((card) => (
             <div key={card.id} className="home-card" onClick={() => navigate(card.path)}>
               <div
-                className="card-icon"
+                className="card-icon text-center"
                 style={{
                   background: card.color,
+                  
                 }}
               >
                 {card.icon}
@@ -193,7 +160,7 @@ export default function Home() {
               <div className="card-body mt-2">
                 <h2>{card.title}</h2>
 
-                <p>{card.subtitle}</p>
+                <p className='text-center'>{card.subtitle}</p>
               </div>
 
             

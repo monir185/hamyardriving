@@ -20,6 +20,8 @@ export default function ChapterPartList({
   title,
   description,
   back,
+  backTo,
+  image,
   isPublic = false,
   seoContent = null,
   children,
@@ -40,6 +42,8 @@ export default function ChapterPartList({
       showGuestHint
       empty={parts === 0}
       back={back}
+      backTo={backTo}
+      headerImage={image}
       footer={children}
       seoContent={seoContent}
     >

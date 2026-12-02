@@ -6,7 +6,7 @@ import { BANNER_CONTENT, toParagraphs } from '../config/bannerContent';
 import { CLASSIFIED_SUBJECT_SLUG, REAL_SUBJECT_SLUG } from '../config/examSubjects';
 import { isMobileDevice } from '../utils/device';
 
-import './DesktopBanner.scss';
+import '../assets/scss/components/DesktopBanner.scss';
 
 const { title, subtitle, features, desktop } = BANNER_CONTENT;
 
@@ -31,7 +31,7 @@ export default function DesktopBanner() {
     <section className="desktop-banner" aria-label={desktop.ariaLabel}>
       <div className="desktop-banner__brand">
         <img
-          src="/banner-logo.png"
+          src="/banner-logo.webp"
           alt=""
           width="340"
           height="333"

@@ -1,38 +1,29 @@
 import { useContext, useState } from 'react';
-import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { FiLock, FiUser } from 'react-icons/fi';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { safeReturnPath } from '../utils/loginRedirect';
 import Swal from 'sweetalert2';
-
 import { AuthContext } from '../context/AuthContext';
-
-import { deleteDevice, loginUser } from '../api/authApi';
-
-import { getDeviceInfo } from '../utils/deviceFingerprint';
-
-import logo from '../assets/images/logo.png';
-import DeviceModal from '../components/DeviceModal';
-
-import '../assets/scss/pages/login.scss';
+import { requestLogin } from '../utils/authFlow'; // دوره‌ی رایگان: deleteDevice کامنت
+import AuthShell from '../components/auth/AuthShell';
+import Field from '../components/auth/Field';
+// import DeviceModal from '../components/DeviceModal'; // دوره‌ی رایگان: کامنت
 
 export default function Login() {
   const navigate = useNavigate();
-
+  const location = useLocation();
   const { login } = useContext(AuthContext);
 
   const [phone, setPhone] = useState('');
-
   const [password, setPassword] = useState('');
-
-  const [showPassword, setShowPassword] = useState(false);
-
   const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
 
-  const [showDevices, setShowDevices] = useState(false);
-
-  const [devices, setDevices] = useState([]);
+  // دوره‌ی رایگان: مدیریت دستگاه‌ها فعلاً کامنت شده است
+  // const [showDevices, setShowDevices] = useState(false);
+  // const [devices, setDevices] = useState([]);
 
   //--------------------------------------------------
-
   const validate = () => {
     const temp = {};
 
@@ -50,155 +41,111 @@ export default function Login() {
   };
 
   //--------------------------------------------------
-
-  const handleDeleteDevice = async (id) => {
-    try {
-      await deleteDevice(id);
-
-      setDevices((prev) => prev.filter((d) => d.id !== id));
-
-      Swal.fire({
-        icon: 'success',
-
-        title: 'دستگاه حذف شد',
-      });
-    } catch (err) {
-      Swal.fire({
-        icon: 'error',
-
-        title: err.response?.data?.message || 'خطا در حذف دستگاه',
-      });
-    }
-  };
+  // const handleDeleteDevice = async (id) => {
+  //   try {
+  //     await deleteDevice(id);
+  //
+  //     setDevices((prev) => prev.filter((d) => d.id !== id));
+  //
+  //     Swal.fire({
+  //       icon: 'success',
+  //       title: 'دستگاه حذف شد',
+  //     });
+  //   } catch (err) {
+  //     Swal.fire({
+  //       icon: 'error',
+  //       title: err.response?.data?.message || 'خطا در حذف دستگاه',
+  //     });
+  //   }
+  // };
 
   //--------------------------------------------------
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!validate()) return;
 
     try {
-      const info = await getDeviceInfo();
-      localStorage.setItem('device_hash', info.fingerprint);
-      const res = await loginUser({
-        phone,
+      setLoading(true);
 
-        password,
+      login(await requestLogin(phone, password));
 
-        device_hash: info.fingerprint,
-
-        device_name: info.device,
-
-        browser: info.browser,
-
-        os: info.os,
-      });
-
-      login(res.data);
-
-      navigate(`/home`);
+      // بازگشت به صفحه‌ای که از آن برای ورود آمده بود؛ وگرنه صفحه‌ی اصلی
+      navigate(safeReturnPath(location.state?.from) || '/home', { replace: true });
     } catch (err) {
-      if (err.response?.status === 403 && err.response.data?.devices) {
-        setDevices(err.response.data.devices);
-
-        setShowDevices(true);
-
-        return;
-      }
+      // if (err.response?.status === 403 && err.response.data?.devices) {
+      //   setDevices(err.response.data.devices);
+      //
+      //   setShowDevices(true);
+      //
+      //   return;
+      // }
 
       Swal.fire({
         icon: 'error',
-
         title: err.response?.data?.message || 'خطا در ورود',
       });
+    } finally {
+      setLoading(false);
     }
   };
 
+  const goOtp = (action) => {
+    localStorage.setItem('otp_action', action);
+
+    navigate('/requestOtp');
+  };
+
   //--------------------------------------------------
-
   return (
-    <div className="auth-page">
-      <div className="auth-card glassGard">
-        <div className="auth-header">
-          <img src={logo} alt="همیار درس" className="auth-logo-image" />
-          <h5 className="mt-2 text-center">به همیار رانندگی خوش آمدید!</h5>
-          <p className="auth-subtitle text-end">
-            برای ورود شماره همراه یا نام کاربری خود را وارد کنید.
-          </p>
-        </div>
+    <AuthShell
+      title="به همیار رانندگی خوش آمدید"
+      subtitle="برای ورود، شماره موبایل یا نام کاربری و رمز عبور خود را وارد کنید."
+    >
+      <form onSubmit={handleSubmit} autoComplete="off" noValidate>
+        <Field
+          label="شماره موبایل یا نام کاربری"
+          icon={FiUser}
+          placeholder="مثلاً 09123456789"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          error={errors.phone}
+          dir="ltr"
+          autoComplete="username"
+        />
 
-        <form onSubmit={handleSubmit} autoComplete="off">
-          <div className="form-group">
-            <input
-              className="auth-input"
-              placeholder="شماره موبایل یا نام کاربری"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
+        <Field
+          label="رمز عبور"
+          icon={FiLock}
+          type="password"
+          placeholder="رمز عبور"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={errors.password}
+          dir="ltr"
+          autoComplete="current-password"
+        />
 
-            {errors.phone && <div className="input-error">{errors.phone}</div>}
-          </div>
-
-          <div className="form-group">
-            <div className="password-input-container">
-              <input
-                className="auth-input"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="رمز عبور"
-                autoComplete="off"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-
-              <span className="password-toggle" onClick={() => setShowPassword(!showPassword)}>
-                {showPassword ? <FaEye /> : <FaEyeSlash />}
-              </span>
-            </div>
-
-            {errors.password && <div className="input-error">{errors.password}</div>}
-          </div>
-
-          <div className="forgot-password-container">
-            <span
-              className="forgot-password-link"
-              onClick={() => {
-                localStorage.setItem(
-                  'otp_action',
-
-                  'reset',
-                );
-
-                navigate('/requestOtp');
-              }}
-            >
-              رمز عبور خود را فراموش کرده‌اید؟
-            </span>
-          </div>
-
-          <button className="primary-btn" type="submit">
-            ورود
-          </button>
-        </form>
-
-        <div className="register-section">
-          <button
-            className="primary-btn"
-            onClick={() => {
-              localStorage.setItem(
-                'otp_action',
-
-                'register',
-              );
-
-              navigate('/requestOtp');
-            }}
-          >
-            ثبت نام
+        <div className="ax-links">
+          <button type="button" className="ax-link" onClick={() => goOtp('reset')}>
+            رمز عبور خود را فراموش کرده‌اید؟
           </button>
         </div>
+
+        <button className="ax-btn" type="submit" disabled={loading}>
+          {loading ? 'در حال ورود...' : 'ورود'}
+        </button>
+      </form>
+
+      <div className="ax-divider">
+        <span>حساب کاربری ندارید؟</span>
       </div>
 
+      <button type="button" className="ax-btn ax-btn--ghost" onClick={() => goOtp('register')}>
+        ثبت‌نام در همیار رانندگی
+      </button>
+
+      {/* دوره‌ی رایگان: مدیریت دستگاه‌ها فعلاً کامنت شده است
       <DeviceModal
         open={showDevices}
         loading={false}
@@ -207,6 +154,7 @@ export default function Login() {
         onClose={() => setShowDevices(false)}
         onDelete={handleDeleteDevice}
       />
-    </div>
+      */}
+    </AuthShell>
   );
 }

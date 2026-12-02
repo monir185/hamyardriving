@@ -1,11 +1,15 @@
 import { lazy, Suspense, useContext } from 'react';
 import { Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom';
 import { AuthContext } from './context/AuthContext';
-import { BOOK_PATH } from './config/site';
+import { hasAccount } from './utils/authFlow';
+import { APP_PATH, BOOK_PATH } from './config/site';
 import NoIndex from './components/NoIndex';
 import ProtectedRoute from './components/ProtectedRoute';
+import { FREE_MODE } from './config/site';
+// صفحه‌های پرداخت، کیف پول و اشتراک فقط وقتی FREE_MODE خاموش است ثبت می‌شوند
 const PaymentResultPage = lazy(() => import('./pages/PaymentResultPage'));
 const BookDownload = lazy(() => import('./feacher/landing/pages/BookDownload'));
+const AppDownload = lazy(() => import('./feacher/landing/pages/AppDownload'));
 const Login = lazy(() => import('./pages/Login'));
 const Home = lazy(() => import('./pages/Home'));
 const Register = lazy(() => import('./pages/Register'));
@@ -44,11 +48,23 @@ const BookmarkExam = lazy(() => import('./pages/BookmarkExam'));
 
 const BookmarkGame = lazy(() => import('./pages/BookmarkGame'));
 
+// آدرس اصلی سایت (/):
+//  - کاربر واردشده → Home
+//  - کاربری که قبلاً ثبت‌نام کرده/وارد شده ولی الان خارج است → ورود (و بعد از ورود Home)
+//  - بازدیدکننده‌ی تازه (و ربات‌های گوگل) → لندینگ
+// لندینگ همیشه از /landing هم در دسترس است.
 function HomeRedirect() {
-  const { user } = useContext(AuthContext);
+  const { user, loading } = useContext(AuthContext);
+
+  // تا خواندن کاربر ذخیره‌شده تمام نشده، لندینگ نشان داده نشود (چشمک‌زدن لندینگ قبل از Home)
+  if (loading) return null;
 
   if (user) {
     return <Navigate to="/home" replace />;
+  }
+
+  if (hasAccount()) {
+    return <Navigate to="/login" replace state={{ from: '/home' }} />;
   }
 
   return <Landing />;
@@ -74,14 +90,16 @@ function App() {
     <Suspense fallback={<div className="loading-page">در حال بارگذاری...</div>}>
       <Routes>
         {/* ---------- صفحات عمومی ---------- */}
-        <Route
-  path="/payment/result"
-  element={
-    <ProtectedRoute>
-      <PaymentResultPage />
-    </ProtectedRoute>
-  }
-/>
+        {!FREE_MODE && (
+          <Route
+            path="/payment/result"
+            element={
+              <ProtectedRoute>
+                <PaymentResultPage />
+              </ProtectedRoute>
+            }
+          />
+        )}
         <Route path="/" element={<HomeRedirect />} />
         <Route path="/landing" element={<Landing />} />
         <Route path="/subject/:gradeSlug/:subjectSlug" element={<OldSubjectRedirect />} />
@@ -96,11 +114,14 @@ function App() {
           <Route path="/classified-exam" element={<ClassifiedLanding />} />
           <Route path="/classified-exam/:subjectSlug" element={<ClassifiedSubject />} />
           <Route path={BOOK_PATH} element={<BookDownload />} />
+          <Route path={APP_PATH} element={<AppDownload />} />
           <Route
             path="/classified-exam/:subjectSlug/:chapterId"
             element={<ClassifiedChapter />}
           />
           <Route path="/real-exam" element={<RealExamLanding />} />
+          {/* «درباره ما» برای مهمان هم باز است (ایندکس‌پذیر)؛ کاربر واردشده داخل MainLayout می‌بیند */}
+          <Route path="/about" element={<AboutPage />} />
 
           <Route
             path="/exam/:chapterId/:part?"
@@ -154,31 +175,27 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/about"
-            element={
-              <ProtectedRoute>
-                <AboutPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/wallet"
-            element={
-              <ProtectedRoute>
-                <WalletPage />
-              </ProtectedRoute>
-            }
-          />
+          {!FREE_MODE && (
+            <Route
+              path="/wallet"
+              element={
+                <ProtectedRoute>
+                  <WalletPage />
+                </ProtectedRoute>
+              }
+            />
+          )}
 
-          <Route
-            path="/subscription"
-            element={
-              <ProtectedRoute>
-                <SubscriptionPage />
-              </ProtectedRoute>
-            }
-          />
+          {!FREE_MODE && (
+            <Route
+              path="/subscription"
+              element={
+                <ProtectedRoute>
+                  <SubscriptionPage />
+                </ProtectedRoute>
+              }
+            />
+          )}
 
           <Route
             path="/exam-question/:questionId"

@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
+import { FiBarChart2, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 
 import Swal from 'sweetalert2';
 
 import { deleteExamResult, getUserResults } from '../api/examApi';
 import '../assets/scss/pages/Results.scss';
+
 import JalaliDateRangePicker from '../components/JalaliRangePicker';
+import PageHero from '../components/PageHero';
 import { POINTS_PER_QUESTION } from '../config/exam';
 import useAuth from '../hooks/useAuth';
 
 // باید با RESULTS_PAGE_SIZE در بک‌اند یکی باشد (برای شماره‌ی ردیف)
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 10;
 
 // تاریخ محلی به شکل YYYY-MM-DD برای فیلتر سمت سرور
 const toIsoDate = (date) =>
@@ -259,14 +262,13 @@ export default function Results() {
 
   return (
     <div className="results-page">
+    
+
       <div className="results-wrapper">
-        <h3 className="results-title text-center">📊 نتایج آزمون‌ها</h3>
-
-        <div className="filter-box mb-2">
-          <p className="mt-2">انتخاب بازه زمانی:</p>
-
+        {/* انتخاب بازه‌ی زمانی داخل کادر بالای صفحه */}
+        <PageHero icon={FiBarChart2} title="نتایج آزمون‌ها">
           <JalaliDateRangePicker onChange={handleRangeChange} />
-        </div>
+        </PageHero>
 
         {error && (
           <div className="results-state">
@@ -403,7 +405,7 @@ export default function Results() {
               disabled={page === 1}
               onClick={() => setPage(page - 1)}
             >
-              <i className="bi bi-chevron-right"></i>
+              <FiChevronLeft aria-hidden="true" />
             </button>
 
             {page > 3 && (
@@ -443,7 +445,7 @@ export default function Results() {
               disabled={page === totalPages}
               onClick={() => setPage(page + 1)}
             >
-              <i className="bi bi-chevron-left"></i>
+              <FiChevronRight aria-hidden="true" />
             </button>
           </div>
         )}

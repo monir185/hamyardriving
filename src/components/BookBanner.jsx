@@ -1,4 +1,4 @@
-import './BookBanner.scss';
+import '../assets/scss/components/BookBanner.scss';
 
 /**
  * بنر صفحه‌ی اول: یک کتاب باز که مباحث آیین نامه (تابلوها، خط‌کشی‌ها، چراغ، عابر پیاده،

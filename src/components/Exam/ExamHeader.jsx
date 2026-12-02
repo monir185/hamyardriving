@@ -1,8 +1,8 @@
-import './ExamHeader.scss';
+import '../../assets/scss/components/exam/ExamHeader.scss';
 import { POINTS_PER_QUESTION } from "../../config/exam";
 
 // برچسب بالای عنوان برای هر نوع آزمون (آزمون معمولی برچسب ندارد)
-const TYPE_BADGE = {
+export const TYPE_BADGE = {
   retry: 'آزمون از پاسخ‌های اشتباه',
   'retry-live': 'آزمون از پاسخ‌های اشتباه',
   search: 'نتایج جستجو',
@@ -17,7 +17,7 @@ const faNumber = (value) => Number(value).toLocaleString('fa-IR');
  *   آزمون شماره ۵                                    (آزمون شبیه‌ساز)
  *   آزمون از سوالات نشان‌شده | ترکیبی از ۵ بخش      (آزمون نشان‌شده‌ها)
  */
-function getTitleParts({ type, examInfo, examId }) {
+export function getTitleParts({ type, examInfo, examId }) {
   if (type === 'real') {
     return [`آزمون شماره ${examId || examInfo.chapter || ''}`.trim()];
   }

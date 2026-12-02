@@ -4,7 +4,8 @@ import { AuthContext } from '../../../context/AuthContext';
 import { getSubject } from '../../../api/examApi';
 import Loading from '../../../components/common/Loading';
 import LoadError from '../../../components/common/LoadError';
-import { CLASSIFIED_PATH } from '../../../config/examSubjects';
+import { CLASSIFIED_PATH, getSubjectImageUrl } from '../../../config/examSubjects';
+import { FREE_WORD } from '../../../config/site';
 import NotFound from '../../../pages/NotFound';
 import SubjectChapterList from '../../../pages/SubjectChapterList';
 
@@ -34,7 +35,7 @@ export default function ClassifiedSubject() {
 
   const path = `${CLASSIFIED_PATH}/${subjectSlug}`;
 
-  const description = `سوالات آیین نامه رانندگی «${subject.title}» به صورت آزمون آنلاین؛ بعد از پاسخ به هر سوال، جواب صحیح نمایش داده می‌شود.`;
+  const description = `سوالات آیین نامه رانندگی «${subject.title}» به صورت آزمون آنلاین ${FREE_WORD.trim()}`.trim();
 
   return (
     <>
@@ -44,7 +45,7 @@ export default function ClassifiedSubject() {
         <SeoHead
           entity={subject}
           path={path}
-          fallback={{ title: `آزمون ${subject.title}`, description }}
+          fallback={{ title: `آزمون ${FREE_WORD}${subject.title}`, description }}
           breadcrumb={[
             { name: 'آزمون‌های طبقه‌بندی‌شده', path: CLASSIFIED_PATH },
             { name: subject.title, path },
@@ -54,6 +55,7 @@ export default function ClassifiedSubject() {
         <SubjectChapterList
           subjectSlug={subjectSlug}
           subjectTitle={subject.title}
+          image={getSubjectImageUrl(subject)}
           description={!user && subject.intro ? subject.intro : description}
           isPublic
         />

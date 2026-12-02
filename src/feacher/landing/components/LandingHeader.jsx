@@ -4,11 +4,11 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { FiDownload, FiMenu, FiX } from 'react-icons/fi';
 
 import { CLASSIFIED_SUBJECT_SLUG, REAL_SUBJECT_SLUG } from '../../../config/examSubjects';
-import { BOOK_PATH, SITE_NAME } from '../../../config/site';
+import { APP_PATH, BOOK_PATH, SITE_NAME } from '../../../config/site';
 import { AuthContext } from '../../../context/AuthContext';
 import useInstallApp from '../../../hooks/useInstallApp';
 
-import './LandingHeader.scss';
+import '../../../assets/scss/components/LandingHeader.scss';
 
 // نوار بالای صفحه‌ی اول: لوگو (راست) + منو (وسط) + ورود/ثبت‌نام (چپ)
 // در موبایل لوگو سر جایش می‌ماند، منو جمع می‌شود و دکمه‌های ورود/ثبت‌نام زیر گزینه‌ها می‌آیند.
@@ -102,6 +102,18 @@ export default function LandingHeader() {
               </NavLink>
             </li>
 
+            <li>
+              <NavLink to={APP_PATH} className={linkClass} onClick={closeMenu}>
+                دانلود اپلیکیشن
+              </NavLink>
+            </li>
+
+            <li>
+              <NavLink to="/about" className={linkClass} onClick={closeMenu}>
+                درباره ما
+              </NavLink>
+            </li>
+
             {/* فقط روی موبایل و تا وقتی اپ نصب نشده نمایش داده می‌شود */}
             {visible && (
               <li>
@@ -114,12 +126,12 @@ export default function LandingHeader() {
                     onClick={closeMenu}
                   >
                     <FiDownload />
-                    دانلود اپلیکیشن
+                    نصب سریع اپلیکیشن
                   </a>
                 ) : (
                   <button type="button" className="landing-install-btn" onClick={handleInstall}>
                     <FiDownload />
-                    دانلود اپلیکیشن
+                    نصب سریع اپلیکیشن
                   </button>
                 )}
               </li>

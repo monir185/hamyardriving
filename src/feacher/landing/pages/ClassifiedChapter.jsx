@@ -5,10 +5,12 @@ import { getChapterById } from '../../../api/examApi';
 import Loading from '../../../components/common/Loading';
 import LoadError from '../../../components/common/LoadError';
 import { CLASSIFIED_PATH } from '../../../config/examSubjects';
+import { FREE_WORD } from '../../../config/site';
 import ChapterPartList from '../../../pages/ChapterPartList';
 import NotFound from '../../../pages/NotFound';
 
-import ChapterSamples from '../components/ChapterSamples';
+// import ChapterSamples from '../components/ChapterSamples'; // پاسخ صحیح نباید قبل از آزمون دیده شود
+import ChapterIntro from '../components/ChapterIntro';
 import GuestHeader from '../components/GuestHeader';
 import SeoHead from '../components/SeoHead';
 
@@ -77,8 +79,8 @@ export default function ClassifiedChapter() {
           entity={chapter}
           path={path}
           fallback={{
-            title: `سوالات ${chapter.title} آیین نامه رانندگی با جواب`,
-            description: `نمونه سوال ${chapter.title} آیین نامه رانندگی پایه سوم به صورت آزمون آنلاین؛ بعد از پاسخ به هر سوال، جواب صحیح نمایش داده می‌شود.`,
+            title: `آزمون ${FREE_WORD}${chapter.title} آیین نامه رانندگی با جواب`,
+            description: `نمونه سوال ${chapter.title} آیین نامه رانندگی پایه سوم به صورت آزمون آنلاین ${FREE_WORD.trim()}`.trim(),
           }}
           breadcrumb={[
             { name: 'آزمون‌های طبقه‌بندی‌شده', path: CLASSIFIED_PATH },
@@ -90,10 +92,13 @@ export default function ClassifiedChapter() {
         <ChapterPartList
           chapter={chapter}
           title={heading}
-          description={`آزمون آنلاین و نمونه سوال ${chapter.title}؛ بعد از پاسخ به هر سوال، جواب صحیح نمایش داده می‌شود.`}
+          description={`آزمون آنلاین و نمونه سوال ${chapter.title}`}
           back={back}
+          backTo={back.to}
           isPublic
-          seoContent={<ChapterSamples chapterId={chapter.id} chapterTitle={chapter.title} />}
+          // نمونه سوال‌ها (همراه پاسخ صحیح) فعلاً کامنت شده است؛ نتیجه/پاسخ فقط بعد از پایان آزمون نشان داده شود
+          // seoContent={<ChapterSamples chapterId={chapter.id} chapterTitle={chapter.title} />}
+          seoContent={<ChapterIntro chapter={chapter} />}
         />
       </main>
     </>

@@ -48,18 +48,58 @@ html {
    مقیاس رابط کاربری (معادل زوم مرورگر)
    --ui-scale : همه‌ی مقدارهای px پروژه در این ضریب ضرب می‌شوند
                 (postcss-ui-scale.cjs هنگام بیلد این کار را می‌کند)
-   ۱     ← موبایل، تبلت و لپ‌تاپ‌ها (بدون تغییر)
-   ۰٫۷۵  ← عرض ۱۶۰۰px و بیشتر (مثلاً 1920×1080) ≈ زوم ۷۵٪ مرورگر
+   ۱     ← بدون تغییر
+   ۰٫۷   ← مقدار فعلی؛ روی همه‌ی اندازه‌ها اعمال می‌شود (≈ زوم ۷۰٪ مرورگر)
    برای کوچک‌تر/بزرگ‌تر کردن فقط همین عدد را عوض کنید.
 ================================================== */
 
 :root {
   --ui-scale: 0.7;
+
+  /* Glass Card
+     --glass-max    : حداکثر عرض کارت (در صفحه‌های ≥1600px بیشتر می‌شود)
+     --glass-gutter : فاصله‌ی کل از دو طرف صفحه
+     --glass-offset : فضایی که بقیه‌ی صفحه (ناوبار، هدر و ...) از ارتفاع می‌گیرند */
+  --glass-max: 1200px;
+  --glass-gutter: 2%;
+  --glass-offset: 250px;
+
+  /* اندازه‌ی یکسان کادرهای همه‌ی صفحه‌ها (جستجو، نتایج، پروفایل، درباره ما، فهرست‌ها)
+     --page-max : حداکثر عرض در دسکتاپ
+     --page-r   : گردی گوشه‌ی کادر بالای صفحه (hero)
+     --page-w   : عرض کادرها */
+  --page-max: 1240px;
+  --page-r: 15px;
+  --page-w: calc(100% - 24px);
+
+  /* گردی کارت‌های اصلی (.glass-card، کارت جستجو، کارت نشان‌شده‌ها) و نوار دکمه‌ی بازگشت
+     که روی لبه‌ی پایین همین کارت‌ها می‌نشیند. هر دو باید از همین متغیر بگیرند
+     تا گوشه‌ی نوار دقیقاً با گوشه‌ی کارت یکی باشد. */
+  --card-r: 15px;
+
+  /* ارتفاع استاندارد فیلدها و دکمه‌ها؛ هم با عرض و هم با ارتفاع صفحه رشد می‌کند.
+     ~42px روی موبایل، ~46px روی 1366x768، ~52px روی 1920x1080، سقف 58px */
+  --control-h: clamp(42px, 1.6vh + 1.1vw + 14px, 58px);
+  --control-h-sm: calc(var(--control-h) * 0.85);
+}
+
+/* مقدارهای ریسپانسیو متغیرهای بالا */
+@media (min-width: 992px) {
+  :root {
+    --page-w: min(var(--page-max), calc(100% - 64px));
+  }
+}
+
+@media (max-width: 575px) {
+  :root {
+    --page-r: 15px;
+  }
 }
 
 @media (min-width: 1600px) {
   :root {
-    --ui-scale: 0.7;
+    /* × ضریب 0.7 ≈ 1190px روی صفحه */
+    --glass-max: 1700px;
   }
 
   /* فونت پایه (rem) هم هم‌مقیاس: ~14px در 1600، ~15px در 1920 */
@@ -81,7 +121,10 @@ body {
   background: $background;
   color: $text;
 
+  /* vh در مرورگر موبایل ارتفاعِ «بدون نوار آدرس» است و از ارتفاع قابل‌دیدن بیشتر می‌شود؛
+     همین باعث اسکرول بیهوده و فضای خالی پایین صفحه می‌شد. dvh ارتفاع واقعی را می‌دهد. */
   min-height: 100vh;
+  min-height: 100dvh;
 
   overflow-x: hidden;
 
@@ -93,6 +136,10 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   width: 100%;
+
+  /* margin بالای اولین فرزند (مثل کارت‌ها) از body بیرون نزند و ارتفاع سند را از ارتفاع صفحه بیشتر نکند
+     (باعث اسکرول چند پیکسلی بیهوده و فضای خالی پایین صفحه می‌شد) */
+  display: flow-root;
 }
 
 /* ==================================================
@@ -147,7 +194,7 @@ p {
 small {
   color: $text-light;
 
-  font-size: clamp(0.7rem, 0.70rem + 0.1vw, 0.80rem);
+  font-size: clamp(0.7rem, 0.7rem + 0.1vw, 0.8rem);
 }
 
 strong,
@@ -191,50 +238,18 @@ img {
 }
 
 /* ==================================================
-   Glass Card - متغیرهای رسپانسیو
-   --glass-max    : حداکثر عرض کارت (با بزرگ شدن صفحه نمایش بیشتر می‌شود)
-   --glass-gutter : فاصله‌ی کل از دو طرف صفحه
-   --glass-offset : فضایی که بقیه‌ی صفحه (ناوبار، هدر و ...) از ارتفاع می‌گیرند
-================================================== */
-
-:root {
-  --glass-max: 1200px;
-  --glass-gutter: 2%;
-  --glass-offset: 250px;
-
-  /* ارتفاع استاندارد فیلدها و دکمه‌ها؛ هم با عرض و هم با ارتفاع صفحه رشد می‌کند.
-     ~42px روی موبایل، ~46px روی 1366x768، ~52px روی 1920x1080، سقف 58px */
-  --control-h: clamp(42px, 1.6vh + 1.1vw + 14px, 58px);
-  --control-h-sm: calc(var(--control-h) * 0.85);
-}
-
-@media (min-width: 1600px) {
-  :root {
-    /* × ضریب 0.75 ≈ 1275px روی صفحه */
-    --glass-max: 1700px;
-  }
-}
-
-@media (min-width: 2200px) {
-  :root {
-    --glass-max: 1700px;
-  }
-}
-
-/* ==================================================
    Glass Header Card
 ================================================== */
 
 .glass-header-card {
-  width: min(var(--glass-max), calc(100% - var(--glass-gutter)));
+  /* عرض، padding، پس‌زمینه و سایه‌ی این کارت در بخش «هدر و کارت‌های فهرست» همین فایل
+     و در RealExamList.scss تعیین می‌شود (کارت همیشه داخل .exam-list-page است) */
 
   /* قبلاً height: 130px ثابت بود و با عنوان/توضیح بلند سرریز می‌شد */
   height: auto;
   min-height: 130px;
 
   margin: 5px auto;
-
-  padding: clamp(12px, 1.2vw, 22px);
 
   display: flex;
   flex-direction: column;
@@ -243,13 +258,6 @@ img {
   gap: 0.25rem;
 
   border-radius: $radius !important;
-
-  background: $glass-bg;
-
-  border: 1px solid $glass-border;
-
-  /* $shadow فقط یک رنگ بود و box-shadow نامعتبر می‌شد */
-  box-shadow: 0 10px 30px $glass-shadow;
 
   backdrop-filter: blur(22px);
 
@@ -260,17 +268,24 @@ img {
   h1 {
     margin: 0;
 
-
     overflow-wrap: anywhere;
   }
 
   p {
     margin: 0 10px;
-font-size: 18px;
   }
 
   > *:last-child {
     margin-bottom: 0;
+  }
+
+  /* لپ‌تاپ‌های کم‌ارتفاع (مثلاً 1366x768 یا مرورگر با نوار ابزار زیاد) و تبلت */
+  @media (min-width: 992px) and (max-height: 760px) {
+    min-height: 0;
+  }
+
+  @include tablet {
+    min-height: 0;
   }
 }
 
@@ -279,7 +294,7 @@ font-size: 18px;
 ================================================== */
 
 .glass-card {
-  p{
+  p {
     font-size: 18px;
   }
   scrollbar-width: thin;
@@ -310,12 +325,9 @@ font-size: 18px;
 
   margin: clamp(8px, 1.2vw, 20px) auto;
 
-
-  border-radius: $radius !important;
+  border-radius: var(--card-r) !important;
 
   background: rgba(255, 255, 255, 0.1);
-
-  border: 1px solid $glass-border;
 
   box-shadow: 0 10px 30px $glass-shadow;
 
@@ -341,12 +353,6 @@ font-size: 18px;
 
 /* لپ‌تاپ‌های کم‌ارتفاع (مثلاً 1366x768 یا مرورگر با نوار ابزار زیاد) */
 @media (min-width: 992px) and (max-height: 760px) {
-  .glass-header-card {
-    min-height: 0;
-
-    padding: 10px 16px;
-  }
-
   .glass-card {
     margin-block: 8px;
 
@@ -436,31 +442,21 @@ button {
 ================================================== */
 
 .primary-btn {
-  padding: 12px 24px;
-  width: 200px;
-  margin: 5px 0px;
+  padding: 8px 20px;
+  width: auto;
+  min-width: 130px;
+  margin: 6px 0px;
 
   border-radius: $radius;
 
-  border: 1px solid #0072ff;
-
-  color: white;
-
-  background: linear-gradient(135deg, #00c6ff, #0072ff);
-
-  box-shadow: 0 10px 25px rgba(0, 114, 255, 0.35);
-
   &:hover {
     transform: translateY(-2px);
-
-    box-shadow: 0 16px 30px rgba(0, 114, 255, 0.45);
   }
 }
 
 /* ارتفاع هم‌اندازه‌ی دکمه‌ها با فیلدها */
 .primary-btn,
 .secondary-btn,
-.success-btn,
 .danger-btn {
   min-height: var(--control-h-sm);
 }
@@ -470,36 +466,11 @@ button {
 ================================================== */
 
 .secondary-btn {
-  padding: 10px 20px;
+  padding: 8px 18px;
 
-  margin: 10px;
-font-size: 18px;
-font-weight: 500;
+  margin: 6px;
+  font-size: 0.92rem;
   border-radius: $radius;
-
-  border: 1px solid #4f46e5;
-
-  color: white;
-
-  background: linear-gradient(135deg, #8b5cf6, #4f46e5);
-}
-
-/* ==================================================
-   Success Button
-================================================== */
-
-.success-btn {
-  padding: 10px 20px;
-
-  margin: 10px;
-
-  border: none;
-
-  border-radius: $radius;
-
-  color: white;
-
-  background: linear-gradient(135deg, #22c55e, #16a34a);
 }
 
 /* ==================================================
@@ -507,16 +478,12 @@ font-weight: 500;
 ================================================== */
 
 .danger-btn {
-  padding: 10px 20px;
-  margin: 10px;
+  padding: 8px 18px;
+  margin: 6px;
 
   border-radius: $radius;
 
-  border: 1px solid #ed5a5a;
-
   color: white;
-
-  background: linear-gradient(135deg, #ed5a5a, #dc2626);
 }
 
 /* ==================================================
@@ -531,14 +498,6 @@ font-weight: 500;
 
 .text-center {
   text-align: center;
-}
-
-.text-right {
-  text-align: right;
-}
-
-.text-left {
-  text-align: left;
 }
 
 /* ==================================================
@@ -577,12 +536,6 @@ font-weight: 500;
     margin: 8px auto;
   }
 
-  .glass-header-card {
-    min-height: 0;
-
-    padding: 12px;
-  }
-
   .container {
     width: 95%;
   }
@@ -602,12 +555,11 @@ font-weight: 500;
   }
 
   .primary-btn,
-  .secondary-btn,
-  .success-btn,
-  .danger-btn {
-    padding: 9px 17px;
+.secondary-btn,
+.danger-btn {
+    padding: 7px 15px;
 
-    margin: 7px;
+    margin: 5px;
   }
 }
 
@@ -619,8 +571,6 @@ font-weight: 500;
 @include mobile {
   body {
     line-height: 1.7;
-
-    margin-bottom: 20px;
   }
 
   p {
@@ -642,10 +592,6 @@ font-weight: 500;
     border-radius: $radius;
   }
 
-  .glass-header-card {
-    padding: 10px;
-  }
-
   .container {
     width: 95%;
   }
@@ -665,26 +611,13 @@ font-weight: 500;
   }
 
   .primary-btn,
-  .secondary-btn,
-  .success-btn,
-  .danger-btn {
-    padding: 8px 14px;
+.secondary-btn,
+.danger-btn {
+    padding: 7px 13px;
 
-    margin: 5px;
+    margin: 4px;
 
     border-radius: $radius;
-  }
-
-  .button-container {
-    gap: 6px;
-  }
-
-  .subjects-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .chapters-list {
-    grid-template-columns: 1fr;
   }
 
   .results-table {
@@ -722,10 +655,6 @@ font-weight: 500;
     border-radius: $radius;
   }
 
-  .glass-header-card {
-    padding: 8px;
-  }
-
   .container {
     width: 98%;
   }
@@ -741,25 +670,15 @@ font-weight: 500;
   }
 
   .primary-btn,
-  .secondary-btn,
-  .success-btn,
-  .danger-btn {
+.secondary-btn,
+.danger-btn {
     width: 100%;
 
-    padding: 8px 12px;
+    padding: 7px 12px;
 
     margin: 4px 0;
 
     font-size: 0.85rem;
-  }
-
-  .auth-card {
-    padding: 20px 14px;
-  }
-
-  .auth-card h1,
-  .auth-card h2 {
-    font-size: 1.4rem;
   }
 
   .wallet-card {
@@ -769,13 +688,502 @@ font-weight: 500;
   .amount-list {
     grid-template-columns: 1fr;
   }
+}
 
-  .auth-logo {
-    font-size: 42px;
+/* ==========================================================================
+   استایل‌های بازنویسی‌شده‌ی مشترک بین صفحه‌ها (قبلاً در overrides.scss بود)
+   ========================================================================== */
+
+/* ==========================================================================
+   overrides.scss
+   ادغام‌شده‌ی سه فایل قبلی (به همین ترتیب): theme-refresh ← responsive-refresh ← style-polish
+   - ترتیب قاعده‌ها دست‌نخورده است؛ فقط declarationهایی حذف شده‌اند که همان قاعده (همان selector
+     و همان media) بعداً دوباره و با همان یا بالاترین اولویت مقداردهی کرده بود، پس ظاهر تغییری نمی‌کند.
+   ========================================================================== */
+/* ################ theme-refresh ################ */
+/* ==========================================================================
+   Theme Refresh — سبک جدید برای صفحه‌های اپ (خانه، مباحث، آزمون‌ها، نتایج، آزمون)
+
+   - فقط CSS ساده است و روی کلاس‌های موجود اعمال می‌شود؛ هیچ JSX/لاجیکی عوض نمی‌شود.
+   - پیشوند «html body» ویژگی (specificity) را بالا می‌برد تا حتی اگر CSS هر صفحه
+     بعد از این فایل لود شود (lazy)، این فایل برنده باشد.
+   - برای برگشت به ظاهر قبلی کافی است import این فایل را از main.jsx حذف کنی.
+   ========================================================================== */
+html body {
+  --tr-ink: #0f172a;
+  --tr-text: #334155;
+  --tr-muted: #64748b;
+  --tr-line: #e2e8f0;
+  --tr-soft: #f8fafc;
+  --tr-primary: #4f46e5;
+  --tr-accent: #06b6d4;
+  --tr-grad: linear-gradient(135deg, #4f46e5, #06b6d4);
+  --tr-shadow: 0 10px 26px rgba(15, 23, 42, 0.2);
+  --tr-shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.28);
+  /* ---------- مقیاس فونت ---------- */
+  --fs-xs: clamp(11.5px, 10.6px + 0.25vw, 13.5px); /* توضیح ریز، برچسب */
+  --fs-sm: clamp(12.5px, 11.7px + 0.3vw, 15px); /* متن فرعی، چیپ، جدول */
+  --fs-md: clamp(14px, 13.1px + 0.32vw, 17px); /* متن اصلی */
+  --fs-lg: clamp(15.5px, 14.3px + 0.45vw, 20px); /* عنوان کارت */
+  --fs-xl: clamp(17px, 15.2px + 0.75vw, 24px); /* عنوان بخش */
+  --fs-title: clamp(19px, 16.4px + 1.1vw, 30px); /* عنوان صفحه */
+  /* ---------- مقیاس فاصله (margin / padding / gap) ---------- */
+  --sp-1: clamp(4px, 3.4px + 0.2vw, 6px);
+  --sp-2: clamp(8px, 6.8px + 0.35vw, 12px);
+  --sp-3: clamp(12px, 10.2px + 0.55vw, 18px);
+  --sp-4: clamp(16px, 13px + 1vw, 26px);
+  --sp-5: clamp(22px, 17px + 1.6vw, 40px);
+  /* ---------- گوشه‌ها ---------- */
+  --rad-sm: 15px;
+  --rad: 15px;
+  --rad-lg: 15px;
+  /* حداقل اندازه‌ی ناحیه‌ی لمس */
+  --touch: 44px;
+  --pl-bg-0: #4a5fe0; /* رنگ پایه (قبل از لود گرادیان) */
+  --pl-bg-1: #3f8cf0;
+  --pl-bg-2: #22c1d8;
+  --pl-brand: #4f46e5; /* نیلی */
+  --pl-brand-2: #06b6d4; /* فیروزه‌ای */
+  --pl-grad: linear-gradient(135deg, #4f46e5 0%, #2563eb 55%, #06b6d4 100%);
+  --pl-grad-hover: linear-gradient(135deg, #4338ca 0%, #1d4ed8 55%, #0891b2 100%);
+  --pl-ink: #0f172a;
+  --pl-muted: #64748b;
+  --pl-bg:
+  radial-gradient(900px 520px at 90% -8%, rgba(255, 255, 255, 0.26), transparent 62%),
+  radial-gradient(800px 560px at 0% 105%, rgba(255, 255, 255, 0.16), transparent 58%),
+  linear-gradient(160deg, #5a67e8 0%, var(--pl-bg-1) 52%, var(--pl-bg-2) 100%);
+  background: var(--pl-bg);
+  background-attachment: fixed;
+  background-color: var(--pl-bg-0);
+}
+
+/* ==========================================================================
+   ۱) هدر و کارت‌های فهرست (مباحث، فصل‌ها، لیست آزمون‌ها)
+   ========================================================================== */
+html body .exam-list-page {
+  .glass-header-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 48%, #0891b2 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    box-shadow: var(--tr-shadow-lg);
+
+    > * {
+      position: relative;
+    }
+
+    h1,
+    h2 {
+      color: #fff;
+      font-weight: 800;
+      text-shadow: none;
+    }
+
+    p {
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: none;
+    }
+
+    strong {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 14px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 0;
+      border-radius: 15px;
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
   }
 
-  .auth-input,
-  .auth-select {
-    height: 46px;
+  /* کارت هدر فقط به‌صورت فرزند مستقیم .exam-list-page استفاده می‌شود */
+  > .glass-header-card {
+    h1,
+    h2 {
+      margin-bottom: var(--sp-1);
+      font-size: var(--fs-title);
+      line-height: 1.55;
+    }
+
+    p {
+      font-size: clamp(13px, 12.2px + 0.3vw, 16px);
+      line-height: 1.95;
+      text-align: center;
+    }
   }
+}
+
+html body .exam-list-page .exam-card .start-btn.icon-only {
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.35);
+  width: clamp(40px, 36px + 0.8vw, 48px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 0;
+  height: clamp(42px, 36px + 0.8vw, 50px);
+  min-height: 0;
+  padding: 0;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 15px;
+  color: #fff;
+  background: var(--pl-grad);
+  background-origin: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+html body .results-table .retry-btn {
+  background: var(--tr-grad);
+  border: 0;
+  border-radius: 15px;
+  box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
+  color: #fff;
+}
+
+html body .results-table .retry-false-btn {
+  background: #fee2e2;
+  border: 0;
+  border-radius: 15px;
+  box-shadow: none;
+  color: #b91c1c;
+}
+
+html body .results-table .retry-false-btn:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+html body .results-table .delete-btn {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  border-radius: 15px;
+  box-shadow: none;
+  color: #e11d48;
+  min-width: 30px;
+  min-height: 30px;
+}
+
+html body .result-card .retry-btn {
+  background: var(--tr-grad);
+  border: 0;
+  border-radius: 15px;
+  box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
+  color: #fff;
+}
+
+html body .result-card .retry-false-btn {
+  background: #fee2e2;
+  border: 0;
+  border-radius: 15px;
+  box-shadow: none;
+  color: #b91c1c;
+}
+
+html body .result-card .retry-false-btn:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+html body .result-card .delete-btn {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  border-radius: 15px;
+  box-shadow: none;
+  color: #e11d48;
+}
+
+html body .result-card {
+  background: #fff;
+  border: 0;
+  box-shadow: var(--tr-shadow);
+  color: var(--tr-text);
+  padding: var(--sp-3);
+  gap: var(--sp-2);
+}
+
+html body .question-pagination .page-number.active {
+  background: var(--tr-grad);
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.38);
+  color: #fff;
+}
+
+html body .bookmark-btn {
+  background: var(--tr-grad);
+  border: 0;
+  border-radius: 15px;
+  box-shadow: 0 10px 22px rgba(79, 70, 229, 0.34);
+}
+
+/* ==========================================================================
+   ۶) دکمه‌های عمومی (primary / secondary)
+   ========================================================================== */
+html body .primary-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+/* ################ responsive-refresh ################ */
+/* ==========================================================================
+   Responsive Refresh — بازنگری اندازه‌ی فونت‌ها، فاصله‌ها (margin/padding/gap) و کادرها
+
+   اصل کار: به‌جای عددهای ثابت یا rem (که روی موبایل خیلی ریز می‌شد؛ مثلاً ۸٫۵px)
+   یک «مقیاس روان» با clamp() تعریف شده که با عرض صفحه به‌آرامی رشد می‌کند:
+       موبایل ۳۶۰px  ←  تبلت ۷۶۸px  ←  لپ‌تاپ ۱۲۸۰px  ←  مانیتور بزرگ ۱۹۲۰px
+
+   - فقط CSS ساده است؛ JSX و لاجیک دست نمی‌خورد.
+   - بعد از theme-refresh.scss import شود (یا مستقل از آن هم کار می‌کند).
+   - برای برگشت، import این فایل را از main.jsx حذف کن.
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  html body input:not([type='checkbox']):not([type='radio']),
+  html body select,
+  html body textarea {
+    font-size: 16px;
+  }
+}
+
+html body .home-page .welcome-card h2 {
+  font-size: var(--fs-xl);
+}
+
+@media (max-width: 768px) {
+  html body .exam-list-page .exam-card .start-btn.icon-only {
+    width: clamp(40px, 36px + 0.8vw, 48px);
+    height: 42px;
+  }
+}
+
+html body .results-table .retry-btn,
+html body .results-table .retry-false-btn {
+  padding: 5px var(--sp-2);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+/* کارت نتیجه (موبایل) */
+html body .result-card {
+  border-radius: var(--rad);
+}
+
+html body .result-card .result-card-header {
+  gap: var(--sp-2);
+  font-size: var(--fs-md);
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid #eef2f7;
+}
+
+html body .result-card .result-info {
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+html body .result-card .result-info strong {
+  font-size: var(--fs-sm);
+  color: #0f172a;
+  text-align: left;
+}
+
+html body .result-card .result-card-actions {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sp-2);
+}
+
+html body .result-card .action-buttons {
+  flex: 1;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+html body .result-card .action-buttons .retry-btn,
+html body .result-card .action-buttons .retry-false-btn {
+  flex: 1 1 120px;
+  width: auto;
+}
+
+/* ردیف‌های اطلاعات کارت: برچسب سمت راست، مقدار سمت چپ */
+html body .result-card .result-card-header {
+  align-items: center;
+}
+
+html body .result-card .result-info {
+  align-items: center;
+}
+
+html body .result-card .result-info:last-child {
+  border-bottom: 0;
+}
+
+html body .result-card .result-info span {
+  color: #64748b;
+}
+
+html body .result-card .retry-btn,
+html body .result-card .retry-false-btn,
+html body .result-card .delete-btn {
+  min-height: 38px;
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 360px) {
+  html body {
+    --sp-3: 11px;
+    --sp-4: 15px;
+  }
+}
+
+/* ################ style-polish ################ */
+/* ==========================================================================
+   Style Polish — یکدست‌سازی رنگ‌ها و چند اصلاح چیدمان
+
+   - فقط CSS است؛ بعد از theme-refresh و responsive-refresh در main.jsx import می‌شود.
+   - پیشوند «html body» اولویت را بالا می‌برد تا بر CSS صفحه‌های lazy هم غلبه کند.
+   - برای برگشت کامل، import این فایل را از main.jsx حذف کن.
+
+   فهرست:
+     ۱) پالت و پس‌زمینه‌ی body
+     ۲) دکمه‌های عمومی (primary / secondary / success / danger)
+     ۳) صفحه‌ی خانه (کارت‌ها + وسط‌چین عمودی)
+     ۴) صفحه‌های فهرست (توضیح درس، دکمه‌ی فلش، دکمه‌ی بازگشت)
+     ۵) عرض و فاصله‌ی کادرها در دسکتاپ (ورود، ثبت‌نام، پروفایل، درباره ما)
+     ۶) لندینگ و دانلود کتاب
+   ========================================================================== */
+/* ==========================================================================
+   ۱) پالت و پس‌زمینه
+   ========================================================================== */
+
+/* ==========================================================================
+   ۲) دکمه‌ها — یک خانواده‌ی رنگی
+   primary  : گرادیان برند (نیلی ← آبی ← فیروزه‌ای)
+   secondary: شیشه‌ای (روی پس‌زمینه‌ی تیره و روی هدرهای رنگی خوانا)
+   success / danger: سبز و قرمز آرام‌تر از قبل
+   ========================================================================== */
+html body .primary-btn {
+  border: 0;
+  color: #fff;
+  background: var(--pl-grad);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32);
+  font-weight: 700;
+}
+
+html body .primary-btn:hover {
+  background: var(--pl-grad-hover);
+  box-shadow: 0 9px 20px rgba(37, 99, 235, 0.42);
+}
+
+html body .secondary-btn {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+  backdrop-filter: blur(8px);
+  font-weight: 600;
+}
+
+html body .secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+  transform: translateY(-2px);
+}
+
+html body .danger-btn {
+  border: 0;
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  box-shadow: 0 5px 14px rgba(225, 29, 72, 0.28);
+}
+
+html body .primary-btn:focus-visible,
+html body .secondary-btn:focus-visible,
+html body .danger-btn:focus-visible,
+html body .start-btn:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+/* --- دکمه‌ی آیکونی (start-btn icon-only): فقط برای «ورود» و «خرید اشتراک» ---
+   همان ظاهر قبلی: گرادیان برند، عریض، آیکون دقیقاً وسط */
+html body .exam-list-page .exam-card .start-btn.icon-only {
+  width: clamp(64px, 40px + 3vw, 92px);
+}
+
+html body .exam-list-page .exam-card .start-btn.icon-only > svg {
+  display: block;
+  flex: none;
+  width: 1.45rem;
+  height: 1.45rem;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  html body .exam-list-page .exam-card .start-btn.icon-only {
+    width: clamp(60px, 52px + 3vw, 76px);
+  }
+}
+
+@media (max-width: 991px) {
+  /* موبایل/تبلت: ارتفاع صفحه‌ها (فهرست‌ها، کارت‌ها و ...) به اندازه‌ی محتواست و خود صفحه اسکرول می‌خورد */
+  html body .glass-card {
+    max-height: none;
+
+    /* کارت دیگر کادر اسکرول جداگانه نیست؛ overscroll-behavior: contain جلوی اسکرول صفحه را با لمس روی کارت می‌گرفت */
+    overflow: hidden;
+    overflow: clip;
+    overscroll-behavior: auto;
+  }
+
+  html body .bottom-nav {
+    margin-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  html body .main-layout .page-content {
+    padding: calc(15px + env(safe-area-inset-bottom, 0px)) 5px calc(60px + env(safe-area-inset-bottom, 0px)) 5px;
+  }
+}
+
+@media (min-width: 992px) {
+  html body .bottom-nav-item {
+    position: relative;
+    padding-block: 6px;
+  }
+
+  html body .bottom-nav-item.active::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -12px;
+    height: 3px;
+    border-radius: 15px 15px 0 0;
+    background: var(--pl-grad);
+  }
+}
+
+html body .bottom-nav {
+  border: 1px solid rgba(79, 70, 229, 0.28);
+}
+
+/* --- کادرهای شیشه‌ای / گرادیانی --- */
+html body .glass-card {
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+}
+
+/* --- دکمه‌های گرادیانی و شیشه‌ای --- */
+html body .primary-btn,
+html body .danger-btn {
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background-origin: border-box;
+}
+
+html body .secondary-btn {
+  border: 1px solid rgba(255, 255, 255, 0.45);
 }

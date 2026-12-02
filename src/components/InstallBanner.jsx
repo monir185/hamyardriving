@@ -5,7 +5,7 @@ import { FiCheck, FiDownload, FiX } from 'react-icons/fi';
 import { BANNER_CONTENT, toParagraphs } from '../config/bannerContent';
 import useInstallApp from '../hooks/useInstallApp';
 
-import './InstallBanner.scss';
+import '../assets/scss/components/InstallBanner.scss';
 
 // بعد از بستن بنر، تا این مدت دوباره نشان داده نمی‌شود
 const DISMISS_KEY = 'install_banner_dismissed_at';

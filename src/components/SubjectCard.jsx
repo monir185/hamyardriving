@@ -4,7 +4,7 @@ import { FiClock, FiImage } from 'react-icons/fi';
 
 import { getSubjectImageUrl } from '../config/examSubjects';
 
-import './SubjectCard.scss';
+import '../assets/scss/components/SubjectCard.scss';
 
 // ابعاد اصلی عکس‌ها (۸۰۰×۶۰۰ = نسبت ۴:۳)؛ برای جلوگیری از پرش چیدمان هنگام لود
 const IMG_WIDTH = 800;

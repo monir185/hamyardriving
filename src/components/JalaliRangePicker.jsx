@@ -114,9 +114,9 @@ export default function JalaliDateRangePicker({ onChange }) {
       <span className="jd-input" onClick={() => setOpen(!open)}>
         {range.from
           ? formatDate(range.from)
-          : "از تاریخ:"}
+          : "از تاریخ"}
 </span>
-<span className="mx-1">-</span> <span className="jd-input" onClick={() => setOpen(!open)}>
+<span className="jd-sep">-</span> <span className="jd-input" onClick={() => setOpen(!open)}>
      
 
         {range.to

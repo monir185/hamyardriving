@@ -1,0 +1,53 @@
+/* ==========================================================================
+   استایل‌های بازنویسی‌شده‌ی همین صفحه (قبلاً در overrides.scss بود)
+   ========================================================================== */
+
+/* نوار امتیاز و تایمر */
+html body .exam-timer-box {
+  border-radius: 15px;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+}
+
+.exam-timer-box {
+  width: fit-content;
+  margin: auto;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 8px 14px;
+
+  color: #1e1b4b;
+  font-weight: 800;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.exam-timer-box--critical {
+  color: #dc2626;
+
+  animation: exam-timer-box-blink 1s infinite;
+}
+
+@keyframes exam-timer-box-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 576px) {
+  .exam-timer-box {
+    padding: 6px 10px;
+
+    font-size: 15px;
+  }
+}

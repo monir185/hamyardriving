@@ -1,6 +1,6 @@
 import { FiClock } from 'react-icons/fi';
 
-import './ExamTimer.scss';
+import '../../assets/scss/components/exam/ExamTimer.scss';
 
 // زمان‌سنج آزمون شبیه‌ساز (جای دکمه‌ی بوکمارک)؛ در یک دقیقه‌ی آخر قرمز و چشمک‌زن می‌شود
 export default function ExamTimer({ label, critical = false }) {

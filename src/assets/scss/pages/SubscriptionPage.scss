@@ -271,7 +271,7 @@
 
   border-radius: $radius;
 
-  background: linear-gradient(135deg, #00c6ff, #0072ff);
+  background: linear-gradient(135deg, #4f46e5, #2563eb 55%, #06b6d4);
 
   color: #fff;
 
@@ -311,9 +311,9 @@
    TABLET
 ================================================== */
 
-@media (max-width: 992px) {
+@media (max-width: 991px) {
   .subscription-page {
-    padding: 25px 16px 40px;
+    padding: 25px 16px 12px;
   }
 
   .subscription-page > h1 {
@@ -335,7 +335,7 @@
 
 @media (max-width: 768px) {
   .subscription-page {
-    padding: 20px 12px 35px;
+    padding: 20px 12px 12px;
   }
 
   .subscription-page > h1 {
@@ -387,7 +387,7 @@
 
 @media (max-width: 480px) {
   .subscription-page {
-    padding: 15px 10px 30px;
+    padding: 15px 10px 12px;
   }
 
   .subscription-page > h1 {

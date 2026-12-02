@@ -19,6 +19,16 @@ export const SHOW_GRADE = APP_TYPE !== 'driving';
 // صفحه‌ی دانلود کتاب آیین نامه (سئو: «دانلود کتاب آیین نامه»، «دانلود رایگان کتاب آیین نامه»)
 export const BOOK_PATH = '/download-ayin-name-book';
 
+// صفحه‌ی دانلود/نصب اپلیکیشن (PWA)؛ باید با لیست مسیرها در scripts/prerender.mjs یکی باشد.
+export const APP_PATH = '/download-ayin-name-app';
+
 // فایل PDF را در public/books/ بگذارید (نام فایل باید با این مسیر یکی باشد).
 // می‌توان با VITE_BOOK_PDF_URL آدرس دیگری (مثلاً CDN) داد.
 export const BOOK_PDF_URL = (import.meta.env.VITE_BOOK_PDF_URL || '/books/ayin-name-ranandegi.pdf').trim();
+
+// حالت رایگان: همه‌ی آزمون‌ها بدون اشتراک؛ صفحه‌های پرداخت/کیف پول/اشتراک و کلمه‌ی «رایگان» در سئو.
+// برای برگرداندن اشتراک: در .env.production بنویسید  VITE_FREE_MODE=false  (و در بک‌اند FREE_MODE=false)
+export const FREE_MODE = (import.meta.env.VITE_FREE_MODE || 'true').trim() !== 'false';
+
+// «رایگان » (با فاصله‌ی انتهایی) در حالت رایگان؛ وگرنه رشته‌ی خالی. برای عنوان‌ها و متن‌های سئو.
+export const FREE_WORD = FREE_MODE ? 'رایگان ' : '';

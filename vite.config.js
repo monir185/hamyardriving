@@ -11,6 +11,7 @@ export default defineConfig(({ mode }) => {
 
   const name = env.VITE_SITE_NAME || 'همیار رانندگی';
   const shortName = env.VITE_SITE_SHORT_NAME || 'همیار';
+  const siteUrl = (env.VITE_SITE_URL || 'https://hamyardriving.ir').replace(/\/+$/, '');
 
   return {
     // «@» یعنی پوشه‌ی src (هم در JS و هم در SCSS)
@@ -50,8 +51,8 @@ export default defineConfig(({ mode }) => {
           name,
           short_name: shortName,
           description: 'آزمون آنلاین آیین نامه رانندگی و آزمون شبیه‌ساز آزمون اصلی',
-          theme_color: '#1976d2',
-          background_color: '#ffffff',
+          theme_color: '#4a5fe0',
+          background_color: '#4a5fe0',
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/',
@@ -59,6 +60,10 @@ export default defineConfig(({ mode }) => {
           lang: 'fa',
           dir: 'rtl',
           categories: ['education'],
+          // برای تشخیص «اپ نصب شده است» وقتی کاربر سایت را داخل مرورگر باز می‌کند
+          // (navigator.getInstalledRelatedApps در src/utils/installPrompt.js)
+          related_applications: [{ platform: 'webapp', url: `${siteUrl}/manifest.webmanifest` }],
+          prefer_related_applications: false,
           icons: [
             { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
             { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

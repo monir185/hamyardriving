@@ -1,18 +1,26 @@
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import InstallBanner from '../../../components/InstallBanner';
+// import InstallBanner from '../../../components/InstallBanner'; // بنر فقط-موبایل حذف شد
 
 import { CLASSIFIED_SUBJECT_SLUG, REAL_SUBJECT_SLUG } from '../../../config/examSubjects';
-import { BOOK_PATH, OG_IMAGE, SITE_NAME, SITE_URL } from '../../../config/site';
+import { APP_PATH, BOOK_PATH, FREE_MODE, FREE_WORD, OG_IMAGE, SITE_NAME, SITE_URL } from '../../../config/site';
 import LandingHeader from '../components/LandingHeader';
+import LandingFooter from '../components/LandingFooter';
+import CustomExamSection from '../../../components/CustomExamSection';
 import BookBanner from '../../../components/BookBanner';
-import './Landing.scss';
+import '../../../assets/scss/pages/Landing.scss';
 
 // این صفحه به API وابسته نیست (قبلاً بی‌دلیل لیست پایه‌ها را می‌گرفت و تا آمدن پاسخ، صفحه‌ی بارگذاری نشان می‌داد)
-const TITLE = 'آزمون آنلاین آیین نامه رانندگی | نمونه سوال با جواب | همیار رانندگی';
+const TITLE = `آزمون آنلاین ${FREE_WORD}آیین نامه رانندگی | نمونه سوال با جواب | همیار رانندگی`;
+
+const KEYWORDS = `${
+  FREE_MODE
+    ? 'آزمون رایگان آیین نامه رانندگی, آزمون آنلاین رایگان آیین نامه, آزمون آیین نامه رانندگی رایگان, نمونه سوال رایگان آیین نامه, '
+    : 'آزمون آیین نامه رانندگی, آزمون آنلاین آیین نامه, نمونه سوال آیین نامه, '
+}آزمون آیین نامه با جواب, آزمون طبقه بندی شده آیین نامه, آزمون شبیه ساز آیین نامه, دانلود رایگان کتاب آیین نامه`;
 
 const DESCRIPTION =
-  'آزمون آنلاین آیین نامه رانندگی پایه سوم با نمونه سوال و جواب؛ آزمون تمرینی به تفکیک مبحث، آزمون شبیه ساز آزمون اصلی و دانلود رایگان کتاب آیین نامه.';
+  `آزمون آنلاین ${FREE_WORD}آیین نامه رانندگی پایه سوم با نمونه سوال و جواب؛ آزمون آموزشی طبقه‌بندی‌شده و جامع به تفکیک مبحث، آزمون شبیه ساز آزمون اصلی و دانلود رایگان کتاب آیین نامه.`;
 
 // سوالات متداول: هم در صفحه نمایش داده می‌شود هم به‌صورت FAQPage در JSON-LD می‌آید
 const FAQ = [
@@ -33,9 +41,17 @@ const FAQ = [
     a: 'فایل PDF کتاب آیین نامه رانندگی در صفحه‌ی دانلود کتاب آیین نامه قرار دارد و دانلود آن رایگان است.',
     link: { to: BOOK_PATH, text: 'دانلود کتاب آیین نامه' },
   },
+
+  {
+    q: 'اپلیکیشن آیین نامه رانندگی را از کجا دانلود کنم؟',
+    a: 'همیار رانندگی نیازی به فروشگاه ندارد؛ در صفحه‌ی دانلود اپلیکیشن با یک لمس روی گوشی نصب می‌شود و آیکن آن روی صفحه‌ی اصلی قرار می‌گیرد.',
+    link: { to: APP_PATH, text: 'دانلود اپلیکیشن' },
+  },
   {
     q: 'آیا استفاده از سایت رایگان است؟',
-    a: 'آزمون اول هر بخش (اولین آزمون تمرینی و آزمون شبیه‌ساز شماره ۱) رایگان است و می‌توانید بدون اشتراک از آن‌ها استفاده کنید. برای دسترسی به بقیه آزمون‌ها اشتراک لازم است.',
+    a: FREE_MODE
+      ? 'بله؛ در حال حاضر تمام آزمون‌های آموزشی طبقه‌بندی‌شده و آزمون‌های شبیه‌ساز برای مدتی محدود کاملاً رایگان است. آزمون اول هر بخش بدون ورود هم قابل اجراست و برای بقیه آزمون‌ها فقط کافی است وارد حساب کاربری خود شوید؛ نیازی به خرید اشتراک نیست.'
+      : 'آزمون اول هر بخش (اولین آزمون تمرینی و آزمون شبیه‌ساز شماره ۱) رایگان است و می‌توانید بدون اشتراک از آن‌ها استفاده کنید. برای دسترسی به بقیه آزمون‌ها اشتراک لازم است.',
   },
 ];
 
@@ -67,11 +83,14 @@ const JSON_LD = [
 
 export default function Landing() {
   return (
+    <>
     <main className="landing-page">
       <Helmet>
         <title>{TITLE}</title>
 
         <meta name="description" content={DESCRIPTION} />
+
+        <meta name="keywords" content={KEYWORDS} />
 
         <link rel="canonical" href={`${SITE_URL}/`} />
 
@@ -91,13 +110,13 @@ export default function Landing() {
       </Helmet>
 
       <LandingHeader />
-      <InstallBanner />
+      {/* <InstallBanner /> */}
 <BookBanner />
       {/* Hero */}
 
       <section className="landing-hero">
         <div className="">
-          <h1>آزمون آنلاین آیین نامه رانندگی پایه سوم</h1>
+          <h1>آزمون آنلاین {FREE_WORD}آیین نامه رانندگی پایه سوم</h1>
 
           <h2>نمونه سوال آیین نامه اصلی با جواب</h2>
 
@@ -106,6 +125,13 @@ export default function Landing() {
             شما کمک می‌کند تا قبل از شرکت در آزمون اصلی، با سوالات واقعی آیین نامه رانندگی تمرین
             کنید و آمادگی خود را افزایش دهید.
           </p>
+
+          {FREE_MODE && (
+            <p>
+              <strong>تمام آزمون‌ها برای مدتی محدود کاملاً رایگان است.</strong> آزمون آموزشی
+              طبقه‌بندی‌شده و جامع و آزمون شبیه‌ساز را بدون خرید اشتراک حل کنید.
+            </p>
+          )}
         </div>
       </section>
 
@@ -113,7 +139,7 @@ export default function Landing() {
 
       <section className="landing-grades">
         <div className="px-4">
-          <h2> آزمون تمرینی طبقه بندی شده    (بخش آموزشی)</h2>
+          <h2> آزمون {FREE_WORD}تمرینی طبقه بندی شده    (بخش آموزشی)</h2>
 
           <p>
             در بخش <strong>آزمون تمرینی</strong> تمام سوالات آیین نامه رانندگی بر اساس مباحث کتاب
@@ -167,7 +193,7 @@ export default function Landing() {
 
       <section className="seo-content">
         <div className="px-4">
-          <h2>آزمون شبیه ساز آزمون اصلی آیین نامه</h2>
+          <h2>آزمون {FREE_WORD}شبیه ساز آزمون اصلی آیین نامه</h2>
 
           <p>
             علاوه بر آزمون تمرینی، بخشی با عنوان <strong>آزمون‌ها</strong>
@@ -215,6 +241,33 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* دانلود اپلیکیشن */}
+
+      <section className="seo-content">
+        <div className="px-4">
+          <h2>دانلود اپلیکیشن آیین نامه رانندگی</h2>
+
+          <p>
+            {SITE_NAME} را مثل یک برنامه‌ی واقعی روی گوشی خود نصب کنید؛ بدون نیاز به
+            فروشگاه و با نصب در چند ثانیه. در{' '}
+            <Link to={APP_PATH}>
+              <strong>صفحه‌ی دانلود اپلیکیشن آیین نامه رانندگی</strong>
+            </Link>{' '}
+            تمام امکانات برنامه و آموزش نصب روی اندروید و آیفون را ببینید.
+          </p>
+
+          <Link to={APP_PATH} className="btn btn-primary">
+            دانلود اپلیکیشن
+          </Link>
+        </div>
+      </section>
+
+      {/* سفارش آزمون برای آموزشگاه‌ها (همان بخش «درباره ما») */}
+
+      <div className="landing-custom">
+        <CustomExamSection />
+      </div>
+
       {/* FAQ */}
 
       <section className="faq">
@@ -239,5 +292,8 @@ export default function Landing() {
         </div>
       </section>
     </main>
+
+    <LandingFooter />
+    </>
   );
 }

@@ -3,8 +3,9 @@ import { FiDownload } from 'react-icons/fi';
 import useInstallApp from '../hooks/useInstallApp';
 
 /**
- * دکمه‌ی «دانلود اپلیکیشن»؛ فقط روی موبایل و تا وقتی اپ نصب نشده نمایش داده می‌شود.
- * هر جا لازم است (Home، لندینگ، ...) مستقیم استفاده شود: <InstallAppButton />
+ * دکمه‌ی «دانلود اپلیکیشن»؛ اپلیکیشن برای موبایل است، پس فقط روی موبایل و تا وقتی اپ
+ * نصب نشده نمایش داده می‌شود (روی کامپیوتر و بعد از نصب نشان داده نمی‌شود).
+ * هر جا لازم است مستقیم استفاده شود: <InstallAppButton />
  */
 export default function InstallAppButton({ className = 'primary-btn' }) {
   const { visible, downloadUrl, install } = useInstallApp();

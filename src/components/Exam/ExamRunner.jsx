@@ -7,6 +7,7 @@ import {
 } from "react";
 
 import {
+    useLocation,
     useNavigate,
 } from "react-router-dom";
 
@@ -33,6 +34,8 @@ import BookmarkButton from "./BookmarkButton";
 import FinishExamButton from "./FinishExamButton";
 import ExamResult from "./ExamResult";
 import ExamBackButton from "./ExamBackButton";
+import { FREE_MODE } from "../../config/site";
+import { goToLogin } from "../../utils/loginRedirect";
 
 // نوعی که واقعاً باید به بک‌اند ارسال شود (بک‌اند فقط این چهار مقدار را
 // می‌پذیرد: learning / bookmark / retry / real). انواع دیگر که فقط برای
@@ -57,6 +60,7 @@ export default function ExamRunner({
 }) {
 
     const navigate = useNavigate();
+    const location = useLocation();
 
     //----------------------------------------
     // User
@@ -96,7 +100,7 @@ export default function ExamRunner({
         }).then((result) => {
 
             if (result.isConfirmed) {
-                navigate("/login");
+                goToLogin(navigate, location);
             }
 
         });
@@ -110,6 +114,7 @@ export default function ExamRunner({
     const [loading, setLoading] =
         useState(true);
 
+    // وضعیت اشتراک (فقط وقتی FREE_MODE خاموش است استفاده می‌شود)
     const [subscription, setSubscription] =
         useState(null);
 
@@ -258,6 +263,14 @@ export default function ExamRunner({
             return;
         }
 
+        // حالت رایگان: کاربر واردشده بدون بررسی اشتراک آزمون را شروع می‌کند
+        if (FREE_MODE) {
+
+            fetchQuestions();
+
+            return;
+        }
+
         getSubscription()
 
             .then(res => {
@@ -280,6 +293,9 @@ export default function ExamRunner({
     //----------------------------------------
 
     useEffect(() => {
+
+        // حالت رایگان: بررسی اشتراک لازم نیست (آزمون در effect بالا شروع می‌شود)
+        if (FREE_MODE) return;
 
         if (!user) return;
 
@@ -325,6 +341,7 @@ export default function ExamRunner({
 
         }
 
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
 
         subscription,
@@ -1220,7 +1237,7 @@ return (
 
                     restart={restart}
 
-                    onLogin={() => navigate("/login")}
+                    onLogin={() => goToLogin(navigate, location)}
 
                     retryExam={retryExam}
 
@@ -1231,6 +1248,10 @@ return (
                     }
 
                     examType={examType}
+
+                    examInfo={examInfo}
+
+                    examId={examId}
 
                 />
 

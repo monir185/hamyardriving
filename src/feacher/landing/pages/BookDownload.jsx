@@ -6,9 +6,10 @@ import { CLASSIFIED_PATH, REAL_PATH } from '../../../config/examSubjects';
 import { BOOK_PATH, BOOK_PDF_URL, OG_IMAGE, SITE_NAME, SITE_URL } from '../../../config/site';
 
 import GuestHeader from '../components/GuestHeader';
+import LandingFooter from '../components/LandingFooter';
 import SeoHead from '../components/SeoHead';
 
-import './Landing.scss';
+import '../../../assets/scss/pages/Landing.scss';
 
 /**
  * /download-ayin-name-book
@@ -183,6 +184,8 @@ export default function BookDownload() {
           </div>
         </section>
       </main>
+
+      <LandingFooter />
     </>
   );
 }

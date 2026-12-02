@@ -30,6 +30,22 @@ export const getSubjectImageUrl = (subject) => {
   return getMediaUrl(`${SUBJECT_IMAGE_DIR}/${subject?.slug}.${SUBJECT_IMAGE_EXT}`);
 };
 
+// فهرست آدرس‌های ممکن عکس فصل، به ترتیب اولویت (ImageCard اولی که لود شد را نشان می‌دهد):
+//  ۱) فیلد image از API (پنل ادمین: media/chapters/...)
+//  ۲) media/chapter/<slug>.png   ۳) media/chapters/<slug>.png
+export const getChapterImageCandidates = (chapter) => {
+  const list = [];
+
+  if (chapter?.image) list.push(getMediaUrl(chapter.image));
+
+  if (chapter?.slug) {
+    list.push(getMediaUrl(`${CHAPTER_IMAGE_DIR}/${chapter.slug}.${CHAPTER_IMAGE_EXT}`));
+    list.push(getMediaUrl(`/media/chapters/${chapter.slug}.${CHAPTER_IMAGE_EXT}`));
+  }
+
+  return [...new Set(list.filter(Boolean))];
+};
+
 // عکس فصل: اگر در پنل ادمین (فیلد image) ثبت شده همان؛ وگرنه عکس پوشه‌ی media/chapter بر اساس slug
 export const getChapterImageUrl = (chapter) => {
   if (chapter?.image) return getMediaUrl(chapter.image);

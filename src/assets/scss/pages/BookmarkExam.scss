@@ -1,10 +1,45 @@
+/* ==========================================================================
+   استایل‌های بازنویسی‌شده‌ی همین صفحه (قبلاً در overrides.scss بود)
+   ========================================================================== */
+
+/* دکمه‌ی «شروع آزمون» صفحه‌ی نشان‌شده‌ها (قبلاً آبی نئونی بود) */
+html body .bookmark-start-btn {
+  background: var(--pl-grad);
+  margin: auto;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background-origin: border-box;
+}
+
 /* کارت فیلترها؛ overflow باید visible باشد تا منوی CustomSelect بریده نشود */
 .bookmark-filter-card {
   flex: 0 0 auto;
 
-  max-width: 560px;
-
   overflow: visible !important;
+  padding: 50px;
+}
+
+/* مثل کارت اصلی فهرست آزمون‌ها: تا پایین صفحه کشیده می‌شود و پایینش جا برای نوار دکمه‌ی بازگشت دارد */
+/* دکمه‌ی بازگشت (نوار پایین کارت) بالاتر از لبه‌ی پایین صفحه:
+   --bookmark-bottom-gap هرچه بیشتر باشد، کارت کوتاه‌تر و دکمه بالاتر می‌رود (۰ = حالت قبل) */
+html body .exam-list-page.bookmark-page {
+  --bookmark-bottom-gap: 66px;
+
+  padding-bottom: calc(var(--sp-2, 8px) + var(--bookmark-bottom-gap));
+}
+
+html body .exam-list-page.bookmark-page > .exam-list-footer {
+  bottom: calc(var(--sp-2, 10px) + var(--bookmark-bottom-gap));
+}
+
+html body .exam-list-page > .bookmark-filter-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: 0;
+  padding-bottom: calc(50px + 68px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid $glass-border;
 }
 
 .bookmark-filter-form {
@@ -64,8 +99,6 @@
   width: fit-content;
 
   justify-content: center;
-
-  background: linear-gradient(135deg, #1b84ff, #00b4ff);
 
   text-decoration: none;
 }

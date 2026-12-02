@@ -1,0 +1,96 @@
+# نمونه‌ی nginx برای فرانت (فقط مثال؛ مسیرها را با سرور خودتان عوض کنید)
+# API روی دامنه‌ی جداست (api.hamyardriving.ir)، پس اینجا proxy لازم نیست.
+
+# ---------------------------------------------------------------
+# سایت اصلی: https://hamyardriving.ir
+# ---------------------------------------------------------------
+server {
+    listen 443 ssl http2;
+    server_name hamyardriving.ir;
+
+    # گواهی SSL (مسیرها را با certbot/سرور خودتان تطبیق دهید)
+    ssl_certificate     /etc/letsencrypt/live/hamyardriving.ir/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/hamyardriving.ir/privkey.pem;
+
+    root /var/www/hamyardriving/dist;
+
+    # فشرده‌سازی (html به‌صورت پیش‌فرض فشرده می‌شود)
+    gzip on;
+    gzip_vary on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/css text/javascript application/javascript application/json
+               application/xml image/svg+xml application/manifest+json;
+
+    # ۱) صفحه‌ی اصلی: نسخه‌ی prerender شده (dist/_root.html)، وگرنه پوسته‌ی SPA
+    #    no-cache: مرورگر/CDN همیشه نسخه‌ی تازه را بررسی کند (بعد از هر build محتوای جدید برسد)
+    location = / {
+        try_files /_root.html /index.html;
+        add_header Cache-Control "no-cache";
+    }
+
+    # خود فایل _root.html به‌عنوان یک آدرس جدا در دسترس نباشد (جلوی محتوای تکراری)
+    # (try_files بالا داخلی است و تحت تأثیر این بلاک نیست)
+    location = /_root.html { return 404; }
+
+    # ۲) سرویس‌ورکر و پوسته هرگز کش نشوند تا آپدیت اپ زود برسد
+    location = /sw.js                { add_header Cache-Control "no-cache"; }
+    location = /registerSW.js        { add_header Cache-Control "no-cache"; }
+    location = /index.html           { add_header Cache-Control "no-cache"; }
+    location = /manifest.webmanifest { add_header Cache-Control "no-cache"; }
+
+    # ۳) فایل‌های هش‌دار build کش بلندمدت
+    #    ^~ لازم است؛ وگرنه بلاک regex بخش ۶ جلوتر از این می‌نشیند
+    location ^~ /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # ۴) sitemap و robots مستقیم (بعد از هر prerender باید تازه خوانده شوند)
+    location = /sitemap.xml {
+        try_files $uri =404;
+        add_header Cache-Control "no-cache";
+    }
+    location = /robots.txt {
+        try_files $uri =404;
+        add_header Cache-Control "no-cache";
+    }
+
+    # ۵) فایل‌های ثابت دیگر (فونت، آیکن، تصویر، صدا): کش میان‌مدت
+    #    اگر فایل نبود 404 واقعی بده؛ نه صفحه‌ی HTML پوسته (soft 404 برای گوگل بد است)
+    location ~* \.(?:js|css|png|jpe?g|webp|svg|ico|woff2?|ogg|mp3|map)$ {
+        try_files $uri =404;
+        expires 30d;
+        add_header Cache-Control "public";
+    }
+
+    # ۶) بقیه: فایل واقعی، یا صفحه‌ی prerender شده‌ی همان مسیر (dist/<مسیر>/index.html)، یا پوسته‌ی SPA
+    location / {
+        try_files $uri $uri/index.html /index.html;
+        add_header Cache-Control "no-cache";
+    }
+}
+
+# ---------------------------------------------------------------
+# www → بدون www (ریدایرکت ۳۰۱)
+# ---------------------------------------------------------------
+server {
+    listen 443 ssl http2;
+    server_name www.hamyardriving.ir;
+
+    ssl_certificate     /etc/letsencrypt/live/hamyardriving.ir/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/hamyardriving.ir/privkey.pem;
+
+    return 301 https://hamyardriving.ir$request_uri;
+}
+
+# ---------------------------------------------------------------
+# http → https (ریدایرکت ۳۰۱)
+# ---------------------------------------------------------------
+server {
+    listen 80;
+    server_name hamyardriving.ir www.hamyardriving.ir;
+
+    return 301 https://hamyardriving.ir$request_uri;
+}

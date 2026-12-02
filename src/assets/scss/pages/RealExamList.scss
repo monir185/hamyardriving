@@ -1,36 +1,296 @@
-.real-list-page {
-  width: min(1100px, 100%);
+/* ==========================================================================
+   استایل‌های بازنویسی‌شده‌ی همین صفحه (قبلاً در overrides.scss بود)
+   ========================================================================== */
 
-  margin: auto;
+html body .exam-list-page .glass-header-card::before,
+html body .exam-list-page .glass-header-card::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.09);
+  pointer-events: none;
+}
 
-  padding: 25px;
+html body .exam-list-page .glass-header-card::before {
+  width: 220px;
+  height: 220px;
+  top: -110px;
+  left: -60px;
+}
+
+html body .exam-list-page .glass-header-card::after {
+  width: 130px;
+  height: 130px;
+  bottom: -70px;
+  right: 40px;
+}
+
+/* قاب بزرگ پایین هدر */
+html body .exam-list-page .exam-grid.glass-card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.45) transparent;
+}
+
+/* ---------- کارت فصل / آزمون ---------- */
+html body .exam-list-page .exam-card {
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+  color: var(--tr-ink);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  border-radius: var(--rad);
+  border: 1px solid rgba(79, 70, 229, 0.28);
+}
+
+html body .exam-list-page .exam-card.clickable:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.27);
+}
+
+html body .exam-list-page .exam-card .card-top {
+  background: #fff;
+  color: var(--tr-ink);
+  padding: var(--sp-3);
+}
+
+html body .exam-list-page .exam-card .card-top h3,
+html body .exam-list-page .exam-card .card-top h4 {
+  color: var(--tr-ink);
+  font-weight: 800;
+  text-shadow: none;
+  font-size: var(--fs-lg);
+  line-height: 1.65;
+}
+
+html body .exam-list-page .exam-card .card-info {
+  background: var(--tr-soft);
+  border-top: 1px solid #dbe5f1;
+  color: var(--tr-text);
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+html body .exam-list-page .exam-card .info-item {
+  background: #eef2ff;
+  border-radius: 15px;
+  color: #3730a3;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+
+html body .exam-list-page .exam-card .info-item svg {
+  color: var(--tr-primary);
+  font-size: var(--fs-md);
+}
+
+/* دکمه‌های متنی (مثلاً «شروع آزمون») */
+html body .exam-list-page .start-btn:not(.icon-only) {
+  background: var(--tr-grad);
+  border-radius: 15px;
+  box-shadow: 0 10px 22px rgba(79, 70, 229, 0.32);
+  color: #fff;
+  font-weight: 700;
+  min-height: var(--touch);
+  font-size: var(--fs-md);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background-origin: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .exam-card {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   ۳) صفحه‌های فهرست (مباحث، فصل‌ها، آزمون‌ها، نشان‌شده‌ها)
+   ========================================================================== */
+html body .exam-list-page {
+  padding-inline: clamp(8px, 1.6vw + 3px, 20px);
+  padding-block: var(--sp-2);
+  position: relative;
+}
+
+/* عرض و گردی یکسان با بقیه‌ی صفحه‌ها (صفحه‌ی /grade که <main> است دست نمی‌خورد) */
+html body div.exam-list-page {
+  padding-inline: 0;
+}
+
+html body div.exam-list-page > .glass-header-card,
+html body div.exam-list-page > .glass-card,
+html body div.exam-list-page > .exam-list-footer {
+  width: var(--page-w);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+html body .exam-list-page > .glass-header-card {
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-2);
+}
+
+html body .exam-list-page > .exam-grid.glass-card {
+  padding: var(--sp-3);
+  gap: var(--sp-3);
+  margin-bottom: 0;
+}
+
+/* شبکه‌ی کارت‌های تصویری: ۲ ستون در گوشی، ۳ در تبلت، ۴–۵ در دسکتاپ */
+html body .exam-list-page .exam-grid.image-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(148px, 26vw, 250px)), 1fr));
+  gap: var(--sp-3);
+}
+
+@media (max-width: 340px) {
+  html body .exam-list-page .exam-grid.image-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* شبکه‌ی کارت‌های فصل/آزمون: ۱ ستون در گوشی، ۲ در تبلت و دسکتاپ، ۳ در صفحه‌ی خیلی بزرگ */
+html body .exam-list-page .exam-grid:not(.image-grid) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: var(--sp-3);
+}
+
+html body .exam-list-page .exam-card .card-top {
+  gap: var(--sp-2);
+}
+
+html body .exam-list-page .exam-card .card-info {
+  padding: var(--sp-2) var(--sp-3);
+  gap: var(--sp-2);
+}
+
+html body .exam-list-page .exam-card .info-item {
+  gap: var(--sp-1);
+  padding: 3px var(--sp-2);
+}
+
+/* دکمه‌ی متنی «شروع آزمون» */
+html body .exam-list-page .start-btn:not(.icon-only) {
+  padding-inline: var(--sp-4);
+}
+
+@media (max-width: 768px) {
+  html body .exam-list-page .exam-card .card-top {
+    flex-direction: row;
+    gap: var(--sp-2);
+    text-align: right;
+  }
+
+  html body .exam-list-page .exam-card .card-info {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+}
+
+@supports (padding: max(0px)) {
+  html body .exam-list-page {
+    padding-left: max(clamp(8px, 1.6vw + 3px, 20px), env(safe-area-inset-left));
+    padding-right: max(clamp(8px, 1.6vw + 3px, 20px), env(safe-area-inset-right));
+  }
+}
+
+/* ==========================================================================
+   ۴) صفحه‌های فهرست
+   ========================================================================== */
+/* --- توضیح زیر عنوان (description) کوچک‌تر --- */
+html body .exam-list-page > .glass-header-card p.exam-list-desc {
+  max-width: 820px;
+  margin: 2px auto 0;
+  font-size: clamp(11.5px, 10.6px + 0.25vw, 13.5px);
+  line-height: 1.9;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+html body .exam-list-page .exam-card .start-btn.icon-only:hover {
+  background: var(--pl-grad-hover);
+}
+
+/* عنوان کارت‌های «مشاهده» لینک است ولی شبیه متن عادی دیده شود */
+html body .exam-list-page .exam-card h4 a.exam-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* کارت «به‌زودی» کم‌رنگ */
+html body .exam-list-page .exam-card.is-soon {
+  opacity: 0.7;
+}
+
+html body .exam-list-page > .exam-grid.glass-card {
+  flex: 1 1 auto;
+  /* جا برای دکمه‌ی بازگشت تا روی آخرین کارت نیفتد */
+  padding-bottom: calc(var(--sp-3, 14px) + 68px);
+}
+
+/* نوار شیشه‌ای پشت دکمه‌ی بازگشت: هم‌عرض کارت، چسبیده به لبه‌ی پایین آن
+   (ارتفاع نوار = --bk-bar-h ؛ ارتفاع دکمه = --bk-btn) */
+html body .exam-list-footer {
+  --bk-bar-h: 56px;
+  --bk-btn: 44px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--sp-2, 10px);
+  z-index: 5;
+  width: min(var(--glass-max, 1200px), calc(100% - var(--glass-gutter, 2%)));
+  height: var(--bk-bar-h);
+  margin-inline: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  /* همان گردی کارت (--card-r) تا با گوشه‌ی کارتِ بالایش یکی باشد */
+  border-radius: 0 0 var(--card-r) var(--card-r);
+  box-shadow:
+  inset 0 2px 12px rgba(255, 255, 255, 0.28),
+  inset 0 -3px 14px rgba(15, 23, 42, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none; /* اسکرول کارت از روی نوار هم کار کند */
+}
+
+html body .exam-list-footer > * {
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   ۱۰) عکس درس بالای عنوان در هدر صفحه‌های فهرست
+   ========================================================================== */
+html body .exam-list-page > .glass-header-card .exam-list-hero {
+  display: block;
+  width: clamp(110px, 10vw + 40px, 180px);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto 6px;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 15px;
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.3);
+}
+
+@media (max-width: 991px) {
+  html body .exam-list-page,
+  html body .exam-list-page > .exam-grid.glass-card {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+    touch-action: pan-y;
+  }
 }
 strong {
   color: #4f46e5;
   padding: 5px;
   border-radius: $radius;
   font-weight: 400;
-}
-.page-header {
-  padding: 35px;
-
-  margin-bottom: 35px;
-
-  text-align: center;
-}
-
-.page-header h1 {
-  color: #fff;
-
-  margin-bottom: 12px;
-
-  font-size: 2rem;
-}
-
-.page-header p {
-  color: rgba(255, 255, 255, 0.75);
-
-  line-height: 2;
 }
 
 /* ==================================================
@@ -46,8 +306,6 @@ strong {
   height:fit-content;
 
   min-height: 0;
-
-  padding-block: 8px;
 
   display: flex;
 
@@ -67,11 +325,6 @@ strong {
 }
 
 /* متن توضیحی کادر بالا: کوچک‌تر از ۱۸px پیش‌فرض .glass-header-card */
-.exam-list-page > .glass-header-card p {
-  font-size: clamp(12px, 0.25vw + 10px, 13.5px);
-
-  line-height: 1.9;
-}
 
 .exam-list-page > .exam-grid.glass-card {
 
@@ -80,7 +333,6 @@ strong {
   max-height: none;
 
   align-content: start;
-  padding: 20px;
 }
 
 .exam-grid {
@@ -107,11 +359,11 @@ cursor: pointer;
   min-height: max-content;
 
   border-radius: $radius;
-  border: 1px solid #1976d2;
+  border: 1px solid #2563eb;
 }
 
 .card-top {
-  background: linear-gradient(135deg, #1b84ff, #00b4ff);
+  background: linear-gradient(135deg, #4f46e5, #2563eb 55%, #06b6d4);
 
   color: #fff;
 
@@ -169,7 +421,7 @@ cursor: pointer;
   justify-content: space-around;
 
   padding: clamp(4px, 0.6vh, 9px) 15px;
-  background-color: #082bf1;
+  background-color: #4338ca;
 }
 
 .info-item {
@@ -211,17 +463,6 @@ cursor: pointer;
     align-items: center;
   }
 }
-.free-badge {
-  display: inline-block;
-  margin-right: 10px;
-  padding: 2px 10px;
-  border-radius: $radius;
-  background: #06d6a0;
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  vertical-align: middle;
-}
 
 .start-btn:disabled {
   opacity: 0.6;
@@ -229,7 +470,6 @@ cursor: pointer;
   transform: none;
   box-shadow: none;
 }
-
 
 /* ==================================================
    متن سئو (توضیح درس / نمونه سوال‌ها)

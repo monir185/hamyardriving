@@ -1,3 +1,116 @@
+/* ==========================================================================
+   استایل‌های بازنویسی‌شده‌ی همین صفحه (قبلاً در overrides.scss بود)
+   ========================================================================== */
+
+/* ==========================================================================
+   ۴) نتایج آزمون‌ها
+   ========================================================================== */
+html body .results-table-container {
+  background: #fff;
+  border: 0;
+  border-radius: 15px;
+  box-shadow: var(--tr-shadow-lg);
+  scrollbar-width: thin;
+}
+
+html body .results-table {
+  background: #fff;
+  color: var(--tr-text);
+}
+
+html body .results-table thead th {
+  background: linear-gradient(135deg, #4f46e5, #0891b2);
+  border: 0;
+  color: #fff;
+  font-weight: 800;
+  text-shadow: none;
+}
+
+html body .results-table tbody td {
+  color: #1e293b;
+  border-bottom: 1px solid #eef2f7;
+  text-shadow: none;
+}
+
+html body .results-table tbody tr:nth-child(odd) td {
+  background: #fff;
+}
+
+html body .results-table tbody tr:nth-child(even) td {
+  background: var(--tr-soft);
+}
+
+html body .results-table tbody tr:hover td {
+  background: #eef2ff;
+}
+
+html body .result-status {
+  border: 0;
+  border-radius: 15px;
+  font-weight: 800;
+  font-size: var(--fs-xs);
+}
+
+html body .result-status.is-pass {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+html body .result-status.is-fail {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+html body .results-table .delete-btn:hover {
+  background: #ffe4e6;
+}
+
+/* ==========================================================================
+   ۴) نتایج آزمون‌ها
+   ========================================================================== */
+html body .results-page {
+  padding-inline: 0;
+}
+
+html body .results-table th {
+  padding: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+html body .results-table td {
+  padding: clamp(5px, 0.5vh + 3px, 9px) var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+html body .result-status {
+  padding: 2px var(--sp-2);
+}
+
+/* لیست کارت‌ها: گوشی ۱ ستون (تا متن‌ها جا داشته باشند)، تبلت ۲ ستون */
+html body .results-mobile {
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-2);
+}
+
+@media (max-width: 520px) {
+  html body .results-mobile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* صفحه‌بندی */
+html body .results-page .pagination {
+  gap: var(--sp-1);
+}
+
+html body .results-page .page-btn {
+  min-width: 36px;
+  height: 36px;
+  font-size: var(--fs-sm);
+  border-radius: var(--rad-sm);
+}
+
 /* ==================================================
    Results Page
    ایده: خودِ صفحه هیچ‌وقت اسکرول نمی‌خورد.
@@ -13,7 +126,7 @@
   height: 100%;
   min-height: 0;
 
-  padding: 12px 20px;
+  padding: 12px 0;
 
   overflow: hidden;
 
@@ -27,8 +140,8 @@
 ================================================== */
 
 .results-wrapper {
-  width: 90%;
-  max-width: 1400px;
+  width: var(--page-w);
+  max-width: 100%;
 
   height: 100%;
   min-height: 0;
@@ -39,32 +152,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-/* ==================================================
-   Filter
-================================================== */
-
-.filter-box {
-  flex: 0 0 auto;
-
-  width: 100%;
-
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-
-  gap: 12px;
-
-  margin-bottom: 0 !important;
-  padding: 6px 20px;
-
-  text-align: center;
-
-  p {
-    margin: 0 !important;
-  }
 }
 
 .results-state {
@@ -87,14 +174,6 @@
   width: 100%;
 
   overflow: auto;
-
-  border-radius: $radius;
-
-  background: rgba(255, 255, 255, 0.1);
-
-  border: 1px solid rgba(255, 255, 255, 0.18);
-
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
 }
 
 /* ==================================================
@@ -107,8 +186,6 @@
 
   border-collapse: separate;
   border-spacing: 0;
-
-  background: rgba(255, 255, 255, 0.15);
 }
 
 /* ==================================================
@@ -120,13 +197,9 @@
   top: 0;
   z-index: 1;
 
-  padding: 8px 10px;
-
   background: linear-gradient(135deg, #6366f1, #4f46e5);
 
   color: #fff;
-
-  font-size: 0.95rem;
   font-weight: 700;
 
   white-space: nowrap;
@@ -138,12 +211,8 @@
 ================================================== */
 
 .results-table td {
-  padding: 3px 6px;
 
   color: inherit;
-
-  font-size: 0.9rem;
-  line-height: 1;
 
   text-align: center;
   white-space: nowrap;
@@ -224,7 +293,7 @@
 }
 
 .retry-btn {
-  background: linear-gradient(135deg, #00c6ff, #0072ff);
+  background: linear-gradient(135deg, #4f46e5, #2563eb 55%, #06b6d4);
 }
 
 .retry-false-btn {
@@ -275,24 +344,7 @@
 .result-status {
   display: inline-block;
 
-  padding: 2px 10px;
-
-  border-radius: 999px;
-
-  font-size: 0.78rem;
-  font-weight: 700;
-
   white-space: nowrap;
-}
-
-.result-status.is-pass {
-  color: #15803d;
-  background: #dcfce7;
-}
-
-.result-status.is-fail {
-  color: #b91c1c;
-  background: #fee2e2;
 }
 
 /* ==================================================
@@ -417,47 +469,36 @@
    TABLET
 ================================================== */
 
-@media (max-width: 992px) {
+@media (max-width: 991px) {
+  /* ارتفاع صفحه به اندازه‌ی محتواست و خود صفحه اسکرول می‌خورد (نه یک کادر داخلی) */
   .results-page {
-    padding: 10px 16px;
+    height: auto;
+    padding: 10px 0;
+    overflow: visible;
+  }
+
+  .results-wrapper {
+    height: auto;
   }
 
   .results-table {
     min-width: 900px;
-  }
-
-  .results-table th {
-    padding: 8px 12px;
-    font-size: 0.88rem;
-  }
-
-  .results-table td {
-    font-size: 0.85rem;
   }
 }
 
 /* ==================================================
    MOBILE
    جدول مخفی و کارت‌ها نمایش داده می‌شوند.
-   کارت‌ها داخل کادر خودشان اسکرول می‌خورند، نه صفحه.
+   کارت‌ها در جریان عادی صفحه می‌آیند و خود صفحه اسکرول می‌خورد.
 ================================================== */
 
 @media (max-width: 768px) {
   .results-page {
-    padding: 8px;
+    padding: 8px 0;
   }
 
   .results-wrapper {
-    width: 100%;
     gap: 6px;
-  }
-
-  .filter-box {
-    flex-direction: column;
-
-    padding: 4px 8px;
-
-    gap: 4px;
   }
 
   .results-table-container {
@@ -465,7 +506,7 @@
   }
 
   .results-mobile {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-height: 0;
 
     width: 100%;
@@ -473,10 +514,8 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-content: start;
-    gap: 8px;
 
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow: visible;
   }
 
   .mobile-empty {
@@ -532,7 +571,7 @@
 
 @media (max-width: 576px) {
   .results-page {
-    padding: 6px;
+    padding: 6px 0;
   }
 
   .pagination {

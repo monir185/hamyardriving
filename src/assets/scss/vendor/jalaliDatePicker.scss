@@ -338,3 +338,46 @@
     height: 34px;
   }
 }
+
+
+/* ==================================================
+   ظاهر بهتر ورودی‌های بازه‌ی زمانی (از تاریخ — تا تاریخ)
+================================================== */
+.jd-wrapper {
+  gap: 10px;
+}
+
+.jd-wrapper .jd-input {
+  min-width: 140px;
+  height: 46px;
+  padding: 10px 18px;
+  border: 1.5px solid #c7d2fe;
+  border-radius: 15px;
+  background: #f8faff;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.jd-wrapper .jd-input:hover,
+.jd-wrapper .jd-input:focus-visible {
+  border-color: #4f46e5;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.18);
+  outline: none;
+}
+
+.jd-wrapper .jd-sep {
+  color: #94a3b8;
+  font-weight: 800;
+}
+
+.jd-popup .jd-day.selected {
+  background: linear-gradient(135deg, #4f46e5, #0891b2);
+  color: #fff;
+}
+
+.jd-popup .jd-day.in-range {
+  background: #eef2ff;
+  color: #3730a3;
+}

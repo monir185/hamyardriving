@@ -114,6 +114,10 @@ const routes = [
   { path: '/', lastmod: null },
   // صفحه‌ی دانلود کتاب (API لازم ندارد). باید با BOOK_PATH در src/config/site.js یکی باشد.
   { path: '/download-ayin-name-book', lastmod: null },
+  // صفحه‌ی دانلود اپلیکیشن (API لازم ندارد). باید با APP_PATH در src/config/site.js یکی باشد.
+  { path: '/download-ayin-name-app', lastmod: null },
+  // صفحه‌ی «درباره ما» (API لازم ندارد)
+  { path: '/about', lastmod: null },
 ];
   const grades = toList(await getJson('grades/'));
 

@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "prerender": "node scripts/prerender.mjs",
-"build:seo": "vite build && node scripts/prerender.mjs"
+    "build:seo": "vite build && node scripts/prerender.mjs"
   },
   "dependencies": {
     "@fingerprintjs/fingerprintjs": "^5.2.0",
@@ -26,6 +26,7 @@
     "sass": "^1.100.0",
     "sweetalert2": "^11.26.25",
     "ua-parser-js": "^2.0.10",
+    "vazirmatn": "^33.0.3",
     "yup": "^1.7.1"
   },
   "devDependencies": {

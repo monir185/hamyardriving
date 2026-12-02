@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 
 import { getSlugSubjects } from '../api/examApi';
 import ExamListShell from '../components/ExamListShell';
 import ImageCard from '../components/ImageCard';
 import { CLASSIFIED_PATH, getSubjectImageUrl } from '../config/examSubjects';
 import { GRADE_SLUG } from '../config/site';
+import { AuthContext } from '../context/AuthContext';
 
 /**
  * /classified-exam : درس‌های پایه‌ی آیین نامه (علایم، قوانین و مقررات، رانندگی ایمن، ...).
@@ -14,6 +15,8 @@ import { GRADE_SLUG } from '../config/site';
 export default function SubjectExamList({ pageTitle, description, isPublic = false, seoContent = null, children }) {
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const { user } = useContext(AuthContext);
 
   useEffect(() => {
     getSlugSubjects(GRADE_SLUG)
@@ -31,6 +34,8 @@ export default function SubjectExamList({ pageTitle, description, isPublic = fal
       description={description}
       isPublic={isPublic}
       showGuestHint
+      // دکمه‌ی بازگشت همیشه به صفحه‌ی اصلی (کاربر: /home ، مهمان: /)
+      backTo={user ? '/home' : '/'}
       loading={loading}
       empty={subjects.length === 0}
       gridClassName="image-grid"

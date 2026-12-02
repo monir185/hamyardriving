@@ -7,7 +7,7 @@ import {
     FiInfo,
 } from "react-icons/fi";
 
-import "./BottomNavigation.css";
+import "../../../assets/scss/components/BottomNavigation.scss";
 
 export default function BottomNavigation() {
 
@@ -15,7 +15,7 @@ export default function BottomNavigation() {
         {
             title: "خانه",
             icon: <FiHome />,
-            to: "/",
+            to: "/home",
         },
 
         {

@@ -1,5 +1,5 @@
 
-import "./QuestionNavigator.scss";
+import "../../assets/scss/components/exam/QuestionNavigator.scss";
 
 export default function QuestionNavigator({
     current,

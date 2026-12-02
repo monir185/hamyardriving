@@ -7,7 +7,9 @@ import {
   REAL_EXAM_QUESTIONS,
 } from '../../config/exam';
 
-import './ExamResult.scss';
+import { TYPE_BADGE, getTitleParts } from './ExamHeader';
+
+import '../../assets/scss/components/exam/ExamResult.scss';
 
 const STATUS_LABEL = {
   correct: '✅ صحیح',
@@ -53,9 +55,15 @@ export default function ExamResult({
   retryWrongQuestions,
   retryExam,
   examType,
+  examInfo,
+  examId,
   onLogin,
 }) {
   const [filter, setFilter] = useState('all');
+
+  // عنوان آزمون (همان عنوانی که بالای صفحه‌ی آزمون نمایش داده می‌شود)
+  const examBadge = TYPE_BADGE[examType];
+  const titleParts = getTitleParts({ type: examType, examInfo: examInfo || {}, examId });
 
   const statuses = activeQuestions.map((_, index) => getStatus(answers[index]));
 
@@ -114,7 +122,28 @@ const isRetryMode = examType === 'retry' || examType === 'retry-live';
        <div className='glass-result-card'>
       <div className="result-header">
        
-        {user && <h4>{user.name} عزیز</h4>}
+
+        {(examBadge || titleParts.length > 0) && (
+          <div className="result-exam-title">
+            {examBadge && <span className="result-exam-badge">{examBadge}</span>}
+
+            {titleParts.length > 0 && (
+              <h3>
+                {titleParts.map((part, index) => (
+                  <span key={part}>
+                    {index > 0 && <span className="divider"> | </span>}
+
+                    {part}
+                  </span>
+                ))}
+              </h3>
+            )}
+          </div>
+        )}
+
+        {user && <h4>{user.name} عزیز، نتیجه‌ی 
+          
+          آزمون  شما</h4>}
       </div>
 
       {/* ---------- خلاصه‌ی نتیجه ---------- */}

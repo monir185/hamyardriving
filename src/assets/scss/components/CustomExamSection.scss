@@ -1,0 +1,234 @@
+/* ==========================================================================
+   بخش «سفارش آزمون برای آموزشگاه‌ها» (CustomExamSection)
+   در «درباره ما» و لندینگ مشترک است.
+   ========================================================================== */
+
+/* ---------- بخش آزمون سفارشی آموزشگاه‌ها ---------- */
+
+.about-custom {
+  position: relative;
+  margin-bottom: 18px;
+  padding: 28px 24px 24px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #312e81 0%, #4338ca 50%, #0e7490 100%);
+  border-radius: var(--page-r);
+  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.34);
+  color: #fff;
+  scroll-margin-top: 90px;
+}
+
+.about-custom::before,
+.about-custom::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.about-custom::before {
+  width: 280px;
+  height: 280px;
+  inset-block-start: -120px;
+  left: -90px;
+}
+
+.about-custom::after {
+  width: 180px;
+  height: 180px;
+  inset-block-end: -80px;
+  right: -40px;
+}
+
+.about-custom > * {
+  position: relative;
+}
+
+.about-custom__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 4px 14px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 15px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.about-custom h2 {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.about-custom__lead {
+  max-width: 720px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.about-custom__lead strong {
+  color: #fef08a;
+}
+
+.about-custom__points {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-custom__points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #fff;
+  font-size: 0.96rem;
+}
+
+.about-custom__points svg {
+  flex: none;
+  margin-top: 6px;
+  color: #86efac;
+  font-size: 1.15rem;
+}
+
+.about-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-steps li {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 15px;
+}
+
+.about-steps__num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: #fff;
+  border-radius: 50%;
+  color: #4338ca;
+  font-weight: 800;
+}
+
+.about-steps h3 {
+  margin: 0 0 2px;
+  color: #fff;
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.about-steps p {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+.about-custom__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.about-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 10px 24px;
+  border-radius: 15px;
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.about-btn:hover {
+  transform: translateY(-1px);
+}
+
+.about-btn--solid {
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  color: #3730a3;
+}
+
+.about-btn--solid:hover {
+  color: #3730a3;
+}
+
+.about-btn--light {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  color: #fff;
+}
+
+.about-btn--light:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+.about-custom__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.88rem;
+}
+
+@media (min-width: 992px) {
+  html body .about-custom {
+    padding: 44px 50px 38px;
+  }
+}
+
+@media (max-width: 860px) {
+  .about-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .about-custom {
+    padding: 20px 16px;
+    border-radius: 15px;
+  }
+
+  .about-custom__points {
+    grid-template-columns: 1fr;
+  }
+
+  .about-custom h2 {
+    font-size: 1.3rem;
+  }
+
+  .about-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-btn {
+    transition: none;
+  }
+}

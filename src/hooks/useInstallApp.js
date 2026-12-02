@@ -5,9 +5,9 @@ import { APP_DOWNLOAD_URL } from '../config/site';
 import {
   clearDeferredPrompt,
   getDeferredPrompt,
+  isAppInstalled,
   markInstalled,
   subscribeInstallPrompt,
-  wasInstalled,
 } from '../utils/installPrompt';
 
 const userAgent = () => (typeof navigator === 'undefined' ? '' : navigator.userAgent);
@@ -23,11 +23,6 @@ const isIos = () =>
 
 // مرورگر داخلی تلگرام/اینستاگرام/... : نصب وب‌اپ در آن ممکن نیست
 const isInAppBrowser = () => /Telegram|Instagram|FBAN|FBAV|WhatsApp|Line\/|; wv\)/i.test(userAgent());
-
-// اپ قبلاً نصب شده و از روی صفحه‌ی اصلی گوشی باز شده است
-const isStandalone = () =>
-  typeof window !== 'undefined' &&
-  (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true);
 
 const showManualGuide = () => {
   let html = 'از منوی مرورگر (سه‌نقطه) گزینه‌ی <b>Install app</b> یا <b>Add to Home screen</b> را بزنید.';
@@ -52,7 +47,11 @@ const showManualGuide = () => {
  * دانلود/نصب اپلیکیشن (فقط روی موبایل نمایش داده می‌شود).
  *  - اگر VITE_APP_DOWNLOAD_URL تنظیم شده باشد (لینک APK یا فروشگاه): downloadUrl برمی‌گردد
  *  - وگرنه نصب PWA: پنجره‌ی نصب مرورگر، یا راهنمای نصب دستی (iOS، مرورگر داخلی و ...)
- *  - اگر اپ نصب شده باشد (یا از همین مرورگر نصب شده): visible = false
+ *  - اگر اپ نصب شده باشد (یا از همین مرورگر نصب شده): visible = false و installed = true
+ *
+ * خروجی:
+ *  - visible    : دکمه‌ی دانلود فقط روی موبایل و تا وقتی اپ نصب نیست (اپلیکیشن برای موبایل است)
+ *  - installed  : اپ روی این دستگاه نصب است (برای مخفی‌کردن هر دکمه‌ی دانلود)
  */
 export default function useInstallApp() {
   const [, forceRender] = useState(0);
@@ -80,8 +79,11 @@ export default function useInstallApp() {
     }
   }, []);
 
+  const installed = isAppInstalled();
+
   return {
-    visible: isMobile() && !isStandalone() && !wasInstalled(),
+    visible: isMobile() && !installed,
+    installed,
     downloadUrl: APP_DOWNLOAD_URL || null,
     install,
   };

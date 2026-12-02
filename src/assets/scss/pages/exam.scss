@@ -1,11 +1,247 @@
 @use '../layout/media' as *;
 @use '../base/global' as *;
+/* ==========================================================================
+   استایل‌های بازنویسی‌شده‌ی همین صفحه (قبلاً در overrides.scss بود)
+   ========================================================================== */
+
+/* ==========================================================================
+   ۵) صفحه‌ی آزمون (سؤال، گزینه‌ها، هدر، شماره‌ی سؤال‌ها)
+   ========================================================================== */
+html body .exam-head {
+  border: 0;
+  border-radius: 15px;
+  box-shadow: var(--tr-shadow);
+}
+
+/* ==========================================================================
+   کادر سوال (.question-box): همه‌ی قاعده‌های کادر، عنوان، تصویر و گزینه‌ها یک‌جا
+   - کادر یک ستون flex است: عنوان ← قاب تصویر ← گزینه‌ها.
+   - قاب تصویر «انعطاف‌پذیر» است: ارتفاع دلخواهش --qimg-h است ولی اگر جا کم باشد
+     (گزینه‌های بلند، صفحه‌ی کوتاه) خودش کوچک می‌شود، پس کادر اسکرول نمی‌خورد.
+     اسکرول فقط آخرین راه‌حل است. برای تصویر بزرگ‌تر/کوچک‌تر فقط --qimg-h را عوض کنید.
+   - تصویر سوال و گزینه‌ها با object-fit: contain کامل دیده می‌شوند (نه بریده، نه کشیده).
+   ========================================================================== */
+html body .question-box {
+  --qimg-h: clamp(120px, 24dvh, 230px);
+  --qimg-min: 80px;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 15px;
+  box-shadow: var(--tr-shadow-lg);
+  backdrop-filter: none;
+  color: var(--tr-ink);
+  scrollbar-color: #c7d2fe transparent;
+
+  /* wrapper قدیمی دیگر چیدمان را خراب نکند؛ عنوان و قاب مستقیم عضو ستون flex می‌شوند */
+  .question-image-box {
+    display: contents;
+  }
+
+  .question-title {
+    flex: 0 0 auto;
+    padding: var(--sp-2) var(--sp-3);
+    color: #fff;
+    background: var(--pl-grad);
+    border-radius: 15px 15px 0 0;
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    line-height: 1.85;
+    text-shadow: none;
+  }
+
+  .question-image-frame {
+    position: relative;
+    flex: 0 1 min(var(--qimg-h), var(--qimg-nat, 9999px));
+    min-height: var(--qimg-min);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #f1f5f9;
+    border-radius: 0;
+
+    > .question-image {
+      position: absolute;
+      inset: 6px;
+      width: calc(100% - 12px) !important;
+      height: calc(100% - 12px) !important;
+      max-width: none !important;
+      max-height: none !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0;
+      object-fit: contain;
+      object-position: center;
+      background: transparent;
+      border-radius: 15px;
+    }
+  }
+
+  .options-list {
+    flex: 0 0 auto;
+    gap: var(--sp-2);
+    padding: var(--sp-3);
+  }
+
+  .option {
+    min-height: 48px;
+    padding: var(--sp-2) var(--sp-3);
+    gap: var(--sp-2);
+    align-items: center;
+    background: #fff;
+    /* حاشیه‌ی رنگی (قبلاً سفید روی سفید و نامرئی بود) */
+    border: 1.5px solid #818cf8;
+    border-radius: var(--rad-sm);
+    box-shadow: none;
+    color: var(--tr-ink);
+    /* گزینه‌های طولانی وسط‌چین نشوند؛ همه از ابتدای خط (راست در RTL) شروع شوند */
+    text-align: start !important;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+
+    /* ترتیب این بلوک‌ها مهم است: پس‌زمینه‌ی hover باید قبل از selected/correct/wrong
+       و رنگ حاشیه‌ی hover باید بعد از آن‌ها بیاید (همان ترتیب قبلی) */
+    &:hover {
+      background: #f5f3ff;
+    }
+
+    &.selected {
+      background: #eef2ff;
+      border-color: var(--tr-primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+      color: #312e81;
+      transform: none;
+    }
+
+    &.correct {
+      background: #dcfce7 !important;
+      border-color: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
+      color: #14532d;
+    }
+
+    &.wrong {
+      background: #fee2e2 !important;
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+      color: #7f1d1d;
+    }
+
+    &:hover {
+      border-color: #4f46e5;
+    }
+
+    .option-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      color: inherit;
+      font-size: var(--fs-md);
+      font-weight: 600;
+      line-height: 1.8;
+      text-align: start !important;
+      text-shadow: none;
+    }
+
+    .option-image {
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      width: auto;
+      height: auto;
+      min-width: 56px;
+      min-height: 56px;
+      max-width: min(40%, 130px);
+      max-height: 100px;
+      padding: 2px;
+      object-fit: contain;
+      object-position: center;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 15px;
+
+      /* گزینه‌ای که فقط تصویر دارد (بدون متن): بزرگ‌تر و وسط */
+      &:only-child {
+        max-width: 100%;
+        max-height: 170px;
+        margin-inline: auto;
+      }
+
+      @media (max-width: 575px) {
+        min-width: 48px;
+        min-height: 48px;
+        max-width: min(38%, 110px);
+        max-height: 84px;
+
+        &:only-child {
+          max-width: 100%;
+          max-height: 130px;
+        }
+      }
+    }
+
+    &:has(> .option-image:only-child) {
+      justify-content: center;
+    }
+  }
+
+  /* موبایل/تبلت: ارتفاع کادر به اندازه‌ی محتواست و اسکرول داخلی ندارد (خود صفحه اسکرول می‌خورد) */
+  @media (max-width: 991px) {
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  @media (max-width: 575px) {
+    --qimg-h: clamp(100px, 22dvh, 190px);
+    --qimg-min: 70px;
+  }
+}
+
+/* ==========================================================================
+   ۵) صفحه‌ی آزمون
+   ========================================================================== */
+html body .exam-page .exam-head {
+  padding: var(--sp-2) var(--sp-3);
+  gap: var(--sp-2);
+  border-radius: var(--rad);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ==========================================================================
+   ۱۱) صفحه‌ی آزمون (آزمون نشان‌شده‌ها، جستجو، آزمون معمولی، شبیه‌ساز)
+   exam.scss پس‌زمینه‌ی قدیمی خودش را روی صفحه می‌گذاشت و رنگ‌های جدا
+   (آبی نئونی #0083fe، بنفش، #2a1ff3) داشت؛ همه به پالت و حاشیه‌های بقیه‌ی صفحه‌ها می‌آیند.
+   ========================================================================== */
+/* پس‌زمینه‌ی خود body دیده شود، نه یک گرادیان جدا */
+html body .exam-page {
+  background: transparent;
+}
+
+/* دکمه‌ی نشان کردن و پایان آزمون: همان گرادیان برند */
+html body .exam-page .bookmark-btn,
+html body .exam-page .finish-exam-btn {
+  color: #fff;
+  background: var(--pl-grad) !important;
+  background-origin: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+}
+
+html body .exam-page .bookmark-btn:hover,
+html body .exam-page .finish-exam-btn:hover {
+  background: var(--pl-grad-hover) !important;
+  box-shadow: 0 12px 26px rgba(37, 99, 235, 0.45);
+}
+
 /* ==================================================
    Exam Page
 ================================================== */
 
 .exam-page {
-  background: $background;
 
   padding: 5px;
   gap: 0;
@@ -21,11 +257,7 @@
   align-items: center;
   margin: 2px auto 10px auto;
   gap: 50px;
-  width: min(820px, 98%);
   text-align: center;
-  border-radius: $radius;
-
-  border: 1px solid #2a1ff3;
 
   color: white;
   width: min(800px, 98%);
@@ -40,7 +272,6 @@
 .question-box {
   scrollbar-width: thin;
   margin: auto;
-  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
 
   &::-webkit-scrollbar {
     width: 5px;
@@ -57,16 +288,8 @@
   }
   width: min(800px, 98%);
   /* یک سوم ارتفاع واقعی viewport */
-  height: 63.6667dvh;
+  height: 64.6667dvh;
   padding: 0px;
-
-  border-radius: $radius;
-
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid $glass-border;
-  box-shadow: $shadow;
-
-  backdrop-filter: blur(22px);
 
   text-align: center !important;
 
@@ -74,9 +297,6 @@
 
   gap: 0;
   max-height: calc(100dvh - 20px);
-
-  overflow-x: hidden;
-  overflow-y: auto;
 
   overscroll-behavior: contain;
 }
@@ -103,9 +323,10 @@
 .question-image-box {
   border-radius: $radius $radius 0 0;
 
-  background: #e5e5e5;
+  background: #d1d1d1;
 
   margin: 0 !important;
+  padding: 0px 0px 10px!important;
 }
 
 /* ==================================================
@@ -152,7 +373,7 @@
 /* Selected Option */
 
 .option.selected {
-  background: linear-gradient(135deg, #00c6ff, #0072ff);
+  background: linear-gradient(135deg, #4f46e5, #2563eb 55%, #06b6d4);
 
   color: #fff;
 
@@ -250,75 +471,6 @@ select {
 }
 
 /* ==================================================
-   Result Summary Table
-================================================== */
-
-.result-summary-table-wrapper {
-  display: flex;
-
-  justify-content: center;
-
-  margin: 25px 0;
-}
-
-.result-summary-table {
-  width: 100%;
-  max-width: 500px;
-
-  border-collapse: collapse;
-
-  border: 2px solid #ddd;
-
-  border-radius: $radius;
-
-  overflow: hidden;
-
-  background: #fff;
-
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-
-  td {
-    padding: 14px 18px;
-
-    border-bottom: 1px solid #e5e5e5;
-    border-left: 1px solid #e5e5e5;
-    color: $text-input;
-    text-align: center !important;
-
-    font-size: 15px;
-  }
-
-  tr:nth-child(odd) {
-    background: #f8f9fa;
-  }
-
-  tr:nth-child(even) {
-    background: #ffffff;
-  }
-
-  tr:last-child td {
-    border-bottom: none;
-  }
-
-  td:first-child {
-    font-weight: 600;
-
-    width: 45%;
-  }
-
-  td:last-child {
-    text-align: left;
-  }
-
-  strong {
-    color: $text-input;
-    text-align: center !important;
-    font-size: 20px;
-    font-weight: 500;
-  }
-}
-
-/* ==================================================
    TABLET
    991px و کمتر
 ================================================== */
@@ -335,7 +487,9 @@ select {
 
   .question-box {
     width: 620px;
-    height: 55.6667dvh;
+    height: auto;
+    max-height: none;
+    overscroll-behavior: auto;
   }
   .question-title {
     font-size: 18px;
@@ -357,20 +511,6 @@ select {
   .option-image {
     width: 45px;
     height: 45px;
-  }
-
-  .result-summary-table {
-    max-width: 95%;
-
-    td {
-      font-size: 14px;
-
-      padding: 12px 15px;
-    }
-
-    strong {
-      font-size: 15px;
-    }
   }
 }
 
@@ -401,7 +541,9 @@ select {
   .question-box {
     width: 98%;
     margin: 5px auto;
-    height: 55.6667dvh;
+    height: auto;
+    max-height: none;
+    overscroll-behavior: auto;
   }
 
   .question-title {
@@ -460,34 +602,6 @@ select {
   .bookmark-btn-contaner {
     padding: 10px;
   }
-
-  .result-summary-table-wrapper {
-    width: 100%;
-
-    margin: 15px 0;
-
-    overflow-x: auto;
-  }
-
-  .result-summary-table {
-    width: 100%;
-
-    max-width: 100%;
-
-    td {
-      padding: 10px 8px;
-
-      font-size: 13px;
-    }
-
-    td:first-child {
-      width: 40%;
-    }
-
-    strong {
-      font-size: 14px;
-    }
-  }
 }
 
 /* ==================================================
@@ -502,7 +616,6 @@ select {
 
   .question-box {
     width: 100%;
-    border-radius: $radius;
   }
 
   .question-title {
@@ -540,102 +653,8 @@ select {
     border-radius: $radius;
   }
 
-  .result-summary-table {
-    td {
-      padding: 8px 6px;
-
-      font-size: 12px;
-    }
-
-    strong {
-      font-size: 13px;
-    }
-  }
-
   .bookmark-btn-contaner {
     padding: 7px;
-  }
-}
-.bookmark-exam-page {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 30px;
-  select {
-    font-size: 12px;
-    scrollbar-width: thin;
-    border-radius: $radius;
-
-    &::-webkit-scrollbar-track {
-      border-radius: $radius;
-    }
-  }
-}
-
-/* ==================================================
-   Exam Landing preview (ExamLanding.jsx)
-   سؤال‌های نمونه‌ی رایگان روی صفحه‌ی لندینگ سئو
-================================================== */
-
-.exam-landing-page {
-  .preview-question-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-
-  .preview-question {
-    padding: 14px 16px;
-    border-radius: $radius;
-    background: $glass-bg;
-    border: 1px solid $glass-border;
-
-    p {
-      margin-bottom: 10px;
-      color: $text-heading;
-    }
-  }
-
-  .preview-options {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-
-    li {
-      padding: 8px 12px;
-      border-radius: $radius;
-      background: rgba(255, 255, 255, 0.06);
-      color: $text-body;
-      font-size: 14px;
-    }
-  }
-}
-.glass-exam-card {
-  height: fit-content;
-  width: min(850px, 98%);
-
-  margin: 5px auto;
-
-  padding: 15px;
-
-  border-radius: $radius !important;
-
-  background: rgba(255, 255, 255, 0.1);
-
-  border: 1px solid $glass-border;
-
-  box-shadow: $shadow;
-
-  backdrop-filter: blur(22px);
-
-  text-align: center !important;
-
-  > *:last-child {
-    margin-bottom: 0;
   }
 }
 .back-button {
@@ -648,8 +667,7 @@ select {
   img {
     width: 35px;
     height: 25px;
-    transition: all 0.3s ease;
-    opacity: 0.9;
+    margin: 10px auto;
   }
 }
 /* tooltip «بازگشت» روی دکمه‌ی برگشت (فقط دستگاه‌های دارای ماوس) */
@@ -724,3 +742,4 @@ select {
     transform: translateX(-2px);
   }
 }
+

@@ -1,0 +1,675 @@
+/* ==========================================================================
+   استایل‌های بازنویسی‌شده‌ی همین صفحه (قبلاً در overrides.scss بود)
+   ========================================================================== */
+
+/* صفحه‌ی لندینگ پس‌زمینه‌ی خودش را داشت؛ همان پالت */
+html body .landing-page {
+  background: var(--pl-bg);
+  background-attachment: fixed;
+}
+
+/* ==========================================================================
+   ۶) لندینگ و دانلود کتاب — همان خانواده‌ی رنگی
+   ========================================================================== */
+html body .landing-page .btn-primary,
+html body .landing-page .btn.btn-primary {
+  color: #fff;
+  background: var(--pl-grad);
+  border: 0;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.38);
+  font-weight: 700;
+}
+
+html body .landing-page .btn-primary:hover,
+html body .landing-page .btn.btn-primary:hover,
+html body .landing-page .btn-primary:focus-visible {
+  color: #fff;
+  background: var(--pl-grad-hover);
+  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.5);
+}
+
+html body .landing-grades .btn {
+  background: var(--pl-grad);
+}
+
+html body .landing-page .btn-primary {
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background-origin: border-box;
+}
+
+/* =========================================================
+   Landing Page
+========================================================= */
+
+.landing-page {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  padding-block: 0px 40px;
+  overflow: hidden;
+
+  direction: rtl;
+
+  color: $text;
+}
+
+/* =========================================================
+   Common Container
+========================================================= */
+
+.landing-page .container {
+  width: min(1100px, 92%);
+
+  margin-inline: auto;
+}
+
+/* =========================================================
+   Hero
+========================================================= */
+
+.landing-hero {
+  width: 90%;
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(135deg, #4f46e5, #06b6d4);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+  z-index: 2;
+  max-width: 90%;
+  padding: 35px 25px;
+  border-radius: $radius;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  margin: 20px auto;
+  backdrop-filter: blur(20px);
+}
+
+/* Hero Title */
+
+.landing-hero h1 {
+  margin-bottom: 12px;
+
+  color: $heading;
+
+  font-weight: 800;
+
+  line-height: 1.5;
+
+  text-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+}
+
+.landing-hero h2 {
+
+  width: fit-content;
+
+  font-size: clamp(1.15rem, 2.5vw, 1.65rem);
+  margin: auto;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.landing-hero p {
+  max-width: 760px;
+
+  margin: 0 auto;
+
+  color: $text;
+
+  font-size: 1.05rem;
+
+  line-height: 2.2;
+
+  text-align: center;
+}
+
+.landing-hero strong {
+  color: #4f46e5;
+
+  font-weight: 800;
+}
+
+/* =========================================================
+   Sections
+========================================================= */
+
+.landing-grades,
+.seo-content,
+.faq {
+  padding: 0;
+}
+
+/* =========================================================
+   Section Cards
+========================================================= */
+
+/* بخش سفارش آزمون آموزشگاه‌ها (CustomExamSection) هم‌عرض کارت‌های دیگر */
+.landing-custom {
+  width: 90%;
+  margin: 20px auto;
+}
+
+.landing-custom .about-custom {
+  margin-bottom: 0;
+}
+
+.landing-grades,
+.seo-content {
+  padding: 35px;
+  width: 90%;
+  border: 1px solid #eef2f7;
+
+  border-radius: 15px;
+  margin: 20px auto;
+
+  /* مثل صفحه‌ی «درباره ما» */
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+}
+
+/* =========================================================
+   Section Titles
+========================================================= */
+
+.landing-grades h2,
+.seo-content h2,
+.faq h2 {
+  position: relative;
+
+  margin-bottom: 25px;
+
+  padding-right: 18px;
+
+  color: #0f172a;
+
+  font-size: clamp(1.4rem, 3vw, 2rem);
+
+  font-weight: 800;
+
+  line-height: 1.6;
+}
+
+.landing-grades h2::before,
+.seo-content h2::before,
+.faq h2::before {
+  content: '';
+
+  position: absolute;
+
+  right: 0;
+
+  top: 8px;
+
+  width: 5px;
+
+  height: calc(100% - 16px);
+
+  border-radius: $radius;
+
+  background: linear-gradient(180deg, #6366f1, #06b6d4);
+}
+
+/* =========================================================
+   Text
+========================================================= */
+
+.landing-grades p,
+.seo-content p,
+.faq p {
+  margin-bottom: 18px;
+
+  color: #334155;
+
+  font-size: 1rem;
+
+  line-height: 2.15;
+
+  text-align: justify;
+}
+
+.landing-grades strong,
+.seo-content strong,
+.faq strong {
+  color: #4f46e5;
+
+  width: fit-content;
+
+  font-weight: 800;
+}
+
+/* =========================================================
+   Primary CTA
+========================================================= */
+
+.landing-grades .btn {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 50px;
+
+  margin-top: 12px;
+
+  padding: 10px 25px;
+
+  border: $glass-border;
+
+  border-radius: $radius;
+
+  color: #fff;
+
+  box-shadow: 0 12px 25px rgba(79, 70, 229, 0.25);
+
+  font-family: inherit;
+
+  font-size: 0.95rem;
+
+  font-weight: 700;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.landing-grades .btn:hover {
+  transform: translateY(-3px);
+
+  box-shadow: 0 17px 32px rgba(79, 70, 229, 0.35);
+}
+
+/* =========================================================
+   Lists
+========================================================= */
+
+.seo-content ul {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 12px;
+
+  margin: 25px 0;
+
+  padding: 0;
+
+  list-style: none;
+}
+
+.seo-content li {
+  position: relative;
+
+  padding: 13px 42px 13px 15px;
+
+  border: 1px solid #eef2f7;
+
+  border-radius: $radius;
+
+  background: #f8fafc;
+
+  color: #334155;
+
+  font-size: 0.95rem;
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.seo-content li::before {
+  content: '✓';
+
+  position: absolute;
+
+  right: 15px;
+
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 22px;
+  height: 22px;
+
+  border-radius: 50%;
+
+  color: #fff;
+
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+
+  font-size: 12px;
+
+  font-weight: bold;
+}
+
+.seo-content li:hover {
+  transform: translateY(-2px);
+
+  background: #eef2ff;
+}
+
+/* =========================================================
+   FAQ
+========================================================= */
+
+.faq {
+  padding: 35px;
+  width: 90%;
+  border: 1px solid #eef2f7;
+  margin: 20px auto;
+  border-radius: 15px;
+
+  /* مثل صفحه‌ی «درباره ما» */
+  background: #fff;
+
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+}
+
+.faq h3 {
+  position: relative;
+
+  margin-top: 28px;
+
+  margin-bottom: 10px;
+
+  padding: 14px 20px 14px 14px;
+
+  border-radius: $radius;
+
+  color: #0f172a;
+
+  background: rgba(99, 102, 241, 0.1);
+
+  font-size: 1.05rem;
+
+  line-height: 1.8;
+}
+
+.faq h3::before {
+  content: '?';
+
+  position: absolute;
+
+  right: -10px;
+
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  border-radius: 50%;
+
+  color: #fff;
+
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+
+  font-size: 15px;
+
+  font-weight: 800;
+}
+
+.faq p {
+  padding: 0 20px;
+
+  color: #334155;
+
+  font-size: 0.95rem;
+}
+
+/* =========================================================
+   Mobile CTA
+========================================================= */
+
+@media (max-width: 768px) {
+  .landing-page {
+    gap: 14px;
+    padding-block: 14px 28px;
+  }
+
+  .landing-hero .container {
+    padding: 30px 20px;
+
+    border-radius: $radius;
+  }
+
+  .landing-hero h1 {
+    font-size: 1.7rem;
+
+    line-height: 1.7;
+  }
+
+  .landing-hero h2 {
+    font-size: 1.1rem;
+
+    margin-bottom: 18px;
+  }
+
+  .landing-hero p {
+    font-size: 1.02rem;
+
+    line-height: 2.05;
+  }
+
+  .landing-grades .container,
+  .seo-content .container,
+  .faq .container {
+    width: 94%;
+
+    padding: 23px 18px;
+
+    border-radius: $radius;
+  }
+
+  .landing-grades h2,
+  .seo-content h2,
+  .faq h2 {
+    font-size: 1.3rem;
+
+    padding-right: 14px;
+
+    margin-bottom: 18px;
+  }
+
+  .landing-grades p,
+  .seo-content p,
+  .faq p {
+    font-size: 1rem;
+
+    line-height: 2.05;
+
+    text-align: right;
+  }
+
+  .landing-grades .btn {
+    width: 100%;
+
+    margin-top: 8px;
+
+    min-height: 47px;
+
+    font-size: 0.85rem;
+  }
+
+  .seo-content ul {
+    grid-template-columns: 1fr;
+
+    gap: 9px;
+
+    margin: 20px 0;
+  }
+
+  .seo-content li {
+    padding: 11px 38px 11px 10px;
+
+    font-size: 0.95rem;
+  }
+
+  .seo-content li::before {
+    right: 11px;
+
+    width: 20px;
+    height: 20px;
+  }
+
+  .faq h3 {
+    margin-top: 22px;
+
+    padding: 11px 16px 11px 10px;
+
+    font-size: 1.02rem;
+  }
+
+  .faq h3::before {
+    right: -8px;
+
+    width: 24px;
+    height: 24px;
+
+    font-size: 12px;
+  }
+
+  .faq p {
+    padding: 0 10px;
+  }
+}
+
+/* =========================================================
+   Small Mobile
+========================================================= */
+
+@media (max-width: 576px) {
+  .landing-page .container {
+    width: 94%;
+  }
+
+  .landing-hero .container {
+    padding: 25px 15px;
+
+    border-radius: $radius;
+  }
+
+  .landing-hero h1 {
+    font-size: 1.4rem;
+  }
+
+  .landing-hero h2 {
+    font-size: 0.95rem;
+  }
+
+  .landing-hero p {
+    font-size: 0.98rem;
+
+    line-height: 2;
+  }
+
+  .landing-grades .container,
+  .seo-content .container,
+  .faq .container {
+    width: 96%;
+
+    padding: 20px 14px;
+
+    border-radius: $radius;
+  }
+
+  .landing-grades h2,
+  .seo-content h2,
+  .faq h2 {
+    font-size: 1.15rem;
+  }
+
+  .landing-grades p,
+  .seo-content p,
+  .faq p {
+    font-size: 0.96rem;
+
+    line-height: 2;
+  }
+
+  .seo-content li {
+    font-size: 0.92rem;
+
+    padding: 10px 35px 10px 8px;
+  }
+
+  .faq h3 {
+    font-size: 0.98rem;
+
+    line-height: 1.8;
+  }
+
+  .faq p {
+    font-size: 0.94rem;
+  }
+}
+
+/* =========================================================
+   Very Small Mobile
+========================================================= */
+
+@media (max-width: 400px) {
+  .landing-hero h1 {
+    font-size: 1.25rem;
+  }
+
+  .landing-hero h2 {
+    font-size: 0.88rem;
+  }
+
+  .landing-hero p {
+    font-size: 0.93rem;
+  }
+
+  .landing-grades .container,
+  .seo-content .container,
+  .faq .container {
+    padding: 17px 12px;
+  }
+
+  .landing-grades h2,
+  .seo-content h2,
+  .faq h2 {
+    font-size: 1.05rem;
+  }
+
+  .landing-grades p,
+  .seo-content p,
+  .faq p {
+    font-size: 0.92rem;
+  }
+
+  .seo-content li {
+    font-size: 0.88rem;
+  }
+
+  .faq h3 {
+    font-size: 0.94rem;
+  }
+}
+
+/* ==========================================================================
+   موبایل: منو به بالای صفحه بچسبد و بنر به منو؛ فاصله‌ی اضافی بالا/پایین منو حذف شد
+   ========================================================================== */
+@media (max-width: 768px) {
+  html body .landing-page {
+    justify-content: flex-start;
+    padding-top: 0;
+  }
+
+  /* gap صفحه (۱۴px) بین منو و بنر خنثی می‌شود */
+  html body .landing-page > .landing-header {
+    margin-bottom: -14px;
+  }
+}

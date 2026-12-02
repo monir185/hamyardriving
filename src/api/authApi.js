@@ -29,10 +29,11 @@ export const logoutUser = (
             device_hash,
         }
     );
-export const getDevices = () =>
-  api.get("auth/devices/");
-export const deleteDevice = (id) =>
-  api.delete(`auth/devices/${id}/`);
+// دوره‌ی رایگان: مدیریت دستگاه‌ها فعلاً کامنت شده است
+// export const getDevices = () =>
+//   api.get("auth/devices/");
+// export const deleteDevice = (id) =>
+//   api.delete(`auth/devices/${id}/`);
 export const getProfile = async () => {
     const res = await api.get("auth/profile/");
     return res.data;

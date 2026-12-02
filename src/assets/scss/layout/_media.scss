@@ -4,18 +4,6 @@
 ================================================== */
 
 /*
-  Desktop
-  992px و بیشتر
-*/
-
-@mixin desktop {
-  @media (min-width: 992px) {
-    @content;
-  }
-}
-
-
-/*
   Tablet
   991px و کمتر
 */
@@ -25,7 +13,6 @@
     @content;
   }
 }
-
 
 /*
   Mobile
@@ -37,7 +24,6 @@
     @content;
   }
 }
-
 
 /*
   Small Mobile

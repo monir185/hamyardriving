@@ -1,0 +1,252 @@
+/* ==========================================================================
+   صفحه‌ی «دانلود اپلیکیشن» (/download-ayin-name-app)
+   کارت‌ها و تیترها از Landing.scss می‌آیند (seo-content / faq / landing-hero)؛
+   اینجا فقط بخش‌های مخصوص این صفحه است.
+   ========================================================================== */
+
+.app-hero__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.app-hero__cta .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 28px;
+  border-radius: var(--page-r);
+  font-size: 1.05rem;
+}
+
+/* پیام «اپ نصب است» به‌جای دکمه */
+.app-installed {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 !important;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--page-r);
+  color: #fff !important;
+  font-weight: 700;
+  text-align: center !important;
+}
+
+.app-installed a {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.seo-content .app-installed {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: #3730a3 !important;
+}
+
+.seo-content .app-installed a {
+  color: #4f46e5;
+}
+
+/* فهرست پرش به هر قابلیت */
+html body .app-feature-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+html body .app-feature-index li {
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+html body .app-feature-index li::before {
+  display: none;
+}
+
+html body .app-feature-index a {
+  display: inline-block;
+  padding: 6px 14px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 15px;
+  color: #4338ca;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+html body .app-feature-index a:hover {
+  background: #e0e7ff;
+}
+
+/* ---------- هر قابلیت: متن + عکس ---------- */
+.app-feature {
+  scroll-margin-top: 90px;
+}
+
+.app-feature__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  align-items: center;
+  gap: 34px;
+}
+
+/* بخش‌های زوج: عکس سمت دیگر */
+.app-feature.is-reverse .app-feature__grid {
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+}
+
+.app-feature.is-reverse .app-feature__text {
+  order: 2;
+}
+
+.app-feature.is-reverse .app-feature__media {
+  order: 1;
+}
+
+/* بدون عکس: متن تمام‌عرض */
+.app-feature__grid:not(:has(.app-feature__media)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-feature__media {
+  margin: 0;
+  padding: 8px;
+  background: #0f172a;
+  border-radius: 15px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+}
+
+.app-feature__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 15px;
+}
+
+/* کادر خالی فقط در حالت توسعه (نبودن فایل عکس) */
+.app-feature__media--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 320px;
+  background: #f1f5f9;
+  border: 2px dashed #94a3b8;
+  box-shadow: none;
+  color: #475569;
+  font-size: 2.2rem;
+}
+
+.app-feature__media--empty code {
+  font-size: 0.8rem;
+}
+
+/* نکته‌ها داخل ستون نیمه‌عرض: یک ستونه */
+html body .app-feature__points {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 4px 0 18px;
+}
+
+.app-feature__link {
+  display: inline-block;
+  color: #4f46e5;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.app-feature__link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- راهنمای نصب ---------- */
+.app-guides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.app-guide {
+  padding: 22px 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--page-r);
+}
+
+.app-guide__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 10px;
+  background: #eef2ff;
+  border-radius: 15px;
+  color: #4f46e5;
+  font-size: 1.4rem;
+}
+
+.app-guide h3 {
+  margin: 0 0 10px;
+  color: #0f172a;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.app-guide ol {
+  margin: 0;
+  padding-inline-start: 20px;
+  color: #334155;
+  line-height: 2;
+  font-size: 0.95rem;
+}
+
+/* li های لیست شماره‌دار، استایل ✓ دار .seo-content را نگیرند */
+html body .app-guide li {
+  margin-bottom: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+}
+
+html body .app-guide li::before {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .app-feature__grid,
+  .app-feature.is-reverse .app-feature__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  /* در موبایل همیشه اول متن، بعد عکس */
+  .app-feature.is-reverse .app-feature__text,
+  .app-feature.is-reverse .app-feature__media {
+    order: 0;
+  }
+
+  .app-feature__media {
+    width: min(100%, 260px);
+    margin-inline: auto;
+  }
+
+  .app-guides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

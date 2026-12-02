@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { getBookmarkChapters, getSlugSubjects } from '../api/examApi';
 import Loading from '../components/common/Loading';
 import CustomSelect from '../components/CustomSelect';
+import ExamBackButton from '../components/Exam/ExamBackButton';
 import { faNum } from '../components/ExamListShell';
 import { CLASSIFIED_PATH } from '../config/examSubjects';
 import { GRADE_SLUG } from '../config/site';
@@ -162,7 +163,7 @@ export default function BookmarkExam() {
   }
 
   return (
-    <div className="exam-list-page">
+    <div className="exam-list-page bookmark-page">
       <div className="glass-header-card">
         <h1 className="text-center">⭐ آزمون از سوالات نشان‌شده</h1>
 
@@ -176,7 +177,7 @@ export default function BookmarkExam() {
           <div className="text-center">
             <p>دریافت اطلاعات انجام نشد.</p>
 
-            <button type="button" className="start-btn bookmark-start-btn" onClick={retry}>
+            <button type="button" className="start-btn bookmark-start-btn mx-auto" onClick={retry}>
               تلاش دوباره
             </button>
           </div>
@@ -243,6 +244,11 @@ export default function BookmarkExam() {
             </button>
           </div>
         )}
+      </div>
+
+      {/* دکمه‌ی بازگشت: همان نوار پایین کارت در فهرست آزمون‌های آموزشی (ExamListShell) */}
+      <div className="exam-list-footer">
+        <ExamBackButton inline to="/home" />
       </div>
     </div>
   );

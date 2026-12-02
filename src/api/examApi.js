@@ -74,6 +74,7 @@ export const getUser = (userId) => api.get(`auth/users/${userId}/`);
 // شارژ فقط از پنل مدیریت یا درگاه پرداخت انجام می‌شود؛
 // endpoint عمومی chargeWallet حذف شده است (به دلایل امنیتی).
 // =====================
+// کیف پول / اشتراک / پرداخت: فقط وقتی FREE_MODE خاموش است صدا زده می‌شوند (بک‌اند هم این مسیرها را در حالت رایگان ثبت نمی‌کند)
 export const getWallet = () => api.get('auth/wallet/');
 export const getWalletTransactions = () => api.get('auth/wallet/transactions/');
 

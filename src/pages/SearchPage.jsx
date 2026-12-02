@@ -3,6 +3,9 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { searchExam } from "../api/examApi";
+import { FiSearch } from "react-icons/fi";
+import ExamBackButton from "../components/Exam/ExamBackButton";
+import PageHero from "../components/PageHero";
 
 import "../assets/scss/pages/SearchPage.scss";
 
@@ -247,6 +250,12 @@ const SearchPage = () => {
     return (
 
         <div className="search-page">
+            <PageHero
+                icon={FiSearch}
+                title="جستجو"
+              
+            />
+
 <div
             className="glass-search-card"
             ref={cardRef}
@@ -261,15 +270,7 @@ const SearchPage = () => {
                 {/* Header */}
                 {/* ================================= */}
 
-                <div className="search-header mt-3">
-
-                    <h1>
-                        جستجو
-                    </h1>
-
-                    
-
-                </div>
+                {/* عنوان «جستجو» حالا در کادر بالای صفحه (PageHero) است */}
 
 
                 {/* ================================= */}
@@ -630,6 +631,11 @@ const SearchPage = () => {
 
             </div>
 </div>
+
+        {/* دکمه‌ی بازگشت: همان نوار پایین کارت در فهرست آزمون‌های آموزشی */}
+        <div className="exam-list-footer">
+            <ExamBackButton inline to="/home" />
+        </div>
         </div>
 
     );
